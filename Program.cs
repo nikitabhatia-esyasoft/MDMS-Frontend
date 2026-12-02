@@ -5,6 +5,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddHttpClient<IEnterpriseApiClient, EnterpriseApiClient>(client =>
+{
+    var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
+    client.BaseAddress = new Uri(baseUrl!);
+});
+
 builder.Services.AddHttpClient<IZoneApiClient, ZoneApiClient>(
     client =>
     {

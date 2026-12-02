@@ -1,0 +1,173 @@
+@model MDMS.Web.ViewModels.Enterprise.ZoneManagementViewModel
+
+@{
+    ViewData["Title"] = "Zone Management";
+    Layout = "_EnterpriseLayout";
+}
+
+<section class="enterprise-zones-page">
+    <header class="enterprise-zones-heading">
+        <div>
+            <p class="enterprise-eyebrow">ORGANISATION</p>
+            <h1>Zone Management</h1>
+            <p class="enterprise-subtitle">Review service zones, their assigned administrators, and meter coverage.</p>
+        </div>
+        <a class="btn btn-primary" href="#add-zone-form"><i class="bi bi-plus-lg me-2"></i>Add Zone</a>
+    </header>
+
+    @if (Model.IsPreviewData)
+    {
+        <div class="enterprise-preview-note" role="status">
+            <i class="bi bi-info-circle-fill"></i>
+            <span><strong>Preview data</strong> — sample zones are shown. Changes are validated for this preview and are not saved.</span>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.FeedbackMessage))
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle-fill"></i><span>@Model.FeedbackMessage</span>
+        </div>
+    }
+
+    <div class="enterprise-zone-summary">
+        <div><span>Zones shown</span><strong>@Model.TotalCount</strong></div>
+        <div><span>Active</span><strong>@Model.Zones.Count(zone => zone.Status == "Active")</strong></div>
+        <div><span>Total meters</span><strong>@Model.Zones.Sum(zone => zone.MeterCount).ToString("N0")</strong></div>
+    </div>
+
+    <section class="enterprise-zones-card" aria-labelledby="zone-list-title">
+        <div class="enterprise-zones-card-heading">
+            <div><h2 id="zone-list-title">All zones</h2><p>@Model.TotalCount zone records in the current view</p></div>
+            <form asp-controller="Enterprise" asp-action="Zones" method="get" class="enterprise-zone-filters">
+                <label class="enterprise-zone-search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span class="visually-hidden">Search zones</span>
+                    <input type="search" name="search" value="@Model.Search" placeholder="Search zones or admins" />
+                </label>
+                <label class="visually-hidden" for="zone-status-filter">Filter by status</label>
+                <select id="zone-status-filter" class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+                    <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+                    <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                </select>
+                <button type="submit" class="btn btn-outline-secondary">Filter</button>
+                @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Status))
+                {
+                    <a asp-controller="Enterprise" asp-action="Zones" class="enterprise-filter-clear">Clear</a>
+                }
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table enterprise-zone-table align-middle mb-0">
+                <thead><tr>
+                    <th scope="col">Zone ID</th>
+                    <th scope="col">Zone name</th>
+                    <th scope="col">Assigned admin</th>
+                    <th scope="col">Meters</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr></thead>
+                <tbody>
+                    @if (Model.Zones.Count == 0)
+                    {
+                        <tr><td colspan="6" class="enterprise-zone-empty"><i class="bi bi-geo"></i><strong>No zones match these filters</strong><span>Try another search or clear the selected filters.</span></td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var zone in Model.Zones)
+                        {
+                            var statusClass = zone.Status == "Active" ? "is-active" : zone.Status == "Pending" ? "is-pending" : "is-inactive";
+                            <tr>
+                                <td><span class="enterprise-zone-id">@zone.ZoneId</span></td>
+                                <td><span class="enterprise-zone-name"><span class="enterprise-zone-icon"><i class="bi bi-geo-alt"></i></span>@zone.Name</span></td>
+                                <td><span class="enterprise-admin-cell"><span class="enterprise-admin-avatar">@GetInitials(zone.AssignedAdmin)</span>@zone.AssignedAdmin</span></td>
+                                <td><span class="enterprise-meter-count"><i class="bi bi-speedometer2"></i>@zone.MeterCount.ToString("N0")</span></td>
+                                <td><span class="enterprise-zone-status @statusClass"><span></span>@zone.Status</span></td>
+                                <td class="text-end">
+                                    <div class="dropdown">
+                                        <button class="btn enterprise-zone-row-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @zone.Name"><i class="bi bi-three-dots"></i></button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" asp-controller="Enterprise" asp-action="ZoneDetails" asp-route-id="@zone.Id"><i class="bi bi-eye me-2"></i>View details</a></li>
+                                            <li><button class="dropdown-item" type="button" disabled title="Available in a later phase"><i class="bi bi-pencil me-2"></i>Edit</button></li>
+                                            <li><hr class="dropdown-divider" /></li>
+                                            @if (zone.Status == "Active")
+                                            {
+                                                <li><button class="dropdown-item text-warning-emphasis" type="button" disabled title="Available in a later phase"><i class="bi bi-toggle-off me-2"></i>Deactivate</button></li>
+                                            }
+                                            else
+                                            {
+                                                <li><button class="dropdown-item text-success" type="button" disabled title="Available in a later phase"><i class="bi bi-toggle-on me-2"></i>Activate</button></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="enterprise-zone-table-footer"><span>Showing @Model.TotalCount zone@(Model.TotalCount == 1 ? "" : "s")</span><span><i class="bi bi-lock me-1"></i>Read-only preview</span></div>
+    </section>
+
+    <section class="enterprise-add-zone-card" id="add-zone-form" aria-labelledby="add-zone-title">
+        <div class="enterprise-add-zone-heading">
+            <span class="enterprise-add-zone-icon"><i class="bi bi-geo-alt"></i></span>
+            <div><h2 id="add-zone-title">Add a zone</h2><p>Preview the zone setup form. Submitting validates the fields without creating a record.</p></div>
+        </div>
+        <form asp-controller="Enterprise" asp-action="Zones" method="post" class="enterprise-add-zone-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="search" value="@Model.Search" />
+            <input type="hidden" name="status" value="@Model.Status" />
+            <div asp-validation-summary="ModelOnly" class="enterprise-validation-summary" role="alert"></div>
+            <div class="enterprise-form-grid">
+                <div>
+                    <label asp-for="NewZone.Name" class="form-label">Zone name <span>*</span></label>
+                    <input asp-for="NewZone.Name" class="form-control" placeholder="e.g. North Zone" autocomplete="off" required />
+                    <span asp-validation-for="NewZone.Name" class="text-danger small"></span>
+                </div>
+                <div>
+                    <label asp-for="NewZone.AssignedAdmin" class="form-label">Assigned admin <span>*</span></label>
+                    <select asp-for="NewZone.AssignedAdmin" class="form-select" required>
+                        <option value="">Select an administrator</option>
+                        @foreach (var admin in Model.AdminOptions)
+                        {
+                            <option value="@admin">@admin</option>
+                        }
+                    </select>
+                    <span asp-validation-for="NewZone.AssignedAdmin" class="text-danger small"></span>
+                </div>
+                <div>
+                    <label asp-for="NewZone.Location" class="form-label">Location <span>*</span></label>
+                    <input asp-for="NewZone.Location" class="form-control" placeholder="City or service area" autocomplete="address-level2" required />
+                    <span asp-validation-for="NewZone.Location" class="text-danger small"></span>
+                </div>
+                <div>
+                    <label asp-for="NewZone.Pincode" class="form-label">Pincode <span>*</span></label>
+                    <input asp-for="NewZone.Pincode" class="form-control" placeholder="6-digit pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required />
+                    <span asp-validation-for="NewZone.Pincode" class="text-danger small"></span>
+                </div>
+                <div class="enterprise-form-full-width">
+                    <label asp-for="NewZone.Description" class="form-label">Description <span>*</span></label>
+                    <textarea asp-for="NewZone.Description" class="form-control" rows="3" placeholder="Describe the zone and the area it serves" maxlength="300" required></textarea>
+                    <span asp-validation-for="NewZone.Description" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="enterprise-form-footer">
+                <span><i class="bi bi-info-circle me-1"></i>Phase 1: no zone data is saved.</span>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-2"></i>Validate form</button>
+            </div>
+        </form>
+    </section>
+</section>
+
+@functions {
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "ZA";
+        return string.Join("", name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+    }
+}

@@ -1,0 +1,138 @@
+@model MDMS.Web.ViewModels.Enterprise.EnterpriseZoneDetailsViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Zone.Name} Details";
+    Layout = "_EnterpriseLayout";
+}
+
+<section class="enterprise-zone-details-page">
+    <a asp-controller="Enterprise" asp-action="Zones" class="enterprise-zone-back"><i class="bi bi-arrow-left me-2"></i>Back to Zone Management</a>
+
+    <header class="enterprise-zone-details-heading">
+        <div>
+            <p class="enterprise-eyebrow">ZONE OVERVIEW <span>·</span> @Model.Zone.ZoneId</p>
+            <h1>@Model.Zone.Name</h1>
+            <p class="enterprise-subtitle"><i class="bi bi-geo-alt me-1"></i>@Model.Zone.Location, @Model.Zone.Pincode <span class="enterprise-heading-divider">·</span> Admin: <strong>@Model.Zone.AssignedAdmin</strong></p>
+        </div>
+        <span class="enterprise-zone-status @(Model.Zone.Status == "Active" ? "is-active" : Model.Zone.Status == "Pending" ? "is-pending" : "is-inactive")"><span></span>@Model.Zone.Status</span>
+    </header>
+
+    @if (Model.IsPreviewData)
+    {
+        <div class="enterprise-preview-note" role="status">
+            <i class="bi bi-info-circle-fill"></i>
+            <span><strong>Preview data</strong> — zone details and linked meters and users are sample records.</span>
+        </div>
+    }
+
+    <div class="enterprise-zone-detail-stats">
+        <article class="enterprise-zone-detail-stat">
+            <span class="enterprise-stat-icon enterprise-icon-blue"><i class="bi bi-speedometer2"></i></span>
+            <div><small>Total meters</small><strong>@Model.Zone.MeterCount.ToString("N0")</strong><span>Assigned to this zone</span></div>
+        </article>
+        <article class="enterprise-zone-detail-stat">
+            <span class="enterprise-stat-icon enterprise-icon-green"><i class="bi bi-check-circle"></i></span>
+            <div><small>Active meters</small><strong>@Model.ActiveMeters.ToString("N0")</strong><span>Currently reporting</span></div>
+        </article>
+        <article class="enterprise-zone-detail-stat">
+            <span class="enterprise-stat-icon enterprise-icon-violet"><i class="bi bi-people"></i></span>
+            <div><small>Users</small><strong>@Model.TotalUsers.ToString("N0")</strong><span>@Model.ActiveUsers.ToString("N0") active</span></div>
+        </article>
+        <article class="enterprise-zone-detail-stat">
+            <span class="enterprise-stat-icon enterprise-icon-amber"><i class="bi bi-person-badge"></i></span>
+            <div><small>Zone administrator</small><strong class="enterprise-admin-stat-value">@Model.Zone.AssignedAdmin</strong><span>Assigned administrator</span></div>
+        </article>
+    </div>
+
+    <section class="enterprise-zone-records-card" aria-label="Zone meters and users">
+        <div class="enterprise-zone-records-heading">
+            <div><h2>Zone records</h2><p>Browse meters and user accounts assigned to @Model.Zone.Name.</p></div>
+        </div>
+        <ul class="nav nav-tabs enterprise-zone-tabs" id="zoneDetailsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="zone-meters-tab" data-bs-toggle="tab" data-bs-target="#zone-meters-panel" type="button" role="tab" aria-controls="zone-meters-panel" aria-selected="true">
+                    <i class="bi bi-speedometer2 me-2"></i>Meters <span>@Model.Meters.Count</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="zone-users-tab" data-bs-toggle="tab" data-bs-target="#zone-users-panel" type="button" role="tab" aria-controls="zone-users-panel" aria-selected="false">
+                    <i class="bi bi-people me-2"></i>Users <span>@Model.Users.Count</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="zone-meters-panel" role="tabpanel" aria-labelledby="zone-meters-tab" tabindex="0">
+                <div class="enterprise-zone-tab-intro"><div><h3>Assigned meters</h3><p>Sample meter records linked to this zone.</p></div><span>@Model.Meters.Count sample records</span></div>
+                <div class="table-responsive">
+                    <table class="table enterprise-zone-detail-table align-middle mb-0">
+                        <thead><tr><th scope="col">Meter ID</th><th scope="col">Owner</th><th scope="col">Location</th><th scope="col">Last reading</th><th scope="col">Last updated</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                            @if (Model.Meters.Count == 0)
+                            {
+                                <tr><td colspan="6" class="enterprise-zone-detail-empty">No meter records are available for this zone.</td></tr>
+                            }
+                            else
+                            {
+                                @foreach (var meter in Model.Meters)
+                                {
+                                    <tr>
+                                        <td><span class="enterprise-zone-id">@meter.MeterId</span></td>
+                                        <td class="fw-semibold text-dark">@meter.OwnerName</td>
+                                        <td>@meter.Location</td>
+                                        <td class="enterprise-reading-value">@meter.LastReadingKwh.ToString("N1") <small>kWh</small></td>
+                                        <td>@meter.LastReadingAt.ToString("dd MMM yyyy, HH:mm")</td>
+                                        <td><span class="enterprise-zone-status @(meter.Status == "Active" ? "is-active" : "is-inactive")"><span></span>@meter.Status</span></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="zone-users-panel" role="tabpanel" aria-labelledby="zone-users-tab" tabindex="0">
+                <div class="enterprise-zone-tab-intro"><div><h3>Zone users</h3><p>Administrators and customers associated with this zone.</p></div><span>@Model.Users.Count sample records</span></div>
+                <div class="table-responsive">
+                    <table class="table enterprise-zone-detail-table enterprise-zone-users-table align-middle mb-0">
+                        <thead><tr><th scope="col">User ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Meters</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                            @if (Model.Users.Count == 0)
+                            {
+                                <tr><td colspan="6" class="enterprise-zone-detail-empty">No user records are available for this zone.</td></tr>
+                            }
+                            else
+                            {
+                                @foreach (var user in Model.Users)
+                                {
+                                    <tr>
+                                        <td><span class="enterprise-zone-id">@user.UserId</span></td>
+                                        <td><span class="enterprise-zone-user-name"><span class="enterprise-admin-avatar">@GetInitials(user.Name)</span>@user.Name</span></td>
+                                        <td><a class="enterprise-zone-email" href="mailto:@user.Email">@user.Email</a></td>
+                                        <td><span class="enterprise-role-chip @(user.Role == "Zone Admin" ? "is-admin" : "")">@user.Role</span></td>
+                                        <td>@(user.MeterCount == 0 ? "—" : user.MeterCount.ToString())</td>
+                                        <td><span class="enterprise-zone-status @(user.Status == "Active" ? "is-active" : user.Status == "Pending" ? "is-pending" : "is-inactive")"><span></span>@user.Status</span></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="enterprise-zone-table-footer"><span>Zone: <strong>@Model.Zone.ZoneId</strong></span><span><i class="bi bi-lock me-1"></i>Read-only preview</span></div>
+    </section>
+
+    <section class="enterprise-zone-description-card">
+        <span class="enterprise-zone-description-icon"><i class="bi bi-card-text"></i></span>
+        <div><h2>About this zone</h2><p>@Model.Zone.Description</p></div>
+    </section>
+</section>
+
+@functions {
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "U";
+        return string.Join("", name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+    }
+}
