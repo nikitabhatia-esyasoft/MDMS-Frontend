@@ -944,6 +944,58 @@ a { color: inherit; }
     font-weight: 700;
 }
 
+/* Enterprise dashboard */
+.enterprise-dashboard { max-width: 1480px; margin: 0 auto; color: var(--text); }
+.enterprise-dashboard-heading { margin: 0 0 24px; }
+.enterprise-dashboard-heading h1 { margin: 0; color: #17243a; font-size: clamp(1.7rem, 2.5vw, 2.15rem); font-weight: 750; letter-spacing: -.04em; }
+.enterprise-eyebrow { margin: 0 0 7px; color: #8090a6; font-size: .68rem; font-weight: 750; letter-spacing: .13em; }
+.enterprise-subtitle { margin: 7px 0 0; color: var(--muted); }
+.enterprise-preview-note { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border: 1px solid #d5e9f4; border-radius: 9px; background: #eef7fc; color: #34566d; padding: 11px 14px; }
+.enterprise-preview-note i { color: var(--primary); }
+.enterprise-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+.enterprise-stat-card, .enterprise-panel { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(27, 47, 69, .035); }
+.enterprise-stat-card { padding: 20px 22px; }
+.enterprise-stat-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; font-size: 1.1rem; }
+.enterprise-icon-blue { background: #e7f1f8; color: var(--primary); }
+.enterprise-icon-violet { background: #f2efff; color: #7959d6; }
+.enterprise-icon-amber { background: #fff6e7; color: #db971c; }
+.enterprise-stat-card p { margin: 17px 0 3px; color: #66758b; font-size: .88rem; }
+.enterprise-stat-card strong { display: block; color: #1c2b42; font-size: 1.9rem; font-weight: 750; letter-spacing: -.04em; line-height: 1.25; }
+.enterprise-stat-card small { display: block; margin-top: 7px; color: #8b97a8; font-size: .78rem; }
+.enterprise-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(360px, 1fr); gap: 18px; align-items: start; }
+.enterprise-panel { padding: 22px; }
+.enterprise-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.enterprise-panel-heading h2 { margin: 0; color: #1e2d43; font-size: 1.05rem; font-weight: 700; }
+.enterprise-panel-heading p { margin: 6px 0 0; color: var(--muted); font-size: .8rem; }
+.enterprise-unit { border: 1px solid var(--border); border-radius: 6px; color: #66758b; padding: 5px 9px; font-size: .75rem; }
+.enterprise-chart-wrap { position: relative; height: 310px; margin-top: 20px; }
+.enterprise-view-all { flex-shrink: 0; color: var(--primary); font-size: .8rem; font-weight: 650; text-decoration: none; }
+.enterprise-view-all:hover { color: #124f80; }
+.enterprise-alert-list { margin-top: 17px; }
+.enterprise-alert-row { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #edf0f5; }
+.enterprise-alert-marker { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: #fff3e7; color: #c87322; }
+.enterprise-alert-copy { min-width: 0; flex: 1; }
+.enterprise-alert-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.enterprise-alert-title-row h3 { margin: 1px 0 0; color: #263445; font-size: .86rem; font-weight: 700; }
+.enterprise-alert-title-row time { flex-shrink: 0; color: #8b97a8; font-size: .7rem; }
+.enterprise-alert-copy p { margin: 5px 0; color: #66758b; font-size: .78rem; line-height: 1.4; }
+.enterprise-alert-zone { color: #8793a5; font-size: .72rem; }
+.enterprise-alert-zone i { color: var(--primary); }
+.enterprise-alert-zone span { margin: 0 4px; }
+.enterprise-empty-state { display: grid; min-height: 160px; place-items: center; color: #8a96a8; font-size: .88rem; text-align: center; }
+
+@media (max-width: 1050px) {
+    .enterprise-dashboard-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+    .enterprise-stat-grid { grid-template-columns: 1fr; gap: 12px; }
+    .enterprise-stat-card { padding: 16px; }
+    .enterprise-panel { padding: 18px 15px; }
+    .enterprise-chart-wrap { height: 260px; }
+    .enterprise-alert-title-row { flex-direction: column; gap: 4px; }
+}
+
 /* Responsive */
 
 @media (max-width: 768px) {

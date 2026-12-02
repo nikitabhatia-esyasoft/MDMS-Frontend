@@ -14,11 +14,16 @@
     @{
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
         var isZoneLayout = currentController is "Zone" or "Meter" or "ZoneUser";
+        var isEnterpriseLayout = currentController == "Enterprise";
     }
-    <div class="@(isZoneLayout ? "zone-app-layout" : "app-layout")">
+    <div class="@((isZoneLayout || isEnterpriseLayout) ? "zone-app-layout" : "app-layout")">
         @if (isZoneLayout)
         {
             <partial name="_ZoneSidebar" />
+        }
+        else if (isEnterpriseLayout)
+        {
+            <partial name="_EnterpriseSidebar" />
         }
         else
         {
@@ -37,19 +42,19 @@
             </div>
         </aside>
         }
-        <main class="@(isZoneLayout ? "zone-main-content" : "main-area")">
-            @if (isZoneLayout)
+        <main class="@((isZoneLayout || isEnterpriseLayout) ? "zone-main-content" : "main-area")">
+            @if (isZoneLayout || isEnterpriseLayout)
             {
                 <header class="zone-topbar">
                     <div>
                         <h6 class="mb-0 fw-bold">Meter Data Management System</h6>
-                        <small class="text-muted">Zone Administration</small>
+                        <small class="text-muted">@(isEnterpriseLayout ? "Enterprise Administration" : "Zone Administration")</small>
                     </div>
                     <div class="d-flex align-items-center gap-3">
                         <button class="btn btn-light position-relative"><i class="bi bi-bell fs-5"></i></button>
                         <div class="d-flex align-items-center gap-2">
-                            <div class="admin-avatar">ZA</div>
-                            <div><div class="fw-semibold small">Zone Administrator</div><small class="text-muted">Administrator</small></div>
+                            <div class="admin-avatar">@(isEnterpriseLayout ? "EA" : "ZA")</div>
+                            <div><div class="fw-semibold small">@(isEnterpriseLayout ? "Enterprise Admin" : "Zone Administrator")</div><small class="text-muted">Administrator</small></div>
                         </div>
                     </div>
                 </header>
@@ -67,7 +72,7 @@
                 </div>
             </header>
             }
-            <div class="@(isZoneLayout ? "zone-page-content" : "")">
+            <div class="@((isZoneLayout || isEnterpriseLayout) ? "zone-page-content" : "")">
                 @RenderBody()
             </div>
         </main>
