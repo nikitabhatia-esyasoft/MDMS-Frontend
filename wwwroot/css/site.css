@@ -1227,6 +1227,26 @@ a { color: inherit; }
 .enterprise-report-footer { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #edf0f5; color: #8491a4; padding: 12px 18px; font-size: .73rem; }
 .enterprise-report-footer i { color: #8793a5; }
 
+/* Enterprise alerts */
+.enterprise-alerts-page { max-width: 1480px; margin: 0 auto; color: var(--text); }
+.enterprise-alerts-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 21px; }
+.enterprise-alerts-heading h1 { margin: 0; color: #17243a; font-size: clamp(1.7rem, 2.5vw, 2.15rem); font-weight: 750; letter-spacing: -.04em; }
+.enterprise-alerts-scope { border: 1px solid var(--border); border-radius: 20px; background: #fff; color: #5b6d85; padding: 8px 12px; font-size: .76rem; font-weight: 650; white-space: nowrap; }
+.enterprise-alerts-scope i { color: var(--primary); }
+.enterprise-alerts-metrics { margin-bottom: 18px; }
+.enterprise-alerts-table-card { margin-bottom: 22px; }
+.enterprise-alerts-toolbar { align-items: flex-start; flex-wrap: wrap; }
+.enterprise-alerts-filter-form { flex-wrap: wrap; justify-content: flex-end; }
+.enterprise-alerts-filter-form .form-select { width: 145px; }
+.enterprise-alert-table { min-width: 1190px; }
+.enterprise-alert-table .enterprise-alert-zone { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e5edf5; border-radius: 20px; background: #f8fbfd; color: #5d7189; padding: 5px 9px; font-size: .73rem; white-space: nowrap; }
+.enterprise-alert-table .enterprise-alert-zone i { color: var(--primary); }
+
+@media (max-width: 1100px) {
+    .enterprise-alerts-toolbar { flex-direction: column; }
+    .enterprise-alerts-filter-form { width: 100%; justify-content: flex-start; }
+}
+
 @media (max-width: 760px) {
     .enterprise-report-filter { align-items: flex-start; flex-direction: column; }
     .enterprise-report-filter-controls { width: 100%; flex-wrap: wrap; }
@@ -1236,6 +1256,10 @@ a { color: inherit; }
     .enterprise-report-card-heading { align-items: flex-start; flex-direction: column; padding: 17px 15px 8px; }
     .enterprise-report-chart-wrap { height: 290px; margin-right: 12px; margin-left: 12px; }
     .enterprise-report-footer { align-items: flex-start; flex-direction: column; }
+    .enterprise-alerts-heading { align-items: flex-start; flex-direction: column; }
+    .enterprise-alerts-filter-form { width: 100%; }
+    .enterprise-alerts-filter-form .form-select { flex: 1; width: auto; min-width: 130px; }
+    .enterprise-alerts-filter-form .btn { flex: 1; }
 }
 
 @media (max-width: 700px) {

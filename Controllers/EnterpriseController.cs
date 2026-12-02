@@ -159,6 +159,39 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         });
     }
 
+    [HttpGet]
+    public IActionResult Alerts(string? severity, string? status, string? zone, int page = 1)
+    {
+        var allAlerts = CreatePreviewEnterpriseAlerts();
+        var filteredAlerts = allAlerts.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(severity))
+            filteredAlerts = filteredAlerts.Where(alert => string.Equals(alert.Severity, severity, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(status))
+            filteredAlerts = filteredAlerts.Where(alert => string.Equals(alert.Status, status, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(zone))
+            filteredAlerts = filteredAlerts.Where(alert => string.Equals(alert.ZoneName, zone, StringComparison.OrdinalIgnoreCase));
+
+        var matchingAlerts = filteredAlerts.OrderByDescending(alert => alert.CreatedAt).ToList();
+        const int pageSize = 8;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(matchingAlerts.Count / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        return View(new EnterpriseAlertsViewModel
+        {
+            Alerts = matchingAlerts.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            ZoneOptions = CreatePreviewZones().Select(item => item.Name).ToList(),
+            Severity = severity,
+            Status = status,
+            Zone = zone,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = matchingAlerts.Count,
+            OpenCount = allAlerts.Count(alert => alert.Status == "Open"),
+            CriticalCount = allAlerts.Count(alert => alert.Severity == "Critical"),
+            ResolvedCount = allAlerts.Count(alert => alert.Status == "Resolved")
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Zones([Bind(Prefix = "NewZone")] AddZoneViewModel newZone, string? search, string? status)
@@ -325,4 +358,44 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         new() { Id = "USR-1007", Name = "Arjun Nair", Email = "arjun.nair@example.com", Role = "Consumer", Zone = "Highlands Zone", Status = "Pending" },
         new() { Id = "USR-1008", Name = "Ishita Das", Email = "ishita.das@example.com", Role = "Consumer", Zone = "River Zone", Status = "Active" }
     };
+
+    private static List<EnterpriseAlertViewModel> CreatePreviewEnterpriseAlerts()
+    {
+        var samples = new (string Zone, string Meter, string Customer, string Title, string Description, string Severity, string Status)[]
+        {
+            ("East Zone", "MTR-003-24103", "Kabir Rao", "Unusually high consumption", "Daily usage exceeded the configured threshold by 38%.", "Critical", "Open"),
+            ("North Zone", "MTR-001-24101", "Aarav Mehta", "Meter stopped reporting", "No readings have been received for more than six hours.", "High", "Open"),
+            ("West Zone", "MTR-004-24104", "Ananya Iyer", "Possible meter tampering", "A meter reported an unexpected cover-open event.", "Critical", "In Review"),
+            ("South Zone", "MTR-002-24102", "Diya Sharma", "Low consumption detected", "Usage remained below the configured threshold for three days.", "Medium", "Open"),
+            ("Central Zone", "MTR-005-24105", "Vivaan Patel", "Abnormal reading frequency", "The meter sent more readings than expected in the last hour.", "High", "In Review"),
+            ("Coastal Zone", "MTR-006-24106", "Sara Khan", "Communication restored", "The meter resumed sending readings after a connection gap.", "Low", "Resolved"),
+            ("Highlands Zone", "MTR-007-24107", "Arjun Nair", "Inactive meter duration", "The meter has remained inactive beyond the zone threshold.", "High", "Open"),
+            ("River Zone", "MTR-008-24108", "Ishita Das", "Voltage fluctuation", "Repeated voltage variation was observed in recent readings.", "Medium", "Resolved"),
+            ("North Zone", "MTR-001-24109", "Sara Khan", "High evening usage", "Evening consumption is above the recent daily average.", "Medium", "Open"),
+            ("East Zone", "MTR-003-24111", "Rohan Joshi", "Repeated read failures", "Several scheduled reads failed before the latest successful read.", "High", "Resolved"),
+            ("South Zone", "MTR-002-24112", "Myra Singh", "Meter battery warning", "The device reported a low internal battery level.", "Low", "Open"),
+            ("West Zone", "MTR-004-24113", "Aditya Verma", "Unexpected zero reading", "A zero usage reading arrived during normal operating hours.", "Medium", "In Review"),
+            ("Central Zone", "MTR-005-24114", "Aisha Thomas", "High consumption threshold", "Daily consumption passed the configured high limit.", "Critical", "Open"),
+            ("Coastal Zone", "MTR-006-24115", "Reyansh Gupta", "Delayed meter reading", "The latest reading arrived later than its expected schedule.", "Low", "Resolved"),
+            ("River Zone", "MTR-008-24116", "Kiara Menon", "Usage pattern changed", "The recent weekly pattern differs from the previous period.", "Medium", "Open"),
+            ("Highlands Zone", "MTR-007-24117", "Neel Shah", "Possible meter tampering", "A cover-open event needs a field inspection.", "Critical", "In Review"),
+            ("North Zone", "MTR-001-24118", "Zoya Ali", "Readings delayed", "Readings are arriving later than the configured interval.", "Low", "Resolved"),
+            ("East Zone", "MTR-003-24119", "Dev Malhotra", "Consumption spike", "Short-term usage increased above the expected range.", "High", "Open"),
+            ("South Zone", "MTR-002-24120", "Tara Bose", "Voltage fluctuation", "Voltage varied outside the normal operating range.", "Medium", "Resolved"),
+            ("West Zone", "MTR-004-24121", "Mira Kapoor", "Critical usage alert", "Consumption exceeded the safety threshold.", "Critical", "Open")
+        };
+
+        return samples.Select((sample, index) => new EnterpriseAlertViewModel
+        {
+            AlertId = $"ALT-ENT-{2800 + index}",
+            ZoneName = sample.Zone,
+            MeterNumber = sample.Meter,
+            CustomerName = sample.Customer,
+            Title = sample.Title,
+            Description = sample.Description,
+            Severity = sample.Severity,
+            Status = sample.Status,
+            CreatedAt = DateTime.Now.AddMinutes(-(index * 37 + 12))
+        }).ToList();
+    }
 }
