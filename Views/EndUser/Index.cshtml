@@ -1,0 +1,81 @@
+@model EndUserDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var selectedPeriod = ViewData["Period"]?.ToString() ?? "Month";
+}
+<section class="page-content">
+    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Demo data:</strong> figures on this page are sample values and are not connected to a live account.</span></div>
+    <div class="page-heading">
+        <div>
+            <h2>Good morning, @Model.CustomerName</h2>
+            <p>Here is your electricity usage and account overview.</p>
+        </div>
+        <div class="account-chip"><i class="bi bi-geo-alt"></i> @Model.Zone <span>·</span> Account @Model.AccountNumber</div>
+    </div>
+    <div class="summary-grid">
+        <article class="summary-card">
+            <div class="summary-top"><span>Monthly consumption</span><i class="bi bi-lightning-charge"></i></div>
+            <div class="summary-value">@Model.MonthlyConsumption.ToString("N1") <small>kWh</small></div>
+            <div class="summary-foot"><span class="trend-down"><i class="bi bi-arrow-down-right"></i> 8%</span> vs. previous month</div>
+        </article>
+        <article class="summary-card">
+            <div class="summary-top"><span>Current bill</span><i class="bi bi-receipt"></i></div>
+            <div class="summary-value">Rs. @Model.CurrentBill.ToString("N2")</div>
+            <div class="summary-foot">Due @Model.DueDate.ToString("dd MMM yyyy")</div>
+        </article>
+        <article class="summary-card">
+            <div class="summary-top"><span>Outstanding balance</span><i class="bi bi-wallet2"></i></div>
+            <div class="summary-value">Rs. @Model.OutstandingBalance.ToString("N2")</div>
+            <div class="summary-foot"><span class="status-pill status-due">Payment due</span></div>
+        </article>
+        <article class="summary-card">
+            <div class="summary-top"><span>Last payment</span><i class="bi bi-check2-circle"></i></div>
+            <div class="summary-value">Rs. @Model.LastPayment.ToString("N2")</div>
+            <div class="summary-foot">Received @Model.LastPaymentDate.ToString("dd MMM yyyy")</div>
+        </article>
+    </div>
+    <div class="dashboard-grid">
+        <section class="panel usage-panel">
+            <div class="panel-heading">
+                <div><h3>Consumption overview</h3><p>Energy consumed during the selected period</p></div>
+                <div class="period-tabs" role="group" aria-label="Chart period">
+                    @foreach (var period in new[] { "Day", "Week", "Month", "Year" })
+                    {
+                        <a class="@(selectedPeriod == period ? "selected" : "")" asp-action="Index" asp-route-period="@period">@period</a>
+                    }
+                </div>
+            </div>
+            <div class="chart-area" aria-label="@selectedPeriod consumption chart">
+                <div class="chart-y-labels"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+                <div class="bar-chart">
+                    @for (var index = 0; index < Model.ChartValues.Length; index++)
+                    {
+                        <div class="bar-column">
+                            <span class="bar-value">@Model.ChartValues[index]</span>
+                            <div class="bar-track"><div class="bar" style="height: @(Model.ChartValues[index])%"></div></div>
+                            <span class="bar-label">@Model.ChartLabels[index]</span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="chart-legend"><span></span> Consumption (kWh)</div>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><h3>Meter information</h3><p>Latest meter connection details</p></div><i class="bi bi-cpu panel-icon"></i></div>
+            <div class="meter-detail"><span>Meter number</span><strong>@Model.MeterNumber</strong></div>
+            <div class="meter-detail"><span>Account number</span><strong>@Model.AccountNumber</strong></div>
+            <div class="meter-detail"><span>Service zone</span><strong>@Model.Zone</strong></div>
+            <div class="meter-detail"><span>Last synchronized</span><strong>@Model.LastSync.ToString("dd MMM yyyy, h:mm tt")</strong></div>
+            <a class="panel-link" asp-action="MeterData">View meter data <i class="bi bi-arrow-right"></i></a>
+        </section>
+    </div>
+    <section class="panel quick-links-panel">
+        <div class="panel-heading"><div><h3>Quick access</h3><p>Common account actions</p></div></div>
+        <div class="quick-links">
+            <a asp-action="Bills"><i class="bi bi-receipt"></i><span><strong>Bill history</strong><small>Review your bills</small></span><i class="bi bi-chevron-right"></i></a>
+            <a asp-action="MeterData"><i class="bi bi-graph-up"></i><span><strong>Meter readings</strong><small>Explore your usage</small></span><i class="bi bi-chevron-right"></i></a>
+            <a asp-action="Alerts"><i class="bi bi-bell"></i><span><strong>Notifications</strong><small>View account alerts</small></span><i class="bi bi-chevron-right"></i></a>
+            <a asp-action="Profile"><i class="bi bi-person"></i><span><strong>Profile & settings</strong><small>View your details</small></span><i class="bi bi-chevron-right"></i></a>
+        </div>
+    </section>
+</section>
