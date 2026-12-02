@@ -4,6 +4,8 @@
 
     string IsActive(string action)
     {
+        if (action == "Zones" && currentController == "Enterprise" && currentAction == "ZoneDetails")
+            return "active";
         return currentController == "Enterprise" && currentAction == action ? "active" : "";
     }
 }
