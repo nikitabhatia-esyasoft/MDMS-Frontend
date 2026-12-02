@@ -1,0 +1,136 @@
+@model MDMS.Web.ViewModels.Enterprise.EnterpriseReportsViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Reports & Analytics";
+    Layout = "_EnterpriseLayout";
+    var changeClass = Model.ChangePercent > 0 ? "is-up" : Model.ChangePercent < 0 ? "is-down" : "is-flat";
+}
+
+<section class="enterprise-reports-page">
+    <header class="enterprise-reports-heading">
+        <div>
+            <p class="enterprise-eyebrow">ORGANISATION</p>
+            <h1>Reports &amp; Analytics</h1>
+            <p class="enterprise-subtitle">Compare energy consumption trends across all service zones.</p>
+        </div>
+    </header>
+
+    @if (Model.IsPreviewData)
+    {
+        <div class="enterprise-preview-note" role="status">
+            <i class="bi bi-info-circle-fill"></i>
+            <span><strong>Preview data</strong> — sample consumption comparisons are provided by the Enterprise controller.</span>
+        </div>
+    }
+
+    <form asp-controller="Enterprise" asp-action="Reports" method="get" class="enterprise-report-filter">
+        <div class="enterprise-report-filter-label"><span class="enterprise-report-filter-icon"><i class="bi bi-funnel"></i></span><div><strong>Comparison period</strong><small>Choose a period to compare with the one before it.</small></div></div>
+        <div class="enterprise-report-filter-controls">
+            <label for="enterpriseReportPeriod">Period</label>
+            <select id="enterpriseReportPeriod" name="period" class="form-select">
+                @foreach (var period in Model.PeriodOptions)
+                {
+                    <option value="@period" selected="@(period == Model.Period)">@period</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat me-2"></i>Apply period</button>
+        </div>
+    </form>
+
+    <div class="enterprise-report-summary-grid">
+        <article class="enterprise-report-summary-card">
+            <span class="enterprise-report-summary-icon is-blue"><i class="bi bi-lightning-charge"></i></span>
+            <div><small>@Model.CurrentPeriodLabel</small><strong>@Model.CurrentTotalKwh.ToString("N0") <span>kWh</span></strong><em>Total across all zones</em></div>
+        </article>
+        <article class="enterprise-report-summary-card">
+            <span class="enterprise-report-summary-icon is-slate"><i class="bi bi-clock-history"></i></span>
+            <div><small>@Model.PreviousPeriodLabel</small><strong>@Model.PreviousTotalKwh.ToString("N0") <span>kWh</span></strong><em>Comparable prior period</em></div>
+        </article>
+        <article class="enterprise-report-summary-card">
+            <span class="enterprise-report-summary-icon is-green"><i class="bi bi-graph-up-arrow"></i></span>
+            <div><small>Period-over-period change</small><strong class="@changeClass">@(Model.ChangePercent > 0 ? "+" : "")@Model.ChangePercent.ToString("N1")<span>%</span></strong><em>@(Model.ChangePercent > 0 ? "Consumption increased" : Model.ChangePercent < 0 ? "Consumption decreased" : "No change")</em></div>
+        </article>
+    </div>
+
+    <section class="enterprise-report-card" aria-labelledby="enterprise-consumption-comparison-title">
+        <div class="enterprise-report-card-heading">
+            <div><p class="enterprise-eyebrow">ZONE COMPARISON</p><h2 id="enterprise-consumption-comparison-title">Consumption by zone</h2><p>Compare @Model.CurrentPeriodLabel.ToLowerInvariant() against @Model.PreviousPeriodLabel.ToLowerInvariant().</p></div>
+            <span class="enterprise-report-unit"><i class="bi bi-lightning-charge me-1"></i>kWh</span>
+        </div>
+        @if (Model.ZoneComparisons.Count == 0)
+        {
+            <div class="enterprise-empty-state">No consumption data is available for this period.</div>
+        }
+        else
+        {
+            <div class="enterprise-report-chart-wrap"><canvas id="enterpriseConsumptionComparisonChart" role="img" aria-label="Grouped bar chart comparing consumption by zone for @Model.CurrentPeriodLabel and @Model.PreviousPeriodLabel"></canvas></div>
+        }
+    </section>
+
+    <section class="enterprise-report-card enterprise-report-breakdown" aria-labelledby="enterprise-report-breakdown-title">
+        <div class="enterprise-report-card-heading">
+            <div><p class="enterprise-eyebrow">BREAKDOWN</p><h2 id="enterprise-report-breakdown-title">Zone consumption summary</h2><p>Detailed totals and percentage change for each zone.</p></div>
+            <span class="enterprise-report-unit">@Model.ZoneComparisons.Count zones</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table enterprise-report-table align-middle mb-0">
+                <thead><tr><th scope="col">Zone</th><th scope="col">@Model.CurrentPeriodLabel</th><th scope="col">@Model.PreviousPeriodLabel</th><th scope="col">Change</th><th scope="col">Change %</th></tr></thead>
+                <tbody>
+                    @if (Model.ZoneComparisons.Count == 0)
+                    {
+                        <tr><td colspan="5" class="enterprise-report-empty">No zone summary rows are available.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var zone in Model.ZoneComparisons)
+                        {
+                            var rowChangeClass = zone.ChangePercent > 0 ? "is-up" : zone.ChangePercent < 0 ? "is-down" : "is-flat";
+                            <tr>
+                                <td><span class="enterprise-report-zone-name"><span><i class="bi bi-geo-alt"></i></span>@zone.ZoneName</span></td>
+                                <td><strong class="enterprise-report-value">@zone.CurrentKwh.ToString("N0") <small>kWh</small></strong></td>
+                                <td>@zone.PreviousKwh.ToString("N0") <small class="enterprise-report-muted">kWh</small></td>
+                                <td class="@rowChangeClass">@(zone.ChangeKwh > 0 ? "+" : "")@zone.ChangeKwh.ToString("N0") <small>kWh</small></td>
+                                <td><span class="enterprise-report-change @rowChangeClass"><i class="bi @(zone.ChangePercent > 0 ? "bi-arrow-up-right" : zone.ChangePercent < 0 ? "bi-arrow-down-right" : "bi-dash")"></i>@(zone.ChangePercent > 0 ? "+" : "")@zone.ChangePercent.ToString("N1")%</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="enterprise-report-footer"><span>All values are sample data for the selected comparison.</span><span><i class="bi bi-lock me-1"></i>Read-only preview</span></div>
+    </section>
+</section>
+
+@section Scripts {
+    @if (Model.ZoneComparisons.Count > 0)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            (() => {
+                const zones = @Html.Raw(JsonSerializer.Serialize(Model.ZoneComparisons, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                const canvas = document.getElementById('enterpriseConsumptionComparisonChart');
+                if (!canvas || typeof Chart === 'undefined') return;
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: zones.map(zone => zone.zoneName),
+                        datasets: [
+                            { label: '@Model.CurrentPeriodLabel', data: zones.map(zone => zone.currentKwh), backgroundColor: '#1c6da8', hoverBackgroundColor: '#59b5ed', borderRadius: 5, maxBarThickness: 34 },
+                            { label: '@Model.PreviousPeriodLabel', data: zones.map(zone => zone.previousKwh), backgroundColor: '#cbd5e1', hoverBackgroundColor: '#aebdcd', borderRadius: 5, maxBarThickness: 34 }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        interaction: { intersect: false, mode: 'index' },
+                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 9, boxHeight: 9, color: '#64758b', padding: 18 } } },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#788697' } },
+                            y: { beginAtZero: true, border: { display: false }, grid: { color: '#e7ebf0' }, ticks: { color: '#788697', callback: value => `${value.toLocaleString()} kWh` } }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
+}

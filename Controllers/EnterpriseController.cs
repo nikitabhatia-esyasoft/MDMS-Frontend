@@ -116,6 +116,49 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         });
     }
 
+    [HttpGet]
+    public IActionResult Reports(string? period)
+    {
+        var periodOptions = new List<string> { "Week", "Month", "Quarter", "Year" };
+        var selectedPeriod = periodOptions.FirstOrDefault(option => string.Equals(option, period, StringComparison.OrdinalIgnoreCase)) ?? "Month";
+        var labels = selectedPeriod switch
+        {
+            "Week" => (Current: "Current week", Previous: "Previous week"),
+            "Quarter" => (Current: "Current quarter", Previous: "Previous quarter"),
+            "Year" => (Current: "Current year", Previous: "Previous year"),
+            _ => (Current: "Current month", Previous: "Previous month")
+        };
+        var scale = selectedPeriod switch
+        {
+            "Week" => 1m,
+            "Month" => 4.2m,
+            "Quarter" => 12.5m,
+            "Year" => 50m,
+            _ => 1m
+        };
+        var comparisons = CreatePreviewZones().Select((zone, index) =>
+        {
+            var baseline = 2180m + (index * 315m) + ((index * 137) % 420);
+            var previous = baseline * scale;
+            var current = previous * (0.91m + ((index * 7) % 23) / 100m);
+            return new EnterpriseZoneConsumptionComparisonViewModel
+            {
+                ZoneName = zone.Name,
+                CurrentKwh = Math.Round(current, 1),
+                PreviousKwh = Math.Round(previous, 1)
+            };
+        }).ToList();
+
+        return View(new EnterpriseReportsViewModel
+        {
+            Period = selectedPeriod,
+            CurrentPeriodLabel = labels.Current,
+            PreviousPeriodLabel = labels.Previous,
+            PeriodOptions = periodOptions,
+            ZoneComparisons = comparisons
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Zones([Bind(Prefix = "NewZone")] AddZoneViewModel newZone, string? search, string? status)
