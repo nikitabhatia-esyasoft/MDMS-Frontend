@@ -1,9 +1,9 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - MDMS</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -11,7 +11,17 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <div class="app-layout">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var isZoneLayout = currentController is "Zone" or "Meter" or "ZoneUser";
+    }
+    <div class="@(isZoneLayout ? "zone-app-layout" : "app-layout")">
+        @if (isZoneLayout)
+        {
+            <partial name="_ZoneSidebar" />
+        }
+        else
+        {
         <aside class="sidebar">
             <a class="brand" asp-controller="EndUser" asp-action="Index"><i class="bi bi-lightning-charge-fill"></i> MDMS</a>
             <div class="sidebar-label">CUSTOMER PORTAL</div>
@@ -26,7 +36,26 @@
                 <div class="demo-label"><i class="bi bi-info-circle"></i> Demo portal</div>
             </div>
         </aside>
-        <main class="main-area">
+        }
+        <main class="@(isZoneLayout ? "zone-main-content" : "main-area")">
+            @if (isZoneLayout)
+            {
+                <header class="zone-topbar">
+                    <div>
+                        <h6 class="mb-0 fw-bold">Meter Data Management System</h6>
+                        <small class="text-muted">Zone Administration</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn btn-light position-relative"><i class="bi bi-bell fs-5"></i></button>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="admin-avatar">ZA</div>
+                            <div><div class="fw-semibold small">Zone Administrator</div><small class="text-muted">Administrator</small></div>
+                        </div>
+                    </div>
+                </header>
+            }
+            else
+            {
             <header class="topbar">
                 <div>
                     <h1 class="topbar-title">@ViewData["Title"]</h1>
@@ -37,7 +66,10 @@
                     <span class="user-name">Alex Morgan</span>
                 </div>
             </header>
-            @RenderBody()
+            }
+            <div class="@(isZoneLayout ? "zone-page-content" : "")">
+                @RenderBody()
+            </div>
         </main>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
