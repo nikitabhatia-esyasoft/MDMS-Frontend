@@ -34,6 +34,13 @@ builder.Services.AddHttpClient<IZoneReportApiClient, ZoneReportApiClient>(
         client.BaseAddress = new Uri(baseUrl!);
     });
 
+builder.Services.AddHttpClient<IZoneAlertApiClient, ZoneAlertApiClient>(
+    client =>
+    {
+        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
+        client.BaseAddress = new Uri(baseUrl!);
+    });
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

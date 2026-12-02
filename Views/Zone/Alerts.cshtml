@@ -1,0 +1,145 @@
+@model MDMS.Web.ViewModels.Zone.ZoneAlertsViewModel
+
+@{
+    ViewData["Title"] = "Alerts";
+    Layout = "_ZoneLayout";
+}
+
+<section class="zone-alerts-page">
+    <div class="alerts-page-heading">
+        <div>
+            <p class="alerts-eyebrow">ZONE MONITORING</p>
+            <h1>Alerts</h1>
+            <p class="alerts-page-subtitle">Review meter events and operational alerts for North Zone.</p>
+        </div>
+        <span class="alerts-zone-chip"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
+    </div>
+
+    @if (Model.IsPreviewData)
+    {
+        <div class="zone-preview-note" role="status">
+            <i class="bi bi-info-circle-fill"></i>
+            <span><strong>Preview data</strong> — the alerts API is unavailable, so sample zone alerts are shown.</span>
+        </div>
+    }
+
+    <div class="alerts-metrics-grid">
+        <article class="alerts-metric-card">
+            <span class="alerts-metric-icon icon-amber"><i class="bi bi-bell"></i></span>
+            <div><span>Open alerts</span><strong>@Model.OpenCount.ToString("N0")</strong></div>
+        </article>
+        <article class="alerts-metric-card">
+            <span class="alerts-metric-icon icon-red"><i class="bi bi-exclamation-triangle"></i></span>
+            <div><span>Critical severity</span><strong>@Model.CriticalCount.ToString("N0")</strong></div>
+        </article>
+        <article class="alerts-metric-card">
+            <span class="alerts-metric-icon icon-green"><i class="bi bi-check2-circle"></i></span>
+            <div><span>Resolved alerts</span><strong>@Model.ResolvedCount.ToString("N0")</strong></div>
+        </article>
+    </div>
+
+    <div class="alerts-table-card">
+        <div class="alerts-table-toolbar">
+            <div>
+                <h2>Zone alerts</h2>
+                <p>Filter by severity or current status.</p>
+            </div>
+            <form asp-controller="Zone" asp-action="Alerts" method="get" class="alerts-filter-form">
+                <label class="visually-hidden" for="alertSeverity">Filter by severity</label>
+                <select id="alertSeverity" name="severity" class="form-select">
+                    <option value="">All severities</option>
+                    @foreach (var severity in new[] { "Critical", "High", "Medium", "Low" })
+                    {
+                        <option value="@severity" selected="@(Model.Severity == severity)">@severity</option>
+                    }
+                </select>
+                <label class="visually-hidden" for="alertStatus">Filter by status</label>
+                <select id="alertStatus" name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var status in new[] { "Open", "In Review", "Resolved" })
+                    {
+                        <option value="@status" selected="@(Model.Status == status)">@status</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-2"></i>Apply</button>
+                @if (!string.IsNullOrWhiteSpace(Model.Severity) || !string.IsNullOrWhiteSpace(Model.Status))
+                {
+                    <a asp-controller="Zone" asp-action="Alerts" class="alerts-clear-link">Clear</a>
+                }
+            </form>
+        </div>
+
+        <div class="alerts-table-meta"><span><strong>@Model.TotalCount</strong> matching alert@(Model.TotalCount == 1 ? "" : "s")</span><span>Newest first</span></div>
+        <div class="table-responsive">
+            <table class="table zone-alert-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Alert</th>
+                        <th scope="col">Meter / customer</th>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Time reported</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Alerts.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="alerts-empty-state">
+                                <span class="alerts-empty-icon"><i class="bi bi-bell-slash"></i></span>
+                                <strong>No alerts match these filters</strong>
+                                <span>Try another severity or status.</span>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var alert in Model.Alerts)
+                        {
+                            var severityClass = alert.Severity.ToLowerInvariant();
+                            var statusClass = alert.Status.ToLowerInvariant().Replace(' ', '-');
+                            <tr>
+                                <td>
+                                    <div class="alert-title-cell">
+                                        <span class="alert-severity-marker severity-@severityClass"><i class="bi bi-exclamation-lg"></i></span>
+                                        <div><strong>@alert.Title</strong><small>@alert.AlertId · @alert.Description</small></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a asp-controller="Meter" asp-action="Details" asp-route-id="@alert.MeterId" class="alert-meter-link">@alert.MeterNumber</a>
+                                    <small class="alert-customer-name">@alert.CustomerName</small>
+                                </td>
+                                <td><span class="alert-severity-badge severity-@severityClass"><span></span>@alert.Severity</span></td>
+                                <td><span class="alert-status-badge status-@statusClass">@alert.Status</span></td>
+                                <td class="alert-time-cell"><strong>@alert.CreatedAt.ToString("dd MMM yyyy")</strong><small>@alert.CreatedAt.ToString("hh:mm tt")</small></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalCount > 0)
+        {
+            <div class="alerts-pagination">
+                <span>Showing @(((Model.Page - 1) * Model.PageSize) + 1)–@(Math.Min(Model.Page * Model.PageSize, Model.TotalCount)) of @Model.TotalCount</span>
+                <nav aria-label="Alert list pages">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-controller="Zone" asp-action="Alerts" asp-route-severity="@Model.Severity" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+                        @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-controller="Zone" asp-action="Alerts" asp-route-severity="@Model.Severity" asp-route-status="@Model.Status" asp-route-page="@pageNumber">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-controller="Zone" asp-action="Alerts" asp-route-severity="@Model.Severity" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</section>
