@@ -1,5 +1,6 @@
 using MDMS.Web.Services.Interfaces;
 using MDMS.Web.ViewModels.Enterprise;
+using MDMS.Web.ViewModels.Account;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS.Web.Controllers;
@@ -25,6 +26,26 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         }
 
         return View(CreatePreviewDashboard());
+    }
+
+    [HttpGet]
+    public IActionResult Profile()
+    {
+        return View(new ProfileSettingsViewModel
+        {
+            RoleName = "Enterprise Admin",
+            FullName = "Nikhil Bhatia",
+            Email = "nikhil.bhatia@mdms.example.com",
+            Phone = "+91 98765 41001",
+            AccountId = "EA-0001",
+            ServiceAddress = "MDMS Head Office, New Delhi",
+            Notifications = new()
+            {
+                new() { Name = "Critical organisation alerts", Description = "Critical events from every service zone", Enabled = true },
+                new() { Name = "Audit activity summary", Description = "A periodic summary of administrator activity", Enabled = true },
+                new() { Name = "Product announcements", Description = "Application and service announcements", Enabled = false }
+            }
+        });
     }
 
     [HttpGet]

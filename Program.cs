@@ -87,8 +87,18 @@ app.MapControllerRoute(
     defaults: new { controller = "Auth", action = "CheckEmail" });
 
 app.MapControllerRoute(
+    name: "reset-password",
+    pattern: "reset-password/{token}",
+    defaults: new { controller = "Auth", action = "ResetPassword" });
+
+app.MapControllerRoute(
+    name: "password-updated",
+    pattern: "password-updated",
+    defaults: new { controller = "Auth", action = "PasswordUpdated" });
+
+app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Auth}/{action=Login}/{id?}")
     .WithStaticAssets();
 
 

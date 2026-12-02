@@ -35,4 +35,9 @@
         <small>CONFIGURATION</small>
         <a asp-controller="Enterprise" asp-action="Settings" class="sidebar-link @IsActive("Settings")"><i class="bi bi-gear"></i><span>Settings</span></a>
     </div>
+
+    <div class="sidebar-section">
+        <small>ACCOUNT</small>
+        <a asp-controller="Enterprise" asp-action="Profile" class="sidebar-link @IsActive("Profile")"><i class="bi bi-person-gear"></i><span>Profile &amp; settings</span></a>
+    </div>
 </aside>

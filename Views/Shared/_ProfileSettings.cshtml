@@ -1,0 +1,40 @@
+@model MDMS.Web.ViewModels.Account.ProfileSettingsViewModel
+
+<section class="page-content">
+    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Read-only preview:</strong> profile and preference values are examples. Password reset opens the Phase 1 preview flow and does not save a new password.</span></div>
+    <div class="page-heading"><div><h2>Profile &amp; settings</h2><p>@Model.RoleName account details and preferences.</p></div></div>
+    <div class="profile-layout">
+        <aside class="profile-menu panel" aria-label="Profile sections">
+            <button type="button" class="profile-tab active" data-profile-tab="profile"><i class="bi bi-person"></i> Profile</button>
+            <button type="button" class="profile-tab" data-profile-tab="security"><i class="bi bi-shield-lock"></i> Security</button>
+            <button type="button" class="profile-tab" data-profile-tab="notifications"><i class="bi bi-bell"></i> Notifications</button>
+        </aside>
+        <section class="panel profile-panel">
+            <div class="profile-section active" data-profile-section="profile">
+                <div class="panel-heading"><div><h3>Personal information</h3><p>Your registered account details</p></div></div>
+                <div class="profile-fields">
+                    <label>Full name<input class="form-control" value="@Model.FullName" readonly /></label>
+                    <label>Email address<input class="form-control" type="email" value="@Model.Email" readonly /></label>
+                    <label>Phone number<input class="form-control" value="@Model.Phone" readonly /></label>
+                    <label>Account ID<input class="form-control" value="@Model.AccountId" readonly /></label>
+                    <label class="full-field">Service area<input class="form-control" value="@Model.ServiceAddress" readonly /></label>
+                </div>
+                <div class="read-only-note"><i class="bi bi-lock"></i> Profile edits are disabled in this preview.</div>
+            </div>
+            <div class="profile-section" data-profile-section="security" hidden>
+                <div class="panel-heading"><div><h3>Security</h3><p>Account access and password settings</p></div></div>
+                <div class="setting-row"><div><strong>Password</strong><small>Last updated @Model.LastPasswordUpdated</small></div><a class="btn btn-outline-primary" asp-controller="Auth" asp-action="ResetPassword" asp-route-token="profile-preview">Change password</a></div>
+                <div class="setting-row"><div><strong>Two-step verification</strong><small>Additional account protection</small></div><span class="status-pill status-muted">Not configured</span></div>
+                <div class="read-only-note"><i class="bi bi-info-circle"></i> Change password opens the preview reset flow. The token is not checked and the password is not saved.</div>
+            </div>
+            <div class="profile-section" data-profile-section="notifications" hidden>
+                <div class="panel-heading"><div><h3>Notification preferences</h3><p>Current communication defaults for this account</p></div></div>
+                @foreach (var notification in Model.Notifications)
+                {
+                    <div class="setting-row"><div><strong>@notification.Name</strong><small>@notification.Description</small></div><input class="form-check-input" type="checkbox" checked="@notification.Enabled" disabled aria-label="@notification.Name @(notification.Enabled ? "enabled" : "disabled")" /></div>
+                }
+                <div class="read-only-note"><i class="bi bi-lock"></i> Notification preference changes are disabled in this preview.</div>
+            </div>
+        </section>
+    </div>
+</section>

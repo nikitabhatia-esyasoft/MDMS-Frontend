@@ -43,4 +43,29 @@ public sealed class AuthController : Controller
             Email = string.IsNullOrWhiteSpace(email) ? "your email address" : email
         });
     }
+
+    [HttpGet]
+    public IActionResult ResetPassword(string token)
+    {
+        return View(new ResetPasswordViewModel { Token = token });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ResetPassword(string token, ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            model.Token = token;
+            return View(model);
+        }
+
+        return RedirectToAction(nameof(PasswordUpdated));
+    }
+
+    [HttpGet]
+    public IActionResult PasswordUpdated()
+    {
+        return View();
+    }
 }
