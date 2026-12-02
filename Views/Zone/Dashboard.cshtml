@@ -1,0 +1,173 @@
+@model MDMS.Web.ViewModels.Zone.ZoneDashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Zone Dashboard";
+    Layout = "_ZoneLayout";
+    var usageChange = Model.AverageUsageKwh == 0
+        ? 0
+        : (Model.MonthlyUsageKwh - Model.AverageUsageKwh) / Model.AverageUsageKwh * 100;
+}
+
+<section class="zone-dashboard">
+    <div class="zone-dashboard-heading">
+        <div>
+            <p class="zone-eyebrow mb-2">ZONE OVERVIEW</p>
+            <h1>Dashboard</h1>
+            <p class="zone-dashboard-subtitle">A live overview of operations across @Model.ZoneName.</p>
+        </div>
+        <div class="zone-dashboard-actions">
+            <a class="btn btn-outline-primary" asp-controller="Meter" asp-action="Create">
+                <i class="bi bi-plus-lg me-2"></i>Add Meter
+            </a>
+            <a class="btn btn-primary" asp-controller="Zone" asp-action="Reports">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i>Generate Report
+            </a>
+        </div>
+    </div>
+
+    @if (Model.IsPreviewData)
+    {
+        <div class="zone-preview-note" role="status">
+            <i class="bi bi-info-circle-fill"></i>
+            <span><strong>Preview data</strong> — the dashboard API is unavailable, so sample figures are shown.</span>
+        </div>
+    }
+
+    <div class="zone-stat-grid">
+        <article class="zone-stat-card">
+            <div class="zone-stat-topline">
+                <span class="zone-stat-icon zone-stat-icon-blue"><i class="bi bi-speedometer2"></i></span>
+                <span class="zone-stat-kicker">METERS</span>
+            </div>
+            <p class="zone-stat-label">Active meters</p>
+            <div class="zone-stat-value">@Model.ActiveMeters.ToString("N0")</div>
+            <p class="zone-stat-footnote">Currently active in this zone</p>
+        </article>
+
+        <article class="zone-stat-card">
+            <div class="zone-stat-topline">
+                <span class="zone-stat-icon zone-stat-icon-violet"><i class="bi bi-lightning-charge"></i></span>
+                <span class="zone-stat-kicker">AVERAGE USAGE</span>
+            </div>
+            <p class="zone-stat-label">Average usage</p>
+            <div class="zone-stat-value">@Model.MonthlyUsageKwh.ToString("N1") <span>kWh</span></div>
+            <p class="zone-stat-footnote">
+                This month <strong class="@(usageChange > 0 ? "usage-up" : "usage-down")">
+                    <i class="bi @(usageChange > 0 ? "bi-arrow-up-right" : "bi-arrow-down-right")"></i>
+                    @Math.Abs(usageChange).ToString("N1")%
+                </strong> vs avg. @Model.AverageUsageKwh.ToString("N1") kWh
+            </p>
+        </article>
+
+        <article class="zone-stat-card">
+            <div class="zone-stat-topline">
+                <span class="zone-stat-icon zone-stat-icon-amber"><i class="bi bi-bell"></i></span>
+                <span class="zone-stat-kicker">NEEDS ATTENTION</span>
+            </div>
+            <p class="zone-stat-label">Pending alerts</p>
+            <div class="zone-stat-value">@Model.PendingAlerts.ToString("N0")</div>
+            <p class="zone-stat-footnote">Open alerts awaiting review</p>
+        </article>
+    </div>
+
+    <section class="zone-chart-card" aria-labelledby="usage-chart-title">
+        <div class="zone-chart-header">
+            <div>
+                <p class="zone-eyebrow mb-1">ENERGY PERFORMANCE</p>
+                <h2 id="usage-chart-title">Zone consumption</h2>
+                <p class="zone-chart-description">Usage across all active meters in @Model.ZoneName</p>
+            </div>
+            <div class="zone-range-switch" role="group" aria-label="Consumption chart time range">
+                <button type="button" class="active" data-range="week" aria-pressed="true">Week</button>
+                <button type="button" data-range="month" aria-pressed="false">Month</button>
+            </div>
+        </div>
+        <div class="zone-chart-summary">
+            <strong id="zone-chart-total">—</strong>
+            <span id="zone-chart-range-label">kWh this week</span>
+        </div>
+        <div class="zone-chart-wrap">
+            <canvas id="zoneConsumptionChart" role="img" aria-label="Zone consumption chart"></canvas>
+            <div id="zone-chart-empty" class="zone-chart-empty d-none">Consumption history will appear here when available.</div>
+        </div>
+    </section>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (() => {
+            const series = {
+                week: @Html.Raw(JsonSerializer.Serialize(Model.WeeklyUsage, new JsonSerializerOptions(JsonSerializerDefaults.Web))),
+                month: @Html.Raw(JsonSerializer.Serialize(Model.MonthlyUsage, new JsonSerializerOptions(JsonSerializerDefaults.Web)))
+            };
+            const canvas = document.getElementById('zoneConsumptionChart');
+            const emptyState = document.getElementById('zone-chart-empty');
+            const totalElement = document.getElementById('zone-chart-total');
+            const rangeLabel = document.getElementById('zone-chart-range-label');
+            const buttons = document.querySelectorAll('.zone-range-switch button');
+            let chart;
+
+            const render = (range) => {
+                const points = series[range] || [];
+                const labels = points.map(point => point.label);
+                const values = points.map(point => point.usageKwh);
+                const total = values.reduce((sum, value) => sum + value, 0);
+                totalElement.textContent = total.toLocaleString(undefined, { maximumFractionDigits: 0 });
+                rangeLabel.textContent = `kWh this ${range}`;
+                emptyState.classList.toggle('d-none', points.length > 0);
+                canvas.classList.toggle('d-none', points.length === 0);
+
+                if (chart) chart.destroy();
+                if (!points.length || typeof Chart === 'undefined') return;
+
+                chart = new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Consumption (kWh)',
+                            data: values,
+                            borderColor: '#3978e8',
+                            backgroundColor: (context) => {
+                                const gradient = context.chart.ctx.createLinearGradient(0, 0, 0, 280);
+                                gradient.addColorStop(0, 'rgba(57, 120, 232, .22)');
+                                gradient.addColorStop(1, 'rgba(57, 120, 232, 0)');
+                                return gradient;
+                            },
+                            fill: true,
+                            tension: .38,
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#3978e8',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        interaction: { intersect: false, mode: 'index' },
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#8591a5' } },
+                            y: { beginAtZero: true, border: { display: false, dash: [4, 4] }, grid: { color: '#edf1f7' }, ticks: { color: '#8591a5', callback: value => `${value.toLocaleString()} kWh` } }
+                        }
+                    }
+                });
+            };
+
+            buttons.forEach(button => button.addEventListener('click', () => {
+                buttons.forEach(item => {
+                    const active = item === button;
+                    item.classList.toggle('active', active);
+                    item.setAttribute('aria-pressed', active.toString());
+                });
+                render(button.dataset.range);
+            }));
+
+            render('week');
+        })();
+    </script>
+}

@@ -1,0 +1,38 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string IsActive(string action)
+    {
+        if (action == "Zones" && currentController == "Enterprise" && currentAction == "ZoneDetails")
+            return "active";
+        return currentController == "Enterprise" && currentAction == action ? "active" : "";
+    }
+}
+
+<aside class="zone-sidebar enterprise-sidebar">
+    <a class="sidebar-brand text-decoration-none" asp-controller="Enterprise" asp-action="Dashboard">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <span>MDMS</span>
+    </a>
+
+    <div class="sidebar-section">
+        <small>ENTERPRISE</small>
+        <a asp-controller="Enterprise" asp-action="Dashboard" class="sidebar-link @IsActive("Dashboard")"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+        <a asp-controller="Enterprise" asp-action="Zones" class="sidebar-link @IsActive("Zones")"><i class="bi bi-geo-alt"></i><span>Zone Management</span></a>
+        <a asp-controller="Enterprise" asp-action="Meters" class="sidebar-link @IsActive("Meters")"><i class="bi bi-speedometer2"></i><span>Meter Management</span></a>
+        <a asp-controller="Enterprise" asp-action="Users" class="sidebar-link @IsActive("Users")"><i class="bi bi-people"></i><span>User &amp; Role Management</span></a>
+    </div>
+
+    <div class="sidebar-section">
+        <small>MONITORING</small>
+        <a asp-controller="Enterprise" asp-action="Reports" class="sidebar-link @IsActive("Reports")"><i class="bi bi-bar-chart"></i><span>Reports &amp; Analytics</span></a>
+        <a asp-controller="Enterprise" asp-action="Alerts" class="sidebar-link @IsActive("Alerts")"><i class="bi bi-bell"></i><span>Alerts</span></a>
+        <a asp-controller="Enterprise" asp-action="AuditLogs" class="sidebar-link @IsActive("AuditLogs")"><i class="bi bi-clock-history"></i><span>Audit Logs</span></a>
+    </div>
+
+    <div class="sidebar-section">
+        <small>CONFIGURATION</small>
+        <a asp-controller="Enterprise" asp-action="Settings" class="sidebar-link @IsActive("Settings")"><i class="bi bi-gear"></i><span>Settings</span></a>
+    </div>
+</aside>
