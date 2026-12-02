@@ -1,7 +1,24 @@
+using MDMS.Web.Services.Interfaces;
+using MDMS.Web.Services.ApiClients;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpClient<IZoneApiClient, ZoneApiClient>(
+    client =>
+    {
+        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
+
+        client.BaseAddress = new Uri(baseUrl!);
+    });
+
+builder.Services.AddHttpClient<IMeterApiClient, MeterApiClient>(
+    client =>
+    {
+        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
+        client.BaseAddress = new Uri(baseUrl!);
+    });
 
 var app = builder.Build();
 

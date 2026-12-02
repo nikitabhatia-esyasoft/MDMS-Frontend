@@ -1,0 +1,78 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string IsActive(string controller, string action = "")
+    {
+        if (currentController != controller)
+            return "";
+
+        if (string.IsNullOrEmpty(action))
+            return "active";
+
+        return currentAction == action ? "active" : "";
+    }
+}
+
+<aside class="zone-sidebar">
+
+    <div class="sidebar-brand">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <span>MDMS</span>
+    </div>
+
+    <div class="sidebar-section">
+        <small>ZONE MANAGEMENT</small>
+
+        <a asp-controller="Zone"
+           asp-action="Dashboard"
+           class="sidebar-link @IsActive("Zone", "Dashboard")">
+            <i class="bi bi-grid"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a asp-controller="Meter"
+           asp-action="Index"
+           class="sidebar-link @IsActive("Meter")">
+            <i class="bi bi-speedometer2"></i>
+            <span>Meter Management</span>
+        </a>
+
+        <a asp-controller="ZoneUser"
+           asp-action="Index"
+           class="sidebar-link @IsActive("ZoneUser")">
+            <i class="bi bi-people"></i>
+            <span>User Management</span>
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <small>MONITORING</small>
+
+        <a asp-controller="Zone"
+           asp-action="Reports"
+           class="sidebar-link @IsActive("Zone", "Reports")">
+            <i class="bi bi-bar-chart"></i>
+            <span>Reports & Analytics</span>
+        </a>
+
+        <a asp-controller="Zone"
+           asp-action="Alerts"
+           class="sidebar-link @IsActive("Zone", "Alerts")">
+            <i class="bi bi-bell"></i>
+            <span>Alerts</span>
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <small>CONFIGURATION</small>
+
+        <a asp-controller="Zone"
+           asp-action="Settings"
+           class="sidebar-link @IsActive("Zone", "Settings")">
+            <i class="bi bi-gear"></i>
+            <span>Settings</span>
+        </a>
+    </div>
+
+</aside>
