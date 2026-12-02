@@ -230,6 +230,25 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         });
     }
 
+    [HttpGet]
+    public IActionResult Settings()
+    {
+        return View(new EnterpriseSettingsViewModel
+        {
+            DataRetentionMonths = 36,
+            AutoLogoutMinutes = 30,
+            AuditLogRetentionDays = 365,
+            TimeZoneId = "Asia/Kolkata",
+            TimeZoneName = "India Standard Time (UTC+05:30)",
+            DefaultLanguage = "English (India)",
+            CurrencyCode = "INR",
+            CurrencyName = "Indian Rupee",
+            EmailNotifications = true,
+            SmsNotifications = false,
+            DashboardNotifications = true
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Zones([Bind(Prefix = "NewZone")] AddZoneViewModel newZone, string? search, string? status)
