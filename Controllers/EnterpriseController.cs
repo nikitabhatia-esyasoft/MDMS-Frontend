@@ -92,6 +92,30 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         });
     }
 
+    [HttpGet]
+    public IActionResult Users(int? year)
+    {
+        var yearOptions = new List<int> { 2024, 2025, 2026 };
+        var selectedYear = yearOptions.Contains(year ?? DateTime.Today.Year) ? year ?? DateTime.Today.Year : DateTime.Today.Year;
+        var (activeUsers, deactivatedUsers) = selectedYear switch
+        {
+            2024 => (1120, 82),
+            2025 => (1284, 103),
+            _ => (1436, 121)
+        };
+
+        var users = CreatePreviewEnterpriseUsers();
+        return View(new EnterpriseUserManagementViewModel
+        {
+            Admins = users.Where(user => user.Role != "Consumer").ToList(),
+            Consumers = users.Where(user => user.Role == "Consumer").ToList(),
+            YearOptions = yearOptions,
+            SelectedYear = selectedYear,
+            ActiveUsers = activeUsers,
+            DeactivatedUsers = deactivatedUsers
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Zones([Bind(Prefix = "NewZone")] AddZoneViewModel newZone, string? search, string? status)
@@ -241,4 +265,21 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
             AverageConsumptionKwh = 13800m + ((index * 1379 + 2400) % 10200)
         })
         .ToList();
+
+    private static List<EnterpriseUserViewModel> CreatePreviewEnterpriseUsers() => new()
+    {
+        new() { Id = "ADM-0001", Name = "Nikhil Bhatia", Email = "nikhil.bhatia@mdms.example.com", Role = "Enterprise Admin", Zone = "All zones", Status = "Active" },
+        new() { Id = "ADM-0002", Name = "Priya Sharma", Email = "priya.sharma@mdms.example.com", Role = "Zone Admin", Zone = "North Zone", Status = "Active" },
+        new() { Id = "ADM-0003", Name = "Rohan Mehta", Email = "rohan.mehta@mdms.example.com", Role = "Zone Admin", Zone = "South Zone", Status = "Active" },
+        new() { Id = "ADM-0004", Name = "Ananya Rao", Email = "ananya.rao@mdms.example.com", Role = "Zone Admin", Zone = "East Zone", Status = "Active" },
+        new() { Id = "ADM-0005", Name = "Kabir Singh", Email = "kabir.singh@mdms.example.com", Role = "Zone Admin", Zone = "West Zone", Status = "Deactivated" },
+        new() { Id = "USR-1001", Name = "Aarav Mehta", Email = "aarav.mehta@example.com", Role = "Consumer", Zone = "North Zone", Status = "Active" },
+        new() { Id = "USR-1002", Name = "Diya Sharma", Email = "diya.sharma@example.com", Role = "Consumer", Zone = "South Zone", Status = "Active" },
+        new() { Id = "USR-1003", Name = "Kabir Rao", Email = "kabir.rao@example.com", Role = "Consumer", Zone = "East Zone", Status = "Active" },
+        new() { Id = "USR-1004", Name = "Ananya Iyer", Email = "ananya.iyer@example.com", Role = "Consumer", Zone = "West Zone", Status = "Deactivated" },
+        new() { Id = "USR-1005", Name = "Vivaan Patel", Email = "vivaan.patel@example.com", Role = "Consumer", Zone = "Central Zone", Status = "Active" },
+        new() { Id = "USR-1006", Name = "Sara Khan", Email = "sara.khan@example.com", Role = "Consumer", Zone = "Coastal Zone", Status = "Active" },
+        new() { Id = "USR-1007", Name = "Arjun Nair", Email = "arjun.nair@example.com", Role = "Consumer", Zone = "Highlands Zone", Status = "Pending" },
+        new() { Id = "USR-1008", Name = "Ishita Das", Email = "ishita.das@example.com", Role = "Consumer", Zone = "River Zone", Status = "Active" }
+    };
 }
