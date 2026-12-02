@@ -1,4 +1,5 @@
 using MDMS.Web.Models;
+using MDMS.Web.ViewModels.Account;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS.Web.Controllers;
@@ -162,6 +163,22 @@ public class EndUserController : Controller
     public IActionResult Profile()
     {
         ViewData["ActivePage"] = "Profile";
-        return View();
+        return View(CreateProfilePreview());
     }
+
+    private static ProfileSettingsViewModel CreateProfilePreview() => new()
+    {
+        RoleName = "End-user",
+        FullName = "Alex Morgan",
+        Email = "alex.morgan@example.com",
+        Phone = "+1 (555) 010-2048",
+        AccountId = "MD-10482",
+        ServiceAddress = "128 North Avenue, North District",
+        Notifications = new()
+        {
+            new() { Name = "Bill reminders", Description = "Upcoming due dates and new statements", Enabled = true },
+            new() { Name = "Meter updates", Description = "New readings and service information", Enabled = true },
+            new() { Name = "Usage insights", Description = "Consumption comparisons and trends", Enabled = false }
+        }
+    };
 }

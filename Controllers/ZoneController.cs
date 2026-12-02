@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MDMS.Web.Services.Interfaces;
 using MDMS.Web.ViewModels.Zone;
+using MDMS.Web.ViewModels.Account;
 
 namespace MDMS.Web.Controllers;
 
@@ -32,6 +33,27 @@ public class ZoneController : Controller
         {
             return View(CreatePreviewDashboard());
         }
+    }
+
+    [HttpGet]
+    public IActionResult Profile()
+    {
+        ViewData["ActivePage"] = "Profile";
+        return View(new ProfileSettingsViewModel
+        {
+            RoleName = "Zone Admin",
+            FullName = "Priya Sharma",
+            Email = "priya.sharma@mdms.example.com",
+            Phone = "+91 98765 41020",
+            AccountId = "ZA-2001",
+            ServiceAddress = "North Zone, Chandigarh",
+            Notifications = new()
+            {
+                new() { Name = "Critical alerts", Description = "High-priority meter and zone alerts", Enabled = true },
+                new() { Name = "Daily operations summary", Description = "A summary of activity in your zone", Enabled = true },
+                new() { Name = "System announcements", Description = "Maintenance and service notices", Enabled = false }
+            }
+        });
     }
 
     [HttpGet]

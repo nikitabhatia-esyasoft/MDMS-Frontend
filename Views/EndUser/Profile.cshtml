@@ -1,40 +1,7 @@
+@model MDMS.Web.ViewModels.Account.ProfileSettingsViewModel
+
 @{
     ViewData["Title"] = "Profile & settings";
 }
-<section class="page-content">
-    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Read-only prototype:</strong> profile, security, and notification settings are display-only and cannot be saved.</span></div>
-    <div class="page-heading"><div><h2>Profile & settings</h2><p>View your contact information and preferences.</p></div></div>
-    <div class="profile-layout">
-        <aside class="profile-menu panel">
-            <button type="button" class="profile-tab active" data-profile-tab="profile"><i class="bi bi-person"></i> Profile</button>
-            <button type="button" class="profile-tab" data-profile-tab="security"><i class="bi bi-shield-lock"></i> Security</button>
-            <button type="button" class="profile-tab" data-profile-tab="notifications"><i class="bi bi-bell"></i> Notifications</button>
-        </aside>
-        <section class="panel profile-panel">
-            <div class="profile-section active" data-profile-section="profile">
-                <div class="panel-heading"><div><h3>Personal information</h3><p>Your registered account details</p></div></div>
-                <div class="profile-fields">
-                    <label>Full name<input class="form-control" value="Alex Morgan" readonly /></label>
-                    <label>Email address<input class="form-control" type="email" value="alex.morgan@example.com" readonly /></label>
-                    <label>Phone number<input class="form-control" value="+1 (555) 010-2048" readonly /></label>
-                    <label>Account number<input class="form-control" value="MD-10482" readonly /></label>
-                    <label class="full-field">Service address<input class="form-control" value="128 North Avenue, North District" readonly /></label>
-                </div>
-                <div class="read-only-note"><i class="bi bi-lock"></i> Profile edits are disabled in this prototype.</div>
-            </div>
-            <div class="profile-section" data-profile-section="security" hidden>
-                <div class="panel-heading"><div><h3>Security</h3><p>Account access and password settings</p></div></div>
-                <div class="setting-row"><div><strong>Password</strong><small>Last updated 12 February 2025</small></div><button class="btn btn-outline-secondary" type="button" disabled>Change password</button></div>
-                <div class="setting-row"><div><strong>Two-step verification</strong><small>Additional account protection</small></div><span class="status-pill status-muted">Not configured</span></div>
-                <div class="read-only-note"><i class="bi bi-lock"></i> Security changes are unavailable in this read-only prototype.</div>
-            </div>
-            <div class="profile-section" data-profile-section="notifications" hidden>
-                <div class="panel-heading"><div><h3>Notification preferences</h3><p>Choose how you would like to receive updates</p></div></div>
-                <div class="setting-row"><div><strong>Bill reminders</strong><small>Upcoming due dates and new statements</small></div><input class="form-check-input" type="checkbox" checked disabled aria-label="Bill reminders enabled" /></div>
-                <div class="setting-row"><div><strong>Meter updates</strong><small>New readings and service information</small></div><input class="form-check-input" type="checkbox" checked disabled aria-label="Meter updates enabled" /></div>
-                <div class="setting-row"><div><strong>Usage insights</strong><small>Consumption comparisons and trends</small></div><input class="form-check-input" type="checkbox" disabled aria-label="Usage insights disabled" /></div>
-                <div class="read-only-note"><i class="bi bi-lock"></i> Notification preference changes are disabled in this prototype.</div>
-            </div>
-        </section>
-    </div>
-</section>
+
+<partial name="_ProfileSettings" model="Model" />
