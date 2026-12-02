@@ -32,7 +32,7 @@
                 }
                 @if (Model.Bills.Count == 0)
                 {
-                    <tr><td class="empty-state" colspan="6">No bills match this filter.</td></tr>
+                    <tr><td colspan="6"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-receipt", Title = "No bills match this filter", Description = "Try another billing period or clear the selected filter." })" /></td></tr>
                 }
                 </tbody>
             </table>

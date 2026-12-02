@@ -1,0 +1,15 @@
+@{
+    Layout = "_UtilityLayout";
+    ViewData["Title"] = "Page not found";
+}
+<section class="utility-card" aria-labelledby="utility-title">
+    <span class="utility-code">404</span>
+    <div class="utility-icon"><i class="bi bi-compass"></i></div>
+    <p class="utility-eyebrow">PAGE NOT FOUND</p>
+    <h1 id="utility-title">We can’t find that page</h1>
+    <p class="utility-description">The address may be incorrect, or the page may have moved.</p>
+    <div class="utility-actions">
+        <a class="btn btn-primary" href="/login"><i class="bi bi-house-door me-2"></i>Back to login</a>
+        <button class="btn btn-outline-secondary" type="button" onclick="history.back()">Go back</button>
+    </div>
+</section>

@@ -27,6 +27,7 @@ public class MeterController : Controller
         {
             meters = CreatePreviewMeters();
             isPreviewData = true;
+            ViewData["ApiUnavailable"] = true;
         }
 
         var filtered = meters.AsEnumerable();
@@ -91,6 +92,7 @@ public class MeterController : Controller
         {
             // Show the controller's preview record when the API is unavailable.
             ViewBag.IsPreviewData = true;
+            ViewData["ApiUnavailable"] = true;
         }
 
         var previewMeter = CreatePreviewMeters().FirstOrDefault(meter => meter.Id == id);

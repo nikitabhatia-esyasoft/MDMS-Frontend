@@ -70,7 +70,7 @@
                         <tbody>
                             @if (Model.Meters.Count == 0)
                             {
-                                <tr><td colspan="6" class="enterprise-zone-detail-empty">No meter records are available for this zone.</td></tr>
+                                <tr><td colspan="6"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters in this zone", Description = "Meter records will appear here when available." })" /></td></tr>
                             }
                             else
                             {
@@ -99,7 +99,7 @@
                         <tbody>
                             @if (Model.Users.Count == 0)
                             {
-                                <tr><td colspan="6" class="enterprise-zone-detail-empty">No user records are available for this zone.</td></tr>
+                                <tr><td colspan="6"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-people", Title = "No users in this zone", Description = "User records will appear here when available." })" /></td></tr>
                             }
                             else
                             {

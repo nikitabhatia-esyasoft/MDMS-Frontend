@@ -26,11 +26,16 @@ public class ZoneController : Controller
         {
             var dashboard = await _zoneApiClient.GetDashboardAsync();
 
-            dashboard ??= CreatePreviewDashboard();
+            if (dashboard is null)
+            {
+                ViewData["ApiUnavailable"] = true;
+                dashboard = CreatePreviewDashboard();
+            }
             return View(dashboard);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
+            ViewData["ApiUnavailable"] = true;
             return View(CreatePreviewDashboard());
         }
     }
@@ -73,6 +78,7 @@ public class ZoneController : Controller
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
             {
+                ViewData["ApiUnavailable"] = true;
                 // Use controller preview data when the reports API is unavailable.
             }
         }
@@ -81,6 +87,8 @@ public class ZoneController : Controller
         {
             report = CreatePreviewReport(start, end, meterId);
             report.IsPreviewData = filterMessage == null;
+            if (filterMessage == null)
+                ViewData["ApiUnavailable"] = true;
         }
         else
         {
@@ -112,6 +120,7 @@ public class ZoneController : Controller
         {
             alerts = CreatePreviewAlerts();
             isPreviewData = true;
+            ViewData["ApiUnavailable"] = true;
         }
 
         var filtered = alerts.AsEnumerable();
@@ -151,9 +160,11 @@ public class ZoneController : Controller
                 settings.IsPreviewData = false;
                 return View(settings);
             }
+            ViewData["ApiUnavailable"] = true;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
+            ViewData["ApiUnavailable"] = true;
             // Display editable preview values when the settings API is unavailable.
         }
 

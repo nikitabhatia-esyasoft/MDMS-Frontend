@@ -27,6 +27,7 @@ public class ZoneUserController : Controller
         {
             customers = CreatePreviewCustomers();
             isPreviewData = true;
+            ViewData["ApiUnavailable"] = true;
         }
 
         var filtered = customers.AsEnumerable();
@@ -64,6 +65,7 @@ public class ZoneUserController : Controller
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             ViewBag.IsPreviewData = true;
+            ViewData["ApiUnavailable"] = true;
         }
 
         var previewCustomer = CreatePreviewCustomers().FirstOrDefault(customer => customer.Id == id);

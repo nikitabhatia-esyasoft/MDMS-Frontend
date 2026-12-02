@@ -15,7 +15,7 @@
         <span class="alerts-zone-chip"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
     </div>
 
-    @if (Model.IsPreviewData)
+    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
     {
         <div class="zone-preview-note" role="status">
             <i class="bi bi-info-circle-fill"></i>
@@ -84,13 +84,7 @@
                 <tbody>
                     @if (Model.Alerts.Count == 0)
                     {
-                        <tr>
-                            <td colspan="5" class="alerts-empty-state">
-                                <span class="alerts-empty-icon"><i class="bi bi-bell-slash"></i></span>
-                                <strong>No alerts match these filters</strong>
-                                <span>Try another severity or status.</span>
-                            </td>
-                        </tr>
+                        <tr><td colspan="5"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bell-slash", Title = "No alerts match these filters", Description = "Try another severity or status." })" /></td></tr>
                     }
                     else
                     {

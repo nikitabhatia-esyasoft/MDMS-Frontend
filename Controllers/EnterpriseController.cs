@@ -19,9 +19,12 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
             var dashboard = await enterpriseApiClient.GetDashboardAsync();
             if (dashboard is not null)
                 return View(dashboard);
+
+            ViewData["ApiUnavailable"] = true;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
+            ViewData["ApiUnavailable"] = true;
             // Keep the enterprise dashboard available while the API is offline in development.
         }
 

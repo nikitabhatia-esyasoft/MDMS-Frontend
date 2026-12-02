@@ -79,7 +79,7 @@
                 <tbody>
                     @if (Model.Logs.Count == 0)
                     {
-                        <tr><td colspan="6" class="enterprise-audit-empty"><span><i class="bi bi-journal-x"></i></span><strong>No audit entries found</strong><small>Try changing the user, status, or date range.</small></td></tr>
+                        <tr><td colspan="6"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-journal-x", Title = "No audit entries found", Description = "Try changing the user, status, or date range." })" /></td></tr>
                     }
                     else
                     {

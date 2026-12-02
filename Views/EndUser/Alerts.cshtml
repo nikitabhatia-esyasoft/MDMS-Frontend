@@ -15,6 +15,6 @@
                 @if (alert.Type == "Bill") { <a class="table-action alert-link" asp-action="Bills">View bills <i class="bi bi-arrow-right"></i></a> }
             </article>
         }
-        @if (Model.Alerts.Count == 0) { <div class="empty-state">You have no unread notifications.</div> }
+        @if (Model.Alerts.Count == 0) { <partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bell-slash", Title = "No unread notifications", Description = "You are all caught up." })" /> }
     </section>
 </section>

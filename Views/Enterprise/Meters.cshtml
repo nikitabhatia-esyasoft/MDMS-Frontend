@@ -31,7 +31,7 @@
         </div>
         @if (Model.ConsumptionByZone.Count == 0)
         {
-            <div class="enterprise-empty-state">No zone consumption data is available.</div>
+            <partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bar-chart", Title = "No consumption data", Description = "Zone consumption data is not available for this period." })" />
         }
         else
         {
@@ -95,7 +95,7 @@
                 <tbody>
                     @if (Model.Meters.Count == 0)
                     {
-                        <tr><td colspan="6" class="meter-empty-state"><span class="meter-empty-icon"><i class="bi bi-speedometer2"></i></span><strong>No meters found</strong><span>Try changing your search or filters.</span></td></tr>
+                        <tr><td colspan="6"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or filters." })" /></td></tr>
                     }
                     else
                     {

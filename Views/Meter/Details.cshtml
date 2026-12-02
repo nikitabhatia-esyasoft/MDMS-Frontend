@@ -26,7 +26,7 @@
         }
     </div>
 
-    @if (ViewBag.IsPreviewData == true)
+    @if (ViewBag.IsPreviewData == true && ViewData["ApiUnavailable"] is not true)
     {
         <div class="zone-preview-note" role="status"><i class="bi bi-info-circle-fill"></i><span>Preview data — the meter API is unavailable.</span></div>
     }
@@ -62,7 +62,7 @@
             }
             else
             {
-                <div class="meter-history-empty"><i class="bi bi-graph-up"></i><strong>No usage history available</strong><span>Readings will appear here when the meter readings API returns data.</span></div>
+                <partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-graph-up", Title = "No usage history available", Description = "Readings will appear here when the meter readings API returns data." })" />
             }
         </div>
     </section>
@@ -89,7 +89,7 @@
                 <tbody>
                     @if (recentReadings.Count == 0)
                     {
-                        <tr><td colspan="4" class="meter-readings-empty">No recent readings are available for this meter.</td></tr>
+                        <tr><td colspan="4"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-clock-history", Title = "No recent readings", Description = "Recent readings are not available for this meter." })" /></td></tr>
                     }
                     else
                     {
