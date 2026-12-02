@@ -15,7 +15,7 @@
         <span class="settings-zone-chip"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
     </div>
 
-    @if (Model.IsPreviewData)
+    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
     {
         <div class="zone-preview-note" role="status">
             <i class="bi bi-info-circle-fill"></i>

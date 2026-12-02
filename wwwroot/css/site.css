@@ -1571,3 +1571,39 @@ a { color: inherit; }
     .auth-heading h2 { font-size: 1.65rem; }
     .auth-divider { margin-top: 22px; }
 }
+
+/* Shared utility pages and reusable data states */
+.utility-page { min-height: 100vh; background: radial-gradient(circle at 12% 0%, #e9f1ff 0, transparent 35%), #f4f7fb; color: #17263b; }
+.utility-brand { position: absolute; top: 28px; left: 34px; display: inline-flex; align-items: center; gap: 9px; color: #20334b; font-size: 1.1rem; font-weight: 750; text-decoration: none; }
+.utility-brand i { color: #2864d7; font-size: 1.3rem; }
+.utility-main { display: grid; min-height: 100vh; place-items: center; padding: 88px 20px 36px; }
+.utility-card { position: relative; width: min(100%, 560px); padding: 54px 42px 46px; border: 1px solid #e5ebf3; border-radius: 20px; background: #fff; box-shadow: 0 22px 70px rgb(29 52 86 / 9%); text-align: center; }
+.utility-code { display: block; margin-bottom: 20px; color: #dfe8f7; font-size: 3rem; font-weight: 800; line-height: 1; }
+.utility-icon { display: grid; width: 58px; height: 58px; margin: 0 auto 20px; place-items: center; border-radius: 18px; background: #edf3ff; color: #3265c8; font-size: 1.55rem; }
+.utility-icon.is-error { background: #fff0ef; color: #c94d45; }
+.utility-icon.is-warning { background: #fff7e8; color: #ae7817; }
+.utility-eyebrow { margin: 0 0 9px; color: #73829a; font-size: .7rem; font-weight: 750; letter-spacing: .12em; }
+.utility-card h1 { margin: 0; color: #1a2b43; font-size: clamp(1.55rem, 4vw, 2rem); font-weight: 750; letter-spacing: -.035em; }
+.utility-description { max-width: 410px; margin: 12px auto 0; color: #738198; font-size: .94rem; line-height: 1.65; }
+.utility-request-id { margin: 18px 0 0; color: #8591a2; font-size: .76rem; }
+.utility-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 27px; }
+.shared-api-error { display: flex; align-items: center; gap: 13px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid #f1d8b4; border-radius: 12px; background: #fffaf1; color: #5c4b2c; }
+.shared-api-error-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #fff0d5; color: #a66d11; }
+.shared-api-error strong { display: block; font-size: .86rem; }
+.shared-api-error p { margin: 3px 0 0; color: #7b6b4f; font-size: .78rem; }
+.shared-api-error .btn { margin-left: auto; white-space: nowrap; }
+.shared-empty-state { display: flex; min-height: 150px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 22px; color: #7b899d; text-align: center; }
+.shared-empty-icon { display: grid; width: 42px; height: 42px; margin-bottom: 3px; place-items: center; border-radius: 13px; background: #f0f4fa; color: #71839d; font-size: 1.1rem; }
+.shared-empty-state strong { color: #35465e; font-size: .9rem; }
+.shared-empty-state > span:not(.shared-empty-icon) { font-size: .78rem; }
+.shared-empty-state .btn { margin-top: 7px; }
+.app-loading[hidden] { display: none !important; }
+.app-loading { position: fixed; z-index: 2000; inset: 0; display: grid; place-items: center; background: rgb(18 35 58 / 24%); backdrop-filter: blur(2px); }
+.app-loading-card { display: grid; min-width: 240px; grid-template-columns: 22px 1fr; align-items: center; gap: 12px; padding: 20px; border: 1px solid #e4eaf2; border-radius: 14px; background: #fff; box-shadow: 0 14px 44px rgb(20 40 70 / 14%); }
+.skeleton-lines { display: grid; gap: 6px; }
+.skeleton-lines span { height: 7px; border-radius: 6px; background: linear-gradient(90deg, #edf1f6 25%, #f8fafc 45%, #edf1f6 65%); background-size: 220% 100%; animation: skeleton-shimmer 1.1s linear infinite; }
+.skeleton-lines span:nth-child(2) { width: 82%; }
+.skeleton-lines span:nth-child(3) { width: 58%; }
+.app-loading-card p { grid-column: 2; margin: -5px 0 0; color: #738198; font-size: .75rem; }
+@keyframes skeleton-shimmer { to { background-position-x: -220%; } }
+@media (max-width: 560px) { .utility-brand { top: 20px; left: 20px; } .utility-card { padding: 42px 24px 34px; } .shared-api-error { align-items: flex-start; flex-wrap: wrap; } .shared-api-error .btn { margin-left: 51px; } }

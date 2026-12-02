@@ -73,7 +73,7 @@
                 <tbody>
                     @if (Model.Zones.Count == 0)
                     {
-                        <tr><td colspan="6" class="enterprise-zone-empty"><i class="bi bi-geo"></i><strong>No zones match these filters</strong><span>Try another search or clear the selected filters.</span></td></tr>
+                        <tr><td colspan="6"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-geo", Title = "No zones match these filters", Description = "Try another search or clear the selected filters." })" /></td></tr>
                     }
                     else
                     {

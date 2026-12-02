@@ -18,7 +18,7 @@
         </button>
     </div>
 
-    @if (Model.IsPreviewData)
+    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
     {
         <div class="zone-preview-note" role="status">
             <i class="bi bi-info-circle-fill"></i>
@@ -93,7 +93,7 @@
             }
             else
             {
-                <div class="reports-empty-state"><i class="bi bi-graph-up"></i><strong>No usage data for this date range</strong><span>Choose another period or meter and apply the filters.</span></div>
+                <partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-graph-up", Title = "No usage data for this date range", Description = "Choose another period or meter and apply the filters." })" />
             }
         </div>
     </section>
@@ -115,7 +115,7 @@
                 <tbody>
                     @if (Model.Summary.Count == 0)
                     {
-                        <tr><td colspan="5" class="reports-table-empty">No summary rows are available.</td></tr>
+                        <tr><td colspan="5"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-table", Title = "No usage summary", Description = "No summary rows are available for this period." })" /></td></tr>
                     }
                     else
                     {

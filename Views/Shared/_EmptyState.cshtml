@@ -1,0 +1,10 @@
+@model MDMS.Web.ViewModels.Utility.EmptyStateViewModel
+<div class="shared-empty-state" role="status">
+    <span class="shared-empty-icon"><i class="bi @Model.Icon" aria-hidden="true"></i></span>
+    <strong>@Model.Title</strong>
+    <span>@Model.Description</span>
+    @if (!string.IsNullOrWhiteSpace(Model.ActionText) && !string.IsNullOrWhiteSpace(Model.ActionUrl))
+    {
+        <a class="btn btn-sm btn-outline-primary" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

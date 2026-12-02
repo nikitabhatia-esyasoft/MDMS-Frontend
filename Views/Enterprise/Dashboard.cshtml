@@ -56,7 +56,7 @@
             <div class="enterprise-chart-wrap">
                 @if (Model.ConsumptionByZone.Count == 0)
                 {
-                    <div class="enterprise-empty-state">No zone consumption data is available.</div>
+                    <partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bar-chart", Title = "No consumption data", Description = "Zone consumption data is not available." })" />
                 }
                 else
                 {
@@ -75,7 +75,7 @@
             </div>
             @if (Model.RecentCriticalAlerts.Count == 0)
             {
-                <div class="enterprise-empty-state">There are no critical alerts to show.</div>
+                <partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bell", Title = "No critical alerts", Description = "There are no critical alerts to show." , ActionText = "View all alerts", ActionUrl = Url.Action("Alerts", "Enterprise") })" />
             }
             else
             {

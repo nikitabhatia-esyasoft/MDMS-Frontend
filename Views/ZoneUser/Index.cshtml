@@ -15,7 +15,7 @@
         <div class="customer-count-chip"><i class="bi bi-people me-2"></i>@Model.TotalCount customers</div>
     </div>
 
-    @if (Model.IsPreviewData)
+    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
     {
         <div class="zone-preview-note" role="status">
             <i class="bi bi-info-circle-fill"></i>
@@ -58,11 +58,7 @@
                     @if (Model.Customers.Count == 0)
                     {
                         <tr>
-                            <td colspan="7" class="customer-empty-state">
-                                <span class="customer-empty-icon"><i class="bi bi-person-search"></i></span>
-                                <strong>No customers found</strong>
-                                <span>Try a different name, customer ID, email, or phone number.</span>
-                            </td>
+                            <td colspan="7"><partial name="_EmptyState" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-person-search", Title = "No customers found", Description = "Try a different name, customer ID, email, or phone number." })" /></td>
                         </tr>
                     }
                     else

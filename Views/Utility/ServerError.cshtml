@@ -1,0 +1,20 @@
+@model MDMS.Web.Models.ErrorViewModel
+@{
+    Layout = "_UtilityLayout";
+    ViewData["Title"] = "Server error";
+}
+<section class="utility-card" aria-labelledby="utility-title">
+    <span class="utility-code">500</span>
+    <div class="utility-icon is-error"><i class="bi bi-exclamation-triangle"></i></div>
+    <p class="utility-eyebrow">SERVER ERROR</p>
+    <h1 id="utility-title">Something went wrong</h1>
+    <p class="utility-description">The page could not be completed. Please try again in a moment.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="utility-request-id">Reference: <code>@Model.RequestId</code></p>
+    }
+    <div class="utility-actions">
+        <button class="btn btn-primary" type="button" onclick="location.reload()"><i class="bi bi-arrow-clockwise me-2"></i>Try again</button>
+        <a class="btn btn-outline-secondary" href="/login">Back to login</a>
+    </div>
+</section>
