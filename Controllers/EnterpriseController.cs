@@ -54,6 +54,44 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         return View(CreatePreviewZoneDetails(zone));
     }
 
+    [HttpGet]
+    public IActionResult Meters(string? search, string? status, string? zone, int page = 1)
+    {
+        var allMeters = CreatePreviewEnterpriseMeters();
+        var filteredMeters = allMeters.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            filteredMeters = filteredMeters.Where(meter =>
+                meter.SerialNumber.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                meter.OwnerName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                meter.Location.Contains(search, StringComparison.OrdinalIgnoreCase));
+        }
+        if (!string.IsNullOrWhiteSpace(status))
+            filteredMeters = filteredMeters.Where(meter => string.Equals(meter.Status, status, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(zone))
+            filteredMeters = filteredMeters.Where(meter => string.Equals(meter.ZoneName, zone, StringComparison.OrdinalIgnoreCase));
+
+        var matches = filteredMeters.OrderBy(meter => meter.ZoneName).ThenBy(meter => meter.SerialNumber).ToList();
+        const int pageSize = 8;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(matches.Count / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        return View(new EnterpriseMeterManagementViewModel
+        {
+            Meters = matches.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            ZoneOptions = CreatePreviewZones().Select(item => item.Name).ToList(),
+            ConsumptionByZone = CreatePreviewZoneConsumption(),
+            Search = search,
+            Status = status,
+            Zone = zone,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = matches.Count,
+            ActiveCount = allMeters.Count(meter => meter.Status == "Active")
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Zones([Bind(Prefix = "NewZone")] AddZoneViewModel newZone, string? search, string? status)
@@ -165,4 +203,42 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
             }
         };
     }
+
+    private static List<EnterpriseMeterViewModel> CreatePreviewEnterpriseMeters()
+    {
+        var zones = CreatePreviewZones();
+        var owners = new[]
+        {
+            "Aarav Mehta", "Diya Sharma", "Kabir Rao", "Ananya Iyer", "Vivaan Patel", "Sara Khan",
+            "Arjun Nair", "Ishita Das", "Rohan Joshi", "Myra Singh", "Aditya Verma", "Aisha Thomas",
+            "Reyansh Gupta", "Kiara Menon", "Neel Shah", "Zoya Ali", "Dev Malhotra", "Tara Bose",
+            "Mira Kapoor", "Ishaan Roy", "Naina Das", "Yash Khanna", "Aditi Menon", "Rahul Bose"
+        };
+
+        return Enumerable.Range(1, 32).Select(index =>
+        {
+            var zone = zones[(index - 1) % zones.Count];
+            return new EnterpriseMeterViewModel
+            {
+                Id = index,
+                SerialNumber = $"MTR-{zone.ZoneId[^3..]}-{24100 + index}",
+                OwnerName = owners[(index - 1) % owners.Length],
+                ZoneName = zone.Name,
+                Location = $"{12 + index}, {new[] { "Lake View Road", "Green Park", "Station Road", "Cedar Avenue" }[index % 4]}, {zone.Location}",
+                Status = index % 9 == 0 || index % 13 == 0 ? "Inactive" : "Active",
+                TariffCategory = index % 5 == 0 ? "Commercial" : "Residential",
+                InstallationDate = DateTime.Today.AddMonths(-(index * 2)),
+                LastReadingAt = DateTime.Today.AddHours(-(index % 18 + 1)),
+                CurrentReading = 8240.5m + (index * 183.72m)
+            };
+        }).ToList();
+    }
+
+    private static List<ZoneConsumptionViewModel> CreatePreviewZoneConsumption() => CreatePreviewZones()
+        .Select((zone, index) => new ZoneConsumptionViewModel
+        {
+            ZoneName = zone.Name,
+            AverageConsumptionKwh = 13800m + ((index * 1379 + 2400) % 10200)
+        })
+        .ToList();
 }
