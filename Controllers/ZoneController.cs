@@ -9,12 +9,14 @@ public class ZoneController : Controller
     private readonly IZoneApiClient _zoneApiClient;
     private readonly IZoneReportApiClient _zoneReportApiClient;
     private readonly IZoneAlertApiClient _zoneAlertApiClient;
+    private readonly IZoneSettingsApiClient _zoneSettingsApiClient;
 
-    public ZoneController(IZoneApiClient zoneApiClient, IZoneReportApiClient zoneReportApiClient, IZoneAlertApiClient zoneAlertApiClient)
+    public ZoneController(IZoneApiClient zoneApiClient, IZoneReportApiClient zoneReportApiClient, IZoneAlertApiClient zoneAlertApiClient, IZoneSettingsApiClient zoneSettingsApiClient)
     {
         _zoneApiClient = zoneApiClient;
         _zoneReportApiClient = zoneReportApiClient;
         _zoneAlertApiClient = zoneAlertApiClient;
+        _zoneSettingsApiClient = zoneSettingsApiClient;
     }
 
     public async Task<IActionResult> Dashboard()
@@ -114,6 +116,37 @@ public class ZoneController : Controller
             ResolvedCount = alerts.Count(alert => string.Equals(alert.Status, "Resolved", StringComparison.OrdinalIgnoreCase)),
             IsPreviewData = isPreviewData
         });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Settings()
+    {
+        try
+        {
+            var settings = await _zoneSettingsApiClient.GetZoneSettingsAsync();
+            if (settings != null)
+            {
+                settings.IsPreviewData = false;
+                return View(settings);
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            // Display editable preview values when the settings API is unavailable.
+        }
+
+        return View(CreatePreviewSettings());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Settings(ZoneSettingsViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        ViewBag.PreviewMessage = "Settings passed validation. This Phase 1 preview does not save changes.";
+        return View(model);
     }
 
     private static ZoneDashboardViewModel CreatePreviewDashboard()
@@ -232,5 +265,20 @@ public class ZoneController : Controller
             Status = sample.Status,
             CreatedAt = DateTime.Now.AddHours(-(index * 4 + 1))
         }).ToList();
+    }
+
+    private static ZoneSettingsViewModel CreatePreviewSettings()
+    {
+        return new ZoneSettingsViewModel
+        {
+            HighConsumptionThresholdKwh = 35m,
+            LowConsumptionThresholdKwh = 2.5m,
+            MaxReadingsPerHour = 6,
+            InactiveMeterDurationHours = 48,
+            EmailNotifications = true,
+            SmsNotifications = false,
+            DashboardNotifications = true,
+            IsPreviewData = true
+        };
     }
 }
