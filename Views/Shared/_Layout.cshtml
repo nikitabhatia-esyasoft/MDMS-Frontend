@@ -6,28 +6,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MDMS</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-          rel="stylesheet" />
-
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
-          rel="stylesheet" />
-
-    <!-- Custom CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-
 <body>
-
-    <div class="container-fluid">
-        @RenderBody()
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="EndUser" asp-action="Index"><i class="bi bi-lightning-charge-fill"></i> MDMS</a>
+            <div class="sidebar-label">CUSTOMER PORTAL</div>
+            <nav aria-label="Main navigation">
+                <a asp-controller="EndUser" asp-action="Index" class="@(ViewData["ActivePage"]?.ToString() == "Dashboard" ? "active" : "")"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+                <a asp-controller="EndUser" asp-action="Bills" class="@(ViewData["ActivePage"]?.ToString() == "Bills" ? "active" : "")"><i class="bi bi-receipt"></i><span>Bills</span></a>
+                <a asp-controller="EndUser" asp-action="MeterData" class="@(ViewData["ActivePage"]?.ToString() == "Meter Data" ? "active" : "")"><i class="bi bi-speedometer2"></i><span>Meter data</span></a>
+                <a asp-controller="EndUser" asp-action="Alerts" class="@(ViewData["ActivePage"]?.ToString() == "Alerts" ? "active" : "")"><i class="bi bi-bell"></i><span>Alerts</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a asp-controller="EndUser" asp-action="Profile" class="@(ViewData["ActivePage"]?.ToString() == "Profile" ? "active" : "")"><i class="bi bi-person-gear"></i><span>Profile & settings</span></a>
+                <div class="demo-label"><i class="bi bi-info-circle"></i> Demo portal</div>
+            </div>
+        </aside>
+        <main class="main-area">
+            <header class="topbar">
+                <div>
+                    <h1 class="topbar-title">@ViewData["Title"]</h1>
+                    <div class="topbar-subtitle">Meter Data Management System</div>
+                </div>
+                <div class="topbar-user">
+                    <span class="avatar">AM</span>
+                    <span class="user-name">Alex Morgan</span>
+                </div>
+            </header>
+            @RenderBody()
+        </main>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>

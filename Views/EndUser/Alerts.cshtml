@@ -1,0 +1,20 @@
+@model AlertsPageViewModel
+@{
+    ViewData["Title"] = "Alerts";
+}
+<section class="page-content">
+    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Demo data:</strong> notifications shown here are examples. Mark-as-read actions are not enabled.</span></div>
+    <div class="page-heading"><div><h2>Notifications</h2><p>Updates about your account, bills and meter.</p></div><span class="unread-count">@Model.UnreadCount unread</span></div>
+    <div class="filter-tabs"><a class="@(Model.Filter == "All" ? "selected" : "")" asp-action="Alerts" asp-route-filter="All">All notifications</a><a class="@(Model.Filter == "Unread" ? "selected" : "")" asp-action="Alerts" asp-route-filter="Unread">Unread <span>@Model.UnreadCount</span></a></div>
+    <section class="panel alert-list">
+        @foreach (var alert in Model.Alerts)
+        {
+            <article class="alert-item @(!alert.IsRead ? "unread" : "")">
+                <div class="alert-type-icon alert-type-@alert.Type.ToLowerInvariant()"><i class="bi @(alert.Type == "Bill" ? "bi-receipt" : alert.Type == "Meter" ? "bi-speedometer2" : alert.Type == "Payment" ? "bi-check2-circle" : "bi-graph-up-arrow")"></i></div>
+                <div class="alert-copy"><div class="alert-title">@alert.Title @if (!alert.IsRead) { <span class="unread-dot" aria-label="Unread"></span> }</div><p>@alert.Message</p><small>@alert.Type · @alert.CreatedAt.ToString("dd MMM yyyy, h:mm tt")</small></div>
+                @if (alert.Type == "Bill") { <a class="table-action alert-link" asp-action="Bills">View bills <i class="bi bi-arrow-right"></i></a> }
+            </article>
+        }
+        @if (Model.Alerts.Count == 0) { <div class="empty-state">You have no unread notifications.</div> }
+    </section>
+</section>

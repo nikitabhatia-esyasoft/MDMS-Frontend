@@ -1,25 +1,31 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\NikitaBhatia\\Desktop\\MDMS-Frontend\\MDMS.Web\\MDMS.Web.csproj": {}
+    "C:\\Users\\Asus\\Desktop\\MDMS-Frontend\\MDMS.Web.csproj": {}
   },
   "projects": {
-    "C:\\Users\\NikitaBhatia\\Desktop\\MDMS-Frontend\\MDMS.Web\\MDMS.Web.csproj": {
+    "C:\\Users\\Asus\\Desktop\\MDMS-Frontend\\MDMS.Web.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\NikitaBhatia\\Desktop\\MDMS-Frontend\\MDMS.Web\\MDMS.Web.csproj",
+        "projectUniqueName": "C:\\Users\\Asus\\Desktop\\MDMS-Frontend\\MDMS.Web.csproj",
         "projectName": "MDMS.Web",
-        "projectPath": "C:\\Users\\NikitaBhatia\\Desktop\\MDMS-Frontend\\MDMS.Web\\MDMS.Web.csproj",
-        "packagesPath": "C:\\Users\\NikitaBhatia\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\NikitaBhatia\\Desktop\\MDMS-Frontend\\MDMS.Web\\obj\\",
+        "projectPath": "C:\\Users\\Asus\\Desktop\\MDMS-Frontend\\MDMS.Web.csproj",
+        "packagesPath": "C:\\Users\\Asus\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Asus\\Desktop\\MDMS-Frontend\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\NikitaBhatia\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Asus\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -64,7 +70,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Users\\NikitaBhatia\\.dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
