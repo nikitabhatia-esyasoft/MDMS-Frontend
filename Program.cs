@@ -72,6 +72,21 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
+    name: "login",
+    pattern: "login",
+    defaults: new { controller = "Auth", action = "Login" });
+
+app.MapControllerRoute(
+    name: "forgot-password",
+    pattern: "forgot-password",
+    defaults: new { controller = "Auth", action = "ForgotPassword" });
+
+app.MapControllerRoute(
+    name: "check-email",
+    pattern: "check-email",
+    defaults: new { controller = "Auth", action = "CheckEmail" });
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
