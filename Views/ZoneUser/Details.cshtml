@@ -1,0 +1,82 @@
+@model MDMS.Web.ViewModels.Customer.CustomerViewModel
+
+@{
+    ViewData["Title"] = "Customer Details";
+    Layout = "_ZoneLayout";
+}
+
+<section class="customer-page">
+    <a asp-controller="ZoneUser" asp-action="Index" class="customer-back-link"><i class="bi bi-arrow-left me-2"></i>Back to User Management</a>
+    <div class="customer-page-heading customer-detail-heading">
+        <div>
+            <p class="customer-eyebrow">CUSTOMER PROFILE · @Model.CustomerId</p>
+            <h1>@Model.Name</h1>
+            <p class="customer-page-subtitle">Customer account and associated meters in North Zone.</p>
+        </div>
+        @if (string.Equals(Model.Status, "Active", StringComparison.OrdinalIgnoreCase))
+        {
+            <span class="customer-status-badge is-active"><span></span>Active</span>
+        }
+        else
+        {
+            <span class="customer-status-badge is-inactive"><span></span>@Model.Status</span>
+        }
+    </div>
+
+    @if (ViewBag.IsPreviewData == true)
+    {
+        <div class="zone-preview-note" role="status"><i class="bi bi-info-circle-fill"></i><span>Preview data — the customer API is unavailable.</span></div>
+    }
+
+    <div class="customer-profile-grid">
+        <article class="customer-profile-card"><span class="customer-profile-icon"><i class="bi bi-person"></i></span><small>Customer ID</small><strong>@Model.CustomerId</strong></article>
+        <article class="customer-profile-card"><span class="customer-profile-icon"><i class="bi bi-envelope"></i></span><small>Email address</small><strong><a href="mailto:@Model.Email">@Model.Email</a></strong></article>
+        <article class="customer-profile-card"><span class="customer-profile-icon"><i class="bi bi-telephone"></i></span><small>Phone number</small><strong>@Model.Phone</strong></article>
+        <article class="customer-profile-card"><span class="customer-profile-icon"><i class="bi bi-speedometer2"></i></span><small>Associated meters</small><strong>@Model.Meters.Count</strong></article>
+    </div>
+
+    <section class="customer-meters-card" aria-labelledby="associated-meters-heading">
+        <div class="customer-meters-heading">
+            <div>
+                <p class="customer-eyebrow">METER OWNERSHIP</p>
+                <h2 id="associated-meters-heading">Associated meters</h2>
+                <p>Devices registered to this customer.</p>
+            </div>
+            <span class="customer-count-chip">@Model.Meters.Count meter@(Model.Meters.Count == 1 ? "" : "s")</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table customer-associated-table align-middle mb-0">
+                <thead>
+                    <tr><th scope="col">Meter ID</th><th scope="col">Status</th><th scope="col">Last reading</th><th scope="col" class="text-end">Details</th></tr>
+                </thead>
+                <tbody>
+                    @if (Model.Meters.Count == 0)
+                    {
+                        <tr><td colspan="4" class="customer-associated-empty">No meters are currently associated with this customer.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var meter in Model.Meters)
+                        {
+                            <tr>
+                                <td><a asp-controller="Meter" asp-action="Details" asp-route-id="@meter.MeterId" class="customer-meter-link"><i class="bi bi-speedometer2 me-2"></i>@meter.MeterNumber</a></td>
+                                <td>
+                                    @if (string.Equals(meter.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="customer-status-badge is-active"><span></span>Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="customer-status-badge is-inactive"><span></span>@meter.Status</span>
+                                    }
+                                </td>
+                                <td class="customer-reading">@meter.LastReadingKwh.ToString("N1") <span>kWh</span></td>
+                                <td class="text-end"><a asp-controller="Meter" asp-action="Details" asp-route-id="@meter.MeterId" class="customer-view-meter">View meter <i class="bi bi-arrow-up-right ms-1"></i></a></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
