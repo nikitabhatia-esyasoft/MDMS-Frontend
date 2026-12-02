@@ -192,6 +192,44 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
         });
     }
 
+    [HttpGet]
+    public IActionResult AuditLogs(string? user, string? status, DateTime? startDate, DateTime? endDate, int page = 1)
+    {
+        var allLogs = CreatePreviewEnterpriseAuditLogs();
+        var today = DateTime.Today;
+        var start = startDate?.Date ?? today.AddDays(-29);
+        var end = endDate?.Date ?? today;
+        var filterMessage = start > end ? "Start date must be on or before the end date." : null;
+        var filtered = filterMessage is null
+            ? allLogs.Where(log => log.Timestamp.Date >= start && log.Timestamp.Date <= end)
+            : Enumerable.Empty<EnterpriseAuditLogViewModel>();
+        if (!string.IsNullOrWhiteSpace(user))
+            filtered = filtered.Where(log => string.Equals(log.UserName, user, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(status))
+            filtered = filtered.Where(log => string.Equals(log.Status, status, StringComparison.OrdinalIgnoreCase));
+
+        var matchingLogs = filtered.OrderByDescending(log => log.Timestamp).ToList();
+        const int pageSize = 10;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(matchingLogs.Count / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        return View(new EnterpriseAuditLogsViewModel
+        {
+            Logs = matchingLogs.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            UserOptions = allLogs.Select(log => log.UserName).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name).ToList(),
+            User = user,
+            Status = status,
+            StartDate = start,
+            EndDate = end,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = matchingLogs.Count,
+            SuccessCount = matchingLogs.Count(log => log.Status == "Success"),
+            FailedCount = matchingLogs.Count(log => log.Status == "Failed"),
+            FilterMessage = filterMessage
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Zones([Bind(Prefix = "NewZone")] AddZoneViewModel newZone, string? search, string? status)
@@ -396,6 +434,54 @@ public sealed class EnterpriseController(IEnterpriseApiClient enterpriseApiClien
             Severity = sample.Severity,
             Status = sample.Status,
             CreatedAt = DateTime.Now.AddMinutes(-(index * 37 + 12))
+        }).ToList();
+    }
+
+    private static List<EnterpriseAuditLogViewModel> CreatePreviewEnterpriseAuditLogs()
+    {
+        var samples = new (string User, string Role, string Action, string Resource, string Status)[]
+        {
+            ("Nikhil Bhatia", "Enterprise Admin", "Viewed dashboard", "Enterprise dashboard", "Success"),
+            ("Priya Sharma", "Zone Admin", "Updated alert settings", "North Zone settings", "Success"),
+            ("Rohan Mehta", "Zone Admin", "Viewed meter details", "MTR-002-24102", "Success"),
+            ("Ananya Rao", "Zone Admin", "Export report", "East Zone report", "Failed"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Changed zone status", "West Zone", "Success"),
+            ("Kabir Singh", "Zone Admin", "Viewed alerts", "West Zone alerts", "Success"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Reviewed audit logs", "Audit log list", "Success"),
+            ("Priya Sharma", "Zone Admin", "Viewed customer profile", "USR-NZ-1004", "Success"),
+            ("Rohan Mehta", "Zone Admin", "Sign-in attempt", "Admin portal", "Failed"),
+            ("Ananya Rao", "Zone Admin", "Viewed reports", "East Zone reports", "Success"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Updated enterprise settings", "Enterprise settings", "Success"),
+            ("Kabir Singh", "Zone Admin", "Viewed meter list", "West Zone meters", "Success"),
+            ("Priya Sharma", "Zone Admin", "Changed notification preference", "North Zone settings", "Failed"),
+            ("Rohan Mehta", "Zone Admin", "Viewed user details", "USR-SZ-1002", "Success"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Viewed zone details", "Central Zone", "Success"),
+            ("Ananya Rao", "Zone Admin", "Reviewed critical alert", "ALT-ENT-2812", "Success"),
+            ("Kabir Singh", "Zone Admin", "Updated zone threshold", "West Zone settings", "Failed"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Viewed user roles", "User & Role Management", "Success"),
+            ("Priya Sharma", "Zone Admin", "Viewed meter readings", "MTR-001-24118", "Success"),
+            ("Rohan Mehta", "Zone Admin", "Viewed dashboard", "South Zone dashboard", "Success"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Viewed alerts", "Organisation alerts", "Success"),
+            ("Ananya Rao", "Zone Admin", "Sign-in attempt", "Admin portal", "Failed"),
+            ("Kabir Singh", "Zone Admin", "Viewed customer list", "West Zone customers", "Success"),
+            ("Priya Sharma", "Zone Admin", "Reviewed alert", "ALT-NZ-2614", "Success"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Viewed consumption report", "Organisation report", "Success"),
+            ("Rohan Mehta", "Zone Admin", "Viewed zone settings", "South Zone settings", "Success"),
+            ("Ananya Rao", "Zone Admin", "Updated notification settings", "East Zone settings", "Failed"),
+            ("Kabir Singh", "Zone Admin", "Viewed meter details", "MTR-004-24121", "Success"),
+            ("Nikhil Bhatia", "Enterprise Admin", "Viewed user record", "ADM-0003", "Success"),
+            ("Priya Sharma", "Zone Admin", "Viewed reports", "North Zone reports", "Success")
+        };
+
+        return samples.Select((sample, index) => new EnterpriseAuditLogViewModel
+        {
+            LogId = $"LOG-{DateTime.Today:yyMMdd}-{3000 + index}",
+            Timestamp = DateTime.Now.AddHours(-(index * 7 + 2)),
+            UserName = sample.User,
+            UserRole = sample.Role,
+            Action = sample.Action,
+            Resource = sample.Resource,
+            Status = sample.Status
         }).ToList();
     }
 }
