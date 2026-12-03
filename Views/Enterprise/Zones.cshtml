@@ -15,14 +15,6 @@
         <a class="btn btn-primary" href="#add-zone-form"><i class="bi bi-plus-lg me-2"></i>Add Zone</a>
     </header>
 
-    @if (Model.IsPreviewData)
-    {
-        <div class="enterprise-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — sample zones are shown. Changes are validated for this preview and are not saved.</span>
-        </div>
-    }
-
     @if (!string.IsNullOrWhiteSpace(Model.FeedbackMessage))
     {
         <div class="alert alert-success d-flex align-items-center gap-2" role="status">
@@ -49,7 +41,7 @@
                 <select id="zone-status-filter" class="form-select" name="status">
                     <option value="">All statuses</option>
                     <option value="Active" selected="@(Model.Status == "Active")">Active</option>
-                    <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+                    <option value="Deactivated" selected="@(Model.Status == "Deactivated")">Deactivated</option>
                     <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
                 </select>
                 <button type="submit" class="btn btn-outline-secondary">Filter</button>

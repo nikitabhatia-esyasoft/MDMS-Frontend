@@ -23,11 +23,6 @@
         }
     </div>
 
-    @if (ViewBag.IsPreviewData == true && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status"><i class="bi bi-info-circle-fill"></i><span>Preview data — the customer API is unavailable.</span></div>
-    }
-
     <div class="customer-profile-grid">
         <article class="customer-profile-card"><span class="customer-profile-icon"><i class="bi bi-person"></i></span><small>Customer ID</small><strong>@Model.CustomerId</strong></article>
         <article class="customer-profile-card"><span class="customer-profile-icon"><i class="bi bi-envelope"></i></span><small>Email address</small><strong><a href="mailto:@Model.Email">@Model.Email</a></strong></article>

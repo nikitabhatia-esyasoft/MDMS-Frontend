@@ -10,18 +10,10 @@
         <div>
             <p class="alerts-eyebrow">ZONE MONITORING</p>
             <h1>Alerts</h1>
-            <p class="alerts-page-subtitle">Review meter events and operational alerts for North Zone.</p>
+            <p class="alerts-page-subtitle">Review meter events and operational alerts.</p>
         </div>
-        <span class="alerts-zone-chip"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
+        <span class="alerts-zone-chip"><i class="bi bi-geo-alt me-1"></i>@(ViewData["ZoneName"] ?? "Selected zone")</span>
     </div>
-
-    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — the alerts API is unavailable, so sample zone alerts are shown.</span>
-        </div>
-    }
 
     <div class="alerts-metrics-grid">
         <article class="alerts-metric-card">

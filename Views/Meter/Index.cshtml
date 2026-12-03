@@ -17,14 +17,6 @@
         </a>
     </div>
 
-    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — the meter API is unavailable, so sample meters are shown.</span>
-        </div>
-    }
-
     <div class="meter-table-card">
         <form asp-controller="Meter" asp-action="Index" method="get" class="meter-filter-bar">
             <label class="meter-search-box">

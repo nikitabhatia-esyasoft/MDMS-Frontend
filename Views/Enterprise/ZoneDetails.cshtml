@@ -17,14 +17,6 @@
         <span class="enterprise-zone-status @(Model.Zone.Status == "Active" ? "is-active" : Model.Zone.Status == "Pending" ? "is-pending" : "is-inactive")"><span></span>@Model.Zone.Status</span>
     </header>
 
-    @if (Model.IsPreviewData)
-    {
-        <div class="enterprise-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — zone details and linked meters and users are sample records.</span>
-        </div>
-    }
-
     <div class="enterprise-zone-detail-stats">
         <article class="enterprise-zone-detail-stat">
             <span class="enterprise-stat-icon enterprise-icon-blue"><i class="bi bi-speedometer2"></i></span>

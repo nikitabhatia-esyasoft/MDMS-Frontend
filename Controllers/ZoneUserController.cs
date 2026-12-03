@@ -1,36 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
-using MDMS.Web.Services.Interfaces;
+using MDMS.Web.Services.ApiClients;
 using MDMS.Web.ViewModels.Customer;
 
 namespace MDMS.Web.Controllers;
 
-public class ZoneUserController : Controller
+public class ZoneUserController(PhaseOneApiClient api) : Controller
 {
     private const int PageSize = 10;
-    private readonly ICustomerApiClient _customerApiClient;
-
-    public ZoneUserController(ICustomerApiClient customerApiClient)
+    [HttpGet("/zone/customers")]
+    [HttpGet("/ZoneUser")]
+    [HttpGet("/ZoneUser/Index")]
+    public async Task<IActionResult> Index(string? search, int page = 1, CancellationToken ct = default)
     {
-        _customerApiClient = customerApiClient;
-    }
-
-    public async Task<IActionResult> Index(string? search, int page = 1)
-    {
-        List<CustomerViewModel> customers;
-        var isPreviewData = false;
-
-        try
-        {
-            customers = await _customerApiClient.GetCustomersAsync(search);
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            customers = CreatePreviewCustomers();
-            isPreviewData = true;
-            ViewData["ApiUnavailable"] = true;
-        }
-
-        var filtered = customers.AsEnumerable();
+        var filtered = (await api.ListAsync<PreviewUser>("zone", "users?role=user", ct)).Select(Map);
         if (!string.IsNullOrWhiteSpace(search))
         {
             filtered = filtered.Where(customer =>
@@ -50,69 +32,28 @@ public class ZoneUserController : Controller
             Search = search,
             Page = page,
             PageSize = PageSize,
-            TotalCount = filteredCustomers.Count,
-            IsPreviewData = isPreviewData
+            TotalCount = filteredCustomers.Count
         });
     }
 
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(string id, CancellationToken ct)
     {
-        try
-        {
-            var customer = await _customerApiClient.GetCustomerByIdAsync(id);
-            return customer == null ? NotFound() : View(customer);
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            ViewBag.IsPreviewData = true;
-            ViewData["ApiUnavailable"] = true;
-        }
+        var user = await api.FindAsync<PreviewUser>("zone", "users", id, ct);
+        if (user is null || user.Role != "user")
+            return NotFound();
 
-        var previewCustomer = CreatePreviewCustomers().FirstOrDefault(customer => customer.Id == id);
-        return previewCustomer == null ? NotFound() : View(previewCustomer);
+        var customer = Map(user);
+        var meters = await api.ListAsync<PreviewMeter>("zone", $"meters?ownerId={Uri.EscapeDataString(id)}", ct);
+        customer.Meters = meters.Select(meter => new CustomerMeterViewModel
+        {
+            MeterId = meter.Id, MeterNumber = meter.Id, Status = meter.Status, LastReadingKwh = meter.LastReading
+        }).ToList();
+        return View(customer);
     }
 
-    private static List<CustomerViewModel> CreatePreviewCustomers()
+    private static CustomerViewModel Map(PreviewUser user) => new()
     {
-        var names = new[]
-        {
-            "Aarav Mehta", "Diya Sharma", "Kabir Rao", "Ananya Iyer", "Vivaan Patel", "Sara Khan",
-            "Arjun Nair", "Ishita Das", "Rohan Joshi", "Myra Singh", "Aditya Verma", "Aisha Thomas",
-            "Reyansh Gupta", "Kiara Menon", "Neel Shah", "Zoya Ali", "Dev Malhotra", "Tara Bose"
-        };
-        var meterCounts = new[] { 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 2, 0, 0, 0, 0, 0 };
-        var nextMeterId = 1;
-        var customers = new List<CustomerViewModel>();
-
-        for (var index = 1; index <= names.Length; index++)
-        {
-            var name = names[index - 1];
-            var meters = new List<CustomerMeterViewModel>();
-            for (var meterIndex = 0; meterIndex < meterCounts[index - 1]; meterIndex++)
-            {
-                var meterId = nextMeterId++;
-                var active = meterId % 6 != 0 && meterId % 7 != 0;
-                meters.Add(new CustomerMeterViewModel
-                {
-                    MeterId = meterId,
-                    MeterNumber = $"MTR-NZ-{24000 + meterId}",
-                    Status = active ? "Active" : "Inactive",
-                    LastReadingKwh = 1240.5m + (meterId * 183.72m)
-                });
-            }
-
-            customers.Add(new CustomerViewModel
-            {
-                Id = index,
-                CustomerId = $"CUS-NZ-{index:000}",
-                Name = name,
-                Email = $"{name.ToLowerInvariant().Replace(' ', '.')}@example.com",
-                Phone = $"+91 98{(index * 3171 + 1024) % 100000000:00000000}",
-                Status = index % 5 == 0 ? "Inactive" : "Active",
-                Meters = meters
-            });
-        }
-
-        return customers;
-    }
+        Id = user.Id, CustomerId = user.Id, Name = user.Name, Email = user.Email,
+        Phone = user.Phone, Status = user.Status, MeterCount = user.MeterCount
+    };
 }

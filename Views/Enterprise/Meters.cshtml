@@ -16,14 +16,6 @@
         <div class="enterprise-meter-count-chip"><i class="bi bi-speedometer2 me-2"></i>@Model.TotalCount meters shown</div>
     </header>
 
-    @if (Model.IsPreviewData)
-    {
-        <div class="enterprise-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — sample meter records and zone consumption are provided by the Enterprise controller.</span>
-        </div>
-    }
-
     <section class="enterprise-panel enterprise-meter-chart-card" aria-labelledby="enterprise-meter-chart-title">
         <div class="enterprise-panel-heading">
             <div><h2 id="enterprise-meter-chart-title">Consumption by zone</h2><p>Average monthly energy consumption across all zones</p></div>
@@ -61,7 +53,7 @@
             <select id="enterpriseMeterStatusFilter" name="status" class="form-select meter-status-filter">
                 <option value="">All statuses</option>
                 <option value="Active" selected="@(Model.Status == "Active")">Active</option>
-                <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+                <option value="Deactivated" selected="@(Model.Status == "Deactivated")">Deactivated</option>
             </select>
             <button class="btn btn-outline-secondary meter-filter-submit" type="submit">Apply filters</button>
             @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Status) || !string.IsNullOrWhiteSpace(Model.Zone))

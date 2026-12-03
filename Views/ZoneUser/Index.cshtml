@@ -15,14 +15,6 @@
         <div class="customer-count-chip"><i class="bi bi-people me-2"></i>@Model.TotalCount customers</div>
     </div>
 
-    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — the customer API is unavailable, so sample zone customers are shown.</span>
-        </div>
-    }
-
     <div class="customer-table-card">
         <form asp-controller="ZoneUser" asp-action="Index" method="get" class="customer-filter-bar">
             <label class="customer-search-box">
@@ -75,7 +67,7 @@
                                 </td>
                                 <td><a class="customer-contact-link" href="mailto:@customer.Email">@customer.Email</a></td>
                                 <td class="customer-phone">@customer.Phone</td>
-                                <td><a asp-controller="ZoneUser" asp-action="Details" asp-route-id="@customer.Id" class="customer-meter-count"><i class="bi bi-speedometer2 me-1"></i>@customer.Meters.Count</a></td>
+                                <td><a asp-controller="ZoneUser" asp-action="Details" asp-route-id="@customer.Id" class="customer-meter-count"><i class="bi bi-speedometer2 me-1"></i>@customer.MeterCount</a></td>
                                 <td>
                                     @if (string.Equals(customer.Status, "Active", StringComparison.OrdinalIgnoreCase))
                                     {

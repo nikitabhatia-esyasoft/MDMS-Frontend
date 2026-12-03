@@ -10,18 +10,10 @@
         <div>
             <p class="settings-eyebrow">ZONE CONFIGURATION</p>
             <h1>Settings</h1>
-            <p class="settings-page-subtitle">Configure alert thresholds and notification channels for North Zone.</p>
+            <p class="settings-page-subtitle">Configure alert thresholds and notification channels.</p>
         </div>
-        <span class="settings-zone-chip"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
+        <span class="settings-zone-chip"><i class="bi bi-geo-alt me-1"></i>@(ViewData["ZoneName"] ?? "Selected zone")</span>
     </div>
-
-    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview values</strong> — the zone settings API is unavailable, so sample settings are shown.</span>
-        </div>
-    }
 
     @if (ViewBag.PreviewMessage != null)
     {

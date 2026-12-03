@@ -1,184 +1,213 @@
+using System.Security.Claims;
 using MDMS.Web.Models;
+using MDMS.Web.Services.ApiClients;
 using MDMS.Web.ViewModels.Account;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS.Web.Controllers;
 
-public class EndUserController : Controller
+public sealed class EndUserController(PhaseOneApiClient api) : Controller
 {
-    private static readonly IReadOnlyList<BillViewModel> BillRecords = new[]
-    {
-        new BillViewModel { Id = 202506, BillingPeriod = "June 2025", IssueDate = new(2025, 6, 1), DueDate = new(2025, 6, 20), Amount = 1842.50m, Status = "Due" },
-        new BillViewModel { Id = 202505, BillingPeriod = "May 2025", IssueDate = new(2025, 5, 1), DueDate = new(2025, 5, 20), Amount = 1620.00m, Status = "Paid" },
-        new BillViewModel { Id = 202504, BillingPeriod = "April 2025", IssueDate = new(2025, 4, 1), DueDate = new(2025, 4, 20), Amount = 1584.25m, Status = "Paid" },
-        new BillViewModel { Id = 202503, BillingPeriod = "March 2025", IssueDate = new(2025, 3, 1), DueDate = new(2025, 3, 20), Amount = 1730.75m, Status = "Paid" },
-        new BillViewModel { Id = 202502, BillingPeriod = "February 2025", IssueDate = new(2025, 2, 1), DueDate = new(2025, 2, 20), Amount = 1495.00m, Status = "Paid" },
-        new BillViewModel { Id = 202501, BillingPeriod = "January 2025", IssueDate = new(2025, 1, 1), DueDate = new(2025, 1, 20), Amount = 1674.50m, Status = "Paid" },
-        new BillViewModel { Id = 202412, BillingPeriod = "December 2024", IssueDate = new(2024, 12, 1), DueDate = new(2024, 12, 20), Amount = 1428.00m, Status = "Paid" },
-        new BillViewModel { Id = 202411, BillingPeriod = "November 2024", IssueDate = new(2024, 11, 1), DueDate = new(2024, 11, 20), Amount = 1552.25m, Status = "Paid" }
-    };
+    private const string Role = "user";
 
-    private static readonly IReadOnlyList<AlertViewModel> AlertRecords = new[]
+    [HttpGet("/user/dashboard")]
+    [HttpGet("/EndUser/Index")]
+    public async Task<IActionResult> Index(string period = "Month", CancellationToken ct = default)
     {
-        new AlertViewModel { Title = "Your June bill is ready", Message = "Your bill of Rs. 1,842.50 is due on 20 June 2025.", Type = "Bill", CreatedAt = new(2025, 6, 1, 9, 15, 0), IsRead = false },
-        new AlertViewModel { Title = "Meter reading received", Message = "A new meter reading was received for account MD-10482.", Type = "Meter", CreatedAt = new(2025, 5, 31, 14, 30, 0), IsRead = false },
-        new AlertViewModel { Title = "Payment received", Message = "Your payment of Rs. 1,620.00 was recorded.", Type = "Payment", CreatedAt = new(2025, 5, 18, 11, 0, 0), IsRead = true },
-        new AlertViewModel { Title = "Usage update", Message = "Your May consumption was 8% lower than the previous month.", Type = "Usage", CreatedAt = new(2025, 5, 2, 8, 0, 0), IsRead = true }
-    };
+        period = period is "Day" or "Week" or "Year" ? period : "Month";
+        var users = await api.ListAsync<PreviewUser>(Role, "users", ct);
+        var zones = await api.ListAsync<PreviewZone>(Role, "zones", ct);
+        var meters = await api.ListAsync<PreviewMeter>(Role, "meters", ct);
+        var bills = await GetBillsAsync(ct);
+        var customer = users.FirstOrDefault();
+        var meter = meters.FirstOrDefault();
+        var bill = bills.FirstOrDefault();
+        var paid = bills.Where(item => item.PaidDate.HasValue).MaxBy(item => item.PaidDate);
+        if (customer is null || meter is null || bill is null)
+            return NotFound();
 
-    public IActionResult Index(string period = "Month")
-    {
-        period = period.ToLowerInvariant() switch
-        {
-            "day" => "Day",
-            "week" => "Week",
-            "year" => "Year",
-            _ => "Month"
-        };
-        var (values, labels) = period switch
-        {
-            "Day" => (new[] { 12, 18, 14, 22, 16, 25, 19 }, new[] { "6am", "8am", "10am", "12pm", "2pm", "4pm", "6pm" }),
-            "Week" => (new[] { 35, 42, 38, 51, 45, 59, 48 }, new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }),
-            "Year" => (new[] { 48, 56, 44, 64, 52, 72, 60, 78, 66, 88, 70, 82 }, new[] { "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun" }),
-            _ => (new[] { 52, 61, 49, 72, 58, 84, 66 }, new[] { "1", "5", "10", "15", "20", "25", "30" })
-        };
-
+        var (labels, values) = await GetChartAsync(period, meter, bills, ct);
         ViewData["ActivePage"] = "Dashboard";
         ViewData["Period"] = period;
         return View(new EndUserDashboardViewModel
         {
-            CustomerName = "Alex Morgan",
-            AccountNumber = "MD-10482",
-            Zone = "North District",
-            MeterNumber = "MTR-908317",
-            LastSync = new(2025, 6, 1, 8, 45, 0),
-            MonthlyConsumption = 286.4m,
-            CurrentBill = 1842.50m,
-            DueDate = new(2025, 6, 20),
-            OutstandingBalance = 1842.50m,
-            LastPayment = 1620.00m,
-            LastPaymentDate = new(2025, 5, 18),
-            ChartValues = values,
-            ChartLabels = labels
+            CustomerName = customer.Name,
+            AccountNumber = customer.Id,
+            Zone = zones.FirstOrDefault()?.Name ?? meter.ZoneName,
+            MeterNumber = meter.Id,
+            LastSync = meter.LastSynced ?? DateTime.MinValue,
+            MonthlyConsumption = bill.Consumption,
+            CurrentBill = bill.Amount,
+            DueDate = AtMidnight(bill.DueDate),
+            OutstandingBalance = bills.Where(item => item.Status != "Paid").Sum(item => item.Amount),
+            LastPayment = paid?.Amount ?? 0,
+            LastPaymentDate = paid?.PaidDate is { } date ? AtMidnight(date) : DateTime.MinValue,
+            ChartLabels = labels,
+            ChartValues = values
         });
     }
 
-    public IActionResult Bills(string status = "All", int page = 1)
+    [HttpGet("/user/bills")]
+    [HttpGet("/EndUser/Bills")]
+    public async Task<IActionResult> Bills(string status = "All", int page = 1, CancellationToken ct = default)
     {
-        var filtered = status switch
-        {
-            "Paid" or "Due" => BillRecords.Where(bill => bill.Status == status).ToArray(),
-            _ => BillRecords.ToArray()
-        };
-        var pageSize = 5;
-        var totalPages = Math.Max(1, (int)Math.Ceiling(filtered.Length / (double)pageSize));
+        status = status is "Paid" or "Pending" or "Overdue" ? status : "All";
+        var bills = (await GetBillsAsync(ct)).Where(bill => status == "All" || bill.Status == status).ToArray();
+        const int pageSize = 5;
+        var totalPages = Math.Max(1, (bills.Length + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, totalPages);
-
         ViewData["ActivePage"] = "Bills";
         return View(new BillsPageViewModel
         {
-            Bills = filtered.Skip((page - 1) * pageSize).Take(pageSize).ToArray(),
-            StatusFilter = status is "Paid" or "Due" ? status : "All",
+            Bills = bills.Skip((page - 1) * pageSize).Take(pageSize).Select(ToBill).ToArray(),
+            StatusFilter = status,
             Page = page,
             TotalPages = totalPages
         });
     }
 
-    public IActionResult BillDetails(int id)
+    [HttpGet("/user/bills/{id}")]
+    [HttpGet("/EndUser/BillDetails/{id}")]
+    public async Task<IActionResult> BillDetails(string id, CancellationToken ct)
     {
-        var bill = BillRecords.FirstOrDefault(item => item.Id == id);
+        var bill = await api.FindAsync<PreviewBill>(Role, "bills", id, ct);
         if (bill is null)
-        {
             return NotFound();
-        }
 
+        var days = await GetBillDaysAsync(bill.Id, ct);
         ViewData["ActivePage"] = "Bills";
-        var billingMonth = new DateTime(bill.Id / 100, bill.Id % 100, 1);
-        var dailyReadings = Enumerable.Range(0, 7)
-            .Select(day => new BillReadingViewModel
-            {
-                Date = billingMonth.AddDays(day),
-                Reading = 15420.0m + day * 9.2m,
-                Consumption = 8.4m + (day % 3) * 1.1m,
-                Cost = (8.4m + (day % 3) * 1.1m) * 6.43m
-            }).ToArray();
-
         return View(new BillDetailsViewModel
         {
-            Bill = bill,
-            PreviousReading = 15133.6m,
-            CurrentReading = 15420m,
-            Consumption = 286.4m,
-            RatePerUnit = 6.43m,
-            DailyReadings = dailyReadings
+            Bill = ToBill(bill),
+            PreviousReading = days.Length == 0 ? 0 : days[0].Reading - days[0].Consumption,
+            CurrentReading = days.LastOrDefault()?.Reading ?? 0,
+            Consumption = bill.Consumption,
+            RatePerUnit = bill.Consumption == 0 ? 0 : bill.Amount / bill.Consumption,
+            DailyReadings = days.Select(day => new BillReadingViewModel
+            {
+                Date = AtMidnight(day.Date),
+                Reading = day.Reading,
+                Consumption = day.Consumption,
+                Cost = day.Cost
+            }).ToArray()
         });
     }
 
-    public IActionResult MeterData(string period = "Week")
+    public async Task<IActionResult> MeterData(
+        string period = "Week", DateOnly? startDate = null, DateOnly? endDate = null, CancellationToken ct = default)
     {
         period = period is "Day" or "Month" ? period : "Week";
-        var startDate = period switch
-        {
-            "Day" => new DateTime(2025, 6, 1, 0, 0, 0),
-            "Month" => new DateTime(2025, 5, 1),
-            _ => new DateTime(2025, 5, 26)
-        };
-        var count = period == "Month" ? 14 : period == "Day" ? 8 : 7;
-        var meterReading = 15360m;
-        var readings = Enumerable.Range(0, count).Select(index =>
-        {
-            var date = period switch
-            {
-                "Day" => startDate.AddHours(index * 3),
-                "Month" => startDate.AddDays(index * 2),
-                _ => startDate.AddDays(index)
-            };
-            var consumption = 7.8m + (index % 4) * 1.4m;
-            meterReading += consumption;
-            return new MeterReadingViewModel
-            {
-                Date = date,
-                Reading = meterReading,
-                Consumption = consumption,
-                PreviousConsumption = consumption * (index % 2 == 0 ? 1.08m : 0.92m)
-            };
-        }).ToArray();
+        var meter = (await api.ListAsync<PreviewMeter>(Role, "meters", ct)).FirstOrDefault();
+        if (meter is null)
+            return NotFound();
 
+        var date = DateOnly.FromDateTime((meter.LastSynced ?? DateTime.UtcNow).AddMinutes(330));
+        var end = endDate ?? date;
+        var windowDays = period switch { "Day" => 0, "Month" => 29, _ => 6 };
+        var start = startDate ?? DateOnly.FromDayNumber(Math.Max(1, end.DayNumber - windowDays));
+        if (end < start || end.DayNumber - start.DayNumber > 365)
+        {
+            ModelState.AddModelError(string.Empty, "Choose a date range of up to 366 days in chronological order.");
+            start = end;
+        }
+
+        var shift = end.DayNumber - start.DayNumber + 1;
+        var previousStart = DateOnly.FromDayNumber(Math.Max(1, start.DayNumber - shift));
+        var hourly = await GetReadingsAsync(meter.Id, previousStart, end, ct);
+        var daily = period == "Day"
+            ? hourly.OrderBy(row => row.Timestamp).ToArray()
+            : hourly.GroupBy(row => row.Timestamp.Date)
+                .Select(group => new PreviewReading(group.Key, group.Sum(row => row.Consumption),
+                    group.Max(row => row.Reading))).OrderBy(row => row.Timestamp).ToArray();
+        var lookup = daily.ToLookup(row => row.Timestamp);
         ViewData["ActivePage"] = "Meter Data";
-        return View(new MeterDataViewModel { Period = period, Readings = readings });
+        return View(new MeterDataViewModel
+        {
+            Period = period,
+            StartDate = start,
+            EndDate = end,
+            Readings = daily.Where(row => DateOnly.FromDateTime(row.Timestamp) >= start).Select(row => new MeterReadingViewModel
+            {
+                Date = row.Timestamp,
+                Reading = row.Reading ?? 0,
+                Consumption = row.Consumption,
+                PreviousConsumption = row.Timestamp.Ticks >= TimeSpan.FromDays(shift).Ticks
+                    ? lookup[row.Timestamp.AddDays(-shift)].Sum(previous => previous.Consumption) : 0
+            }).ToArray()
+        });
     }
 
-    public IActionResult Alerts(string filter = "All")
+    public async Task<IActionResult> Alerts(string filter = "All", CancellationToken ct = default)
     {
         filter = filter == "Unread" ? "Unread" : "All";
+        var records = await api.ListAsync<PreviewNotification>(Role, "notifications", ct);
         ViewData["ActivePage"] = "Alerts";
         return View(new AlertsPageViewModel
         {
-            Alerts = filter == "Unread" ? AlertRecords.Where(alert => !alert.IsRead).ToArray() : AlertRecords,
+            Alerts = records.Where(item => filter == "All" || !item.Read).OrderByDescending(item => item.CreatedAt)
+                .Select(item => new AlertViewModel
+                {
+                    Title = item.Title, Message = item.Message, Type = item.Type,
+                    CreatedAt = item.CreatedAt, IsRead = item.Read
+                }).ToArray(),
             Filter = filter,
-            UnreadCount = AlertRecords.Count(alert => !alert.IsRead)
+            UnreadCount = records.Count(item => !item.Read)
         });
     }
 
-    public IActionResult Profile()
+    public async Task<IActionResult> Profile(CancellationToken ct) => View(
+        await PreviewProfile.LoadAsync(api, Role, "End-user", User.FindFirstValue(ClaimTypes.NameIdentifier)!, ct));
+
+    private async Task<PreviewBill[]> GetBillsAsync(CancellationToken ct)
+        => (await api.ListAsync<PreviewBill>(Role, "bills", ct))
+            .OrderByDescending(bill => bill.GeneratedDate).ThenBy(bill => bill.Id).ToArray();
+
+    private async Task<PreviewBillDay[]> GetBillDaysAsync(string billId, CancellationToken ct)
+        => (await api.ListAsync<PreviewBillDay>(Role, $"billDays?billId={Uri.EscapeDataString(billId)}", ct))
+            .OrderBy(day => day.Date).ToArray();
+
+    private Task<PreviewReading[]> GetReadingsAsync(string meterId, DateOnly from, DateOnly through, CancellationToken ct)
+        => api.ListAsync<PreviewReading>(Role, $"readings?meterId={Uri.EscapeDataString(meterId)}&from={from:yyyy-MM-dd}&through={through:yyyy-MM-dd}", ct);
+
+    private async Task<(string[], decimal[])> GetChartAsync(
+        string period, PreviewMeter meter, PreviewBill[] bills, CancellationToken ct)
     {
-        ViewData["ActivePage"] = "Profile";
-        return View(CreateProfilePreview());
+        var date = DateOnly.FromDateTime((meter.LastSynced ?? DateTime.UtcNow).AddMinutes(330));
+        if (period == "Year")
+        {
+            var months = Enumerable.Range(0, 12).Select(i => date.AddMonths(i - 11)).ToArray();
+            return (months.Select(month => month.ToString("MMM")).ToArray(),
+                months.Select(month => bills.Where(bill => bill.Month == month.ToString("yyyy-MM"))
+                    .Sum(bill => bill.Consumption)).ToArray());
+        }
+
+        var start = period switch
+        {
+            "Day" => date = date.AddDays(-1),
+            "Week" => date.AddDays(-6),
+            _ => new DateOnly(date.Year, date.Month, 1)
+        };
+        var readings = await GetReadingsAsync(meter.Id, start, date, ct);
+        return period switch
+        {
+            "Day" => (Enumerable.Range(0, 24).Select(hour => $"{hour:00}:00").ToArray(),
+                Enumerable.Range(0, 24).Select(hour => readings.Where(row => row.Timestamp.Hour == hour).Sum(row => row.Consumption)).ToArray()),
+            "Week" => (Enumerable.Range(0, 7).Select(i => start.AddDays(i).ToString("ddd")).ToArray(),
+                Enumerable.Range(0, 7).Select(i => readings.Where(row => DateOnly.FromDateTime(row.Timestamp) == start.AddDays(i)).Sum(row => row.Consumption)).ToArray()),
+            _ => (Enumerable.Range(1, 5).Select(week => $"Week {week}").ToArray(),
+                Enumerable.Range(0, 5).Select(week => readings.Where(row => (row.Timestamp.Day - 1) / 7 == week).Sum(row => row.Consumption)).ToArray())
+        };
     }
 
-    private static ProfileSettingsViewModel CreateProfilePreview() => new()
+    private static DateTime AtMidnight(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
+
+    private static BillViewModel ToBill(PreviewBill bill) => new()
     {
-        RoleName = "End-user",
-        FullName = "Alex Morgan",
-        Email = "alex.morgan@example.com",
-        Phone = "+1 (555) 010-2048",
-        AccountId = "MD-10482",
-        ServiceAddress = "128 North Avenue, North District",
-        Notifications = new()
-        {
-            new() { Name = "Bill reminders", Description = "Upcoming due dates and new statements", Enabled = true },
-            new() { Name = "Meter updates", Description = "New readings and service information", Enabled = true },
-            new() { Name = "Usage insights", Description = "Consumption comparisons and trends", Enabled = false }
-        }
+        Id = bill.Id,
+        BillingPeriod = DateOnly.TryParse(bill.Month + "-01", out var month) ? month.ToString("MMMM yyyy") : bill.Month,
+        IssueDate = AtMidnight(bill.GeneratedDate),
+        DueDate = AtMidnight(bill.DueDate),
+        Amount = bill.Amount,
+        Status = bill.Status
     };
 }

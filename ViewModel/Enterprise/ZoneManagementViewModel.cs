@@ -16,7 +16,7 @@ public sealed class ZoneManagementViewModel
 
 public sealed class EnterpriseZoneViewModel
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = "";
     public string ZoneId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string AssignedAdmin { get; set; } = string.Empty;

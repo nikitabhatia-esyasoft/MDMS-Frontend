@@ -16,14 +16,6 @@
         </div>
     </header>
 
-    @if (Model.IsPreviewData)
-    {
-        <div class="enterprise-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — sample consumption comparisons are provided by the Enterprise controller.</span>
-        </div>
-    }
-
     <form asp-controller="Enterprise" asp-action="Reports" method="get" class="enterprise-report-filter">
         <div class="enterprise-report-filter-label"><span class="enterprise-report-filter-icon"><i class="bi bi-funnel"></i></span><div><strong>Comparison period</strong><small>Choose a period to compare with the one before it.</small></div></div>
         <div class="enterprise-report-filter-controls">

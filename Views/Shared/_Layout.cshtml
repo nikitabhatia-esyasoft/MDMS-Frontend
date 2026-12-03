@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -38,7 +38,7 @@
             </nav>
             <div class="sidebar-bottom">
                 <a asp-controller="EndUser" asp-action="Profile" class="@(ViewData["ActivePage"]?.ToString() == "Profile" ? "active" : "")"><i class="bi bi-person-gear"></i><span>Profile & settings</span></a>
-                <div class="demo-label"><i class="bi bi-info-circle"></i> Demo portal</div>
+                <form asp-controller="Auth" asp-action="Logout" method="post"><button class="btn btn-link text-reset" type="submit">Sign out</button></form>
             </div>
         </aside>
         }
@@ -51,10 +51,10 @@
                         <small class="text-muted">@(isEnterpriseLayout ? "Enterprise Administration" : "Zone Administration")</small>
                     </div>
                     <div class="d-flex align-items-center gap-3">
-                        <button class="btn btn-light position-relative"><i class="bi bi-bell fs-5"></i></button>
+                        <form asp-controller="Auth" asp-action="Logout" method="post"><button class="btn btn-light" type="submit">Sign out</button></form>
                         <div class="d-flex align-items-center gap-2">
                             <div class="admin-avatar">@(isEnterpriseLayout ? "EA" : "ZA")</div>
-                            <div><div class="fw-semibold small">@(isEnterpriseLayout ? "Enterprise Admin" : "Zone Administrator")</div><small class="text-muted">Administrator</small></div>
+                            <div><div class="fw-semibold small">@(isEnterpriseLayout ? "Enterprise Admin" : "Zone Administrator")</div><small class="text-muted">@User.Identity?.Name</small></div>
                         </div>
                     </div>
                 </header>
@@ -67,8 +67,8 @@
                     <div class="topbar-subtitle">Meter Data Management System</div>
                 </div>
                 <div class="topbar-user">
-                    <span class="avatar">AM</span>
-                    <span class="user-name">Alex Morgan</span>
+                    <span class="avatar"><i class="bi bi-person"></i></span>
+                    <span class="user-name">@User.Identity?.Name</span>
                 </div>
             </header>
             }

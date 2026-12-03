@@ -27,18 +27,13 @@
                 <p>Enter your credentials to continue to MDMS.</p>
             </div>
 
-            @if (ViewBag.PreviewNotice is string previewNotice)
-            {
-                <div class="auth-preview-notice" role="status"><i class="bi bi-info-circle-fill"></i><span>@previewNotice</span></div>
-            }
-
             <form asp-controller="Auth" asp-action="Login" method="post" class="auth-form">
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="ModelOnly" class="auth-validation-summary" role="alert"></div>
 
                 <div class="auth-field">
-                    <label asp-for="UserId">User ID or email</label>
-                    <div class="auth-input-wrap"><i class="bi bi-person" aria-hidden="true"></i><input asp-for="UserId" class="form-control" placeholder="Enter your user ID or email" autocomplete="username" autofocus required /><span asp-validation-for="UserId" class="auth-field-error"></span></div>
+                    <label asp-for="UserId">Email</label>
+                    <div class="auth-input-wrap"><i class="bi bi-person" aria-hidden="true"></i><input asp-for="UserId" type="email" class="form-control" placeholder="Enter your email" autocomplete="username" autofocus required /><span asp-validation-for="UserId" class="auth-field-error"></span></div>
                 </div>
 
                 <div class="auth-field">
@@ -50,13 +45,6 @@
                 <button type="submit" class="btn auth-submit-button">Sign in <i class="bi bi-arrow-right ms-2"></i></button>
             </form>
 
-            <div class="auth-divider"><span>OR CONTINUE WITH A PREVIEW ROLE</span></div>
-            <div class="auth-role-links">
-                <a asp-controller="EndUser" asp-action="Index" class="auth-role-link"><span class="auth-role-icon role-customer"><i class="bi bi-person"></i></span><span><strong>End-user</strong><small>Customer portal</small></span><i class="bi bi-arrow-up-right auth-role-arrow"></i></a>
-                <a asp-controller="Zone" asp-action="Dashboard" class="auth-role-link"><span class="auth-role-icon role-zone"><i class="bi bi-geo-alt"></i></span><span><strong>Zone Admin</strong><small>Zone operations</small></span><i class="bi bi-arrow-up-right auth-role-arrow"></i></a>
-                <a asp-controller="Enterprise" asp-action="Dashboard" class="auth-role-link"><span class="auth-role-icon role-enterprise"><i class="bi bi-buildings"></i></span><span><strong>Enterprise Admin</strong><small>Organisation overview</small></span><i class="bi bi-arrow-up-right auth-role-arrow"></i></a>
-            </div>
-            <p class="auth-demo-note"><i class="bi bi-info-circle me-1"></i>Role links are for development preview only. Authentication is not enabled.</p>
         </div>
     </section>
 </main>

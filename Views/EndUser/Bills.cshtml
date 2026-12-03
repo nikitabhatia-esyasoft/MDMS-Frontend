@@ -3,13 +3,12 @@
     ViewData["Title"] = "Bill history";
 }
 <section class="page-content">
-    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Demo data:</strong> bill records are samples. Payment is not available in this read-only prototype.</span></div>
     <div class="page-heading">
         <div><h2>Your bills</h2><p>Review current and previous billing statements.</p></div>
         <label class="filter-label">Status
             <select class="form-select" onchange="location.href='@Url.Action("Bills")?status='+encodeURIComponent(this.value)">
                 <option selected="@(Model.StatusFilter == "All")" value="All">All bills</option>
-                <option selected="@(Model.StatusFilter == "Due")" value="Due">Due</option>
+                <option selected="@(Model.StatusFilter == "Pending")" value="Pending">Pending</option><option selected="@(Model.StatusFilter == "Overdue")" value="Overdue">Overdue</option>
                 <option selected="@(Model.StatusFilter == "Paid")" value="Paid">Paid</option>
             </select>
         </label>
@@ -26,7 +25,7 @@
                         <td><strong>@bill.BillingPeriod</strong><small class="table-subtext">Statement #@bill.Id</small></td>
                         <td>@bill.IssueDate.ToString("dd MMM yyyy")</td><td>@bill.DueDate.ToString("dd MMM yyyy")</td>
                         <td class="amount">Rs. @bill.Amount.ToString("N2")</td>
-                        <td><span class="status-pill @(bill.Status == "Due" ? "status-due" : "status-paid")">@bill.Status</span></td>
+                        <td><span class="status-pill @(bill.Status == "Paid" ? "status-paid" : "status-due")">@bill.Status</span></td>
                         <td><a class="table-action" asp-action="BillDetails" asp-route-id="@bill.Id">View details <i class="bi bi-arrow-right"></i></a></td>
                     </tr>
                 }

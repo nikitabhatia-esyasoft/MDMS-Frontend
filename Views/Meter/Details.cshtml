@@ -26,11 +26,6 @@
         }
     </div>
 
-    @if (ViewBag.IsPreviewData == true && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status"><i class="bi bi-info-circle-fill"></i><span>Preview data — the meter API is unavailable.</span></div>
-    }
-
     <div class="meter-detail-grid meter-detail-summary">
         <article class="meter-detail-card"><span>Owner</span><strong>@Model.OwnerName</strong></article>
         <article class="meter-detail-card"><span>Installation address</span><strong>@Model.Location</strong></article>

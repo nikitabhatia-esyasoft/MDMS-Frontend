@@ -26,14 +26,6 @@
         </div>
     </div>
 
-    @if (Model.IsPreviewData && ViewData["ApiUnavailable"] is not true)
-    {
-        <div class="zone-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — the dashboard API is unavailable, so sample figures are shown.</span>
-        </div>
-    }
-
     <div class="zone-stat-grid">
         <article class="zone-stat-card">
             <div class="zone-stat-topline">

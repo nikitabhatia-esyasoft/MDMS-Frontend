@@ -15,14 +15,6 @@
         <span class="enterprise-alerts-scope"><i class="bi bi-globe2 me-1"></i>All zones</span>
     </header>
 
-    @if (Model.IsPreviewData)
-    {
-        <div class="enterprise-preview-note" role="status">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Preview data</strong> — sample alerts from across the organisation are provided by the Enterprise controller.</span>
-        </div>
-    }
-
     <div class="alerts-metrics-grid enterprise-alerts-metrics">
         <article class="alerts-metric-card"><span class="alerts-metric-icon icon-amber"><i class="bi bi-bell"></i></span><div><span>Open alerts</span><strong>@Model.OpenCount.ToString("N0")</strong></div></article>
         <article class="alerts-metric-card"><span class="alerts-metric-icon icon-red"><i class="bi bi-exclamation-triangle"></i></span><div><span>Critical alerts</span><strong>@Model.CriticalCount.ToString("N0")</strong></div></article>

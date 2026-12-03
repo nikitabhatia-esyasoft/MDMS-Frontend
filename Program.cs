@@ -1,58 +1,24 @@
-using MDMS.Web.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication;
 using MDMS.Web.Services.ApiClients;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-
-builder.Services.AddHttpClient<IEnterpriseApiClient, EnterpriseApiClient>(client =>
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
 {
-    var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-    client.BaseAddress = new Uri(baseUrl!);
+    options.LoginPath = "/login";
+    options.AccessDeniedPath = "/access-denied";
+    options.SlidingExpiration = false;
 });
-
-builder.Services.AddHttpClient<IZoneApiClient, ZoneApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IMeterApiClient, MeterApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<ICustomerApiClient, CustomerApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IZoneReportApiClient, ZoneReportApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IZoneAlertApiClient, ZoneAlertApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IZoneSettingsApiClient, ZoneSettingsApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
+builder.Services.AddHttpClient<BackendLoginClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+});
+builder.Services.AddHttpClient<PhaseOneApiClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+});
 
 var app = builder.Build();
 
@@ -73,7 +39,53 @@ app.UseStatusCodePagesWithReExecute("/utility/not-found");
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
+
+app.Use(async (context, next) =>
+{
+    var role = context.GetRouteValue("controller")?.ToString() switch
+    {
+        "EndUser" => "user",
+        "Zone" or "Meter" or "ZoneUser" => "zone",
+        "Enterprise" => "enterprise",
+        _ => null
+    };
+    if (role is null)
+    {
+        await next(context);
+        return;
+    }
+
+    context.Response.Headers.CacheControl = "no-store";
+    if (context.User.Identity?.IsAuthenticated != true)
+    {
+        await context.ChallengeAsync();
+        return;
+    }
+
+    if (!context.User.IsInRole(role))
+    {
+        await context.ForbidAsync();
+        return;
+    }
+
+    if (HttpMethods.IsGet(context.Request.Method)
+        && context.Request.Headers["Sec-Fetch-Dest"] == "document"
+        && !context.Request.Query.ContainsKey("_fullPage"))
+    {
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.WriteAsync("""
+            <!doctype html><html lang="en"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>MDMS</title><script src="/js/load-page.js" defer></script></head>
+            <body><p role="status">Loading MDMS…</p></body></html>
+            """, context.RequestAborted);
+        return;
+    }
+
+    await next(context);
+});
 
 app.MapStaticAssets();
 

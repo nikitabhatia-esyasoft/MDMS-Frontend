@@ -3,7 +3,6 @@
     ViewData["Title"] = "Alerts";
 }
 <section class="page-content">
-    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Demo data:</strong> notifications shown here are examples. Mark-as-read actions are not enabled.</span></div>
     <div class="page-heading"><div><h2>Notifications</h2><p>Updates about your account, bills and meter.</p></div><span class="unread-count">@Model.UnreadCount unread</span></div>
     <div class="filter-tabs"><a class="@(Model.Filter == "All" ? "selected" : "")" asp-action="Alerts" asp-route-filter="All">All notifications</a><a class="@(Model.Filter == "Unread" ? "selected" : "")" asp-action="Alerts" asp-route-filter="Unread">Unread <span>@Model.UnreadCount</span></a></div>
     <section class="panel alert-list">

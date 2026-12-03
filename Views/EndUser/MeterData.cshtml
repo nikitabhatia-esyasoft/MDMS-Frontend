@@ -3,18 +3,23 @@
     ViewData["Title"] = "Meter data";
 }
 <section class="page-content">
-    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Demo data:</strong> readings are sample values and are not live meter telemetry.</span></div>
     <div class="page-heading">
         <div><h2>Meter data</h2><p>Explore your energy readings and compare consumption.</p></div>
         <div class="period-tabs" role="group" aria-label="Reading period">
             @foreach (var period in new[] { "Day", "Week", "Month" }) { <a class="@(Model.Period == period ? "selected" : "")" asp-action="MeterData" asp-route-period="@period">@period</a> }
         </div>
     </div>
-    <div class="filter-card">
-        <div class="filter-label"><span>Date range</span><div class="date-range"><input class="form-control" type="date" value="2025-05-26" aria-label="Start date" /><span>to</span><input class="form-control" type="date" value="2025-06-01" aria-label="End date" /></div></div>
-        <div class="filter-label"><span>Meter</span><select class="form-select"><option>MTR-908317 · Main residence</option></select></div>
-        <span class="read-only-note-inline"><i class="bi bi-info-circle"></i> Sample interval: @Model.Period.ToLowerInvariant()</span>
-    </div>
+    <form class="filter-card" method="get" asp-action="MeterData">
+        <input type="hidden" name="period" value="@Model.Period" />
+        <label>Start date <input class="form-control" type="date" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" required /></label>
+        <label>End date <input class="form-control" type="date" name="endDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" required /></label>
+        <button class="btn btn-primary" type="submit">Apply dates</button>
+        <div asp-validation-summary="All" class="text-danger"></div>
+    </form>
+    <section class="panel">
+        <div class="panel-heading"><h3>Consumption comparison (kWh)</h3></div>
+        <div style="height: 280px"><canvas id="meter-comparison" role="img" aria-label="Current and previous consumption"></canvas></div>
+    </section>
     <section class="panel table-panel">
         <div class="panel-heading"><div><h3>Readings & consumption</h3><p>Current period compared with the previous period</p></div></div>
         <div class="table-responsive"><table class="table data-table align-middle mb-0">
@@ -29,3 +34,22 @@
         </table></div>
     </section>
 </section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        if (window.Chart) {
+            new Chart(document.getElementById('meter-comparison'), {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Readings.Select(r => r.Date.ToString(Model.Period == "Day" ? "dd MMM HH:mm" : "dd MMM")))),
+                    datasets: [
+                        { label: 'Current period', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Readings.Select(r => r.Consumption))), borderColor: '#2563eb' },
+                        { label: 'Previous period', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Readings.Select(r => r.PreviousConsumption))), borderColor: '#c2410c' }
+                    ]
+                },
+                options: { maintainAspectRatio: false }
+            });
+        }
+    </script>
+}

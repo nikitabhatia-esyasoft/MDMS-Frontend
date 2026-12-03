@@ -1,7 +1,6 @@
 @model MDMS.Web.ViewModels.Account.ProfileSettingsViewModel
 
 <section class="page-content">
-    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Read-only preview:</strong> profile and preference values are examples. Password reset opens the Phase 1 preview flow and does not save a new password.</span></div>
     <div class="page-heading"><div><h2>Profile &amp; settings</h2><p>@Model.RoleName account details and preferences.</p></div></div>
     <div class="profile-layout">
         <aside class="profile-menu panel" aria-label="Profile sections">
@@ -17,15 +16,19 @@
                     <label>Email address<input class="form-control" type="email" value="@Model.Email" readonly /></label>
                     <label>Phone number<input class="form-control" value="@Model.Phone" readonly /></label>
                     <label>Account ID<input class="form-control" value="@Model.AccountId" readonly /></label>
-                    <label class="full-field">Service area<input class="form-control" value="@Model.ServiceAddress" readonly /></label>
                 </div>
                 <div class="read-only-note"><i class="bi bi-lock"></i> Profile edits are disabled in this preview.</div>
             </div>
             <div class="profile-section" data-profile-section="security" hidden>
                 <div class="panel-heading"><div><h3>Security</h3><p>Account access and password settings</p></div></div>
-                <div class="setting-row"><div><strong>Password</strong><small>Last updated @Model.LastPasswordUpdated</small></div><a class="btn btn-outline-primary" asp-controller="Auth" asp-action="ResetPassword" asp-route-token="profile-preview">Change password</a></div>
-                <div class="setting-row"><div><strong>Two-step verification</strong><small>Additional account protection</small></div><span class="status-pill status-muted">Not configured</span></div>
-                <div class="read-only-note"><i class="bi bi-info-circle"></i> Change password opens the preview reset flow. The token is not checked and the password is not saved.</div>
+                <form id="profile-password-preview" class="profile-fields">
+                    <label>Current password <span aria-hidden="true">*</span><input class="form-control" type="password" autocomplete="current-password" data-password-field="currentPassword" required /></label>
+                    <label>New password <span aria-hidden="true">*</span><input class="form-control" type="password" autocomplete="new-password" data-password-field="newPassword" minlength="8" required /></label>
+                    <label>Confirm password <span aria-hidden="true">*</span><input class="form-control" type="password" autocomplete="new-password" data-password-field="confirmPassword" minlength="8" required /></label>
+                    <label><input type="checkbox" data-password-visibility /> Show passwords</label>
+                    <div><button class="btn btn-outline-primary" type="submit">Validate password fields</button></div>
+                    <p class="full-field" data-password-feedback role="status"></p>
+                </form>
             </div>
             <div class="profile-section" data-profile-section="notifications" hidden>
                 <div class="panel-heading"><div><h3>Notification preferences</h3><p>Current communication defaults for this account</p></div></div>

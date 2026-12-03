@@ -13,13 +13,13 @@ public sealed class EndUserDashboardViewModel
     public decimal OutstandingBalance { get; init; }
     public decimal LastPayment { get; init; }
     public DateTime LastPaymentDate { get; init; }
-    public int[] ChartValues { get; init; } = [];
+    public decimal[] ChartValues { get; init; } = [];
     public string[] ChartLabels { get; init; } = [];
 }
 
 public sealed class BillViewModel
 {
-    public int Id { get; init; }
+    public string Id { get; init; } = "";
     public string BillingPeriod { get; init; } = "";
     public DateTime IssueDate { get; init; }
     public DateTime DueDate { get; init; }
@@ -56,6 +56,8 @@ public sealed class BillReadingViewModel
 public sealed class MeterDataViewModel
 {
     public string Period { get; init; } = "Week";
+    public DateOnly StartDate { get; init; }
+    public DateOnly EndDate { get; init; }
     public IReadOnlyList<MeterReadingViewModel> Readings { get; init; } = [];
 }
 

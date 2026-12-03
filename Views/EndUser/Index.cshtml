@@ -4,11 +4,10 @@
     var selectedPeriod = ViewData["Period"]?.ToString() ?? "Month";
 }
 <section class="page-content">
-    <div class="demo-notice"><i class="bi bi-info-circle-fill"></i><span><strong>Demo data:</strong> figures on this page are sample values and are not connected to a live account.</span></div>
     <div class="page-heading">
         <div>
-            <h2>Good morning, @Model.CustomerName</h2>
-            <p>Here is your electricity usage and account overview.</p>
+            <h2>Welcome, @Model.CustomerName</h2>
+            <p>@DateTime.Today.ToString("dddd, d MMMM yyyy")</p>
         </div>
         <div class="account-chip"><i class="bi bi-geo-alt"></i> @Model.Zone <span>·</span> Account @Model.AccountNumber</div>
     </div>
@@ -16,7 +15,7 @@
         <article class="summary-card">
             <div class="summary-top"><span>Monthly consumption</span><i class="bi bi-lightning-charge"></i></div>
             <div class="summary-value">@Model.MonthlyConsumption.ToString("N1") <small>kWh</small></div>
-            <div class="summary-foot"><span class="trend-down"><i class="bi bi-arrow-down-right"></i> 8%</span> vs. previous month</div>
+
         </article>
         <article class="summary-card">
             <div class="summary-top"><span>Current bill</span><i class="bi bi-receipt"></i></div>
@@ -45,20 +44,7 @@
                     }
                 </div>
             </div>
-            <div class="chart-area" aria-label="@selectedPeriod consumption chart">
-                <div class="chart-y-labels"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
-                <div class="bar-chart">
-                    @for (var index = 0; index < Model.ChartValues.Length; index++)
-                    {
-                        <div class="bar-column">
-                            <span class="bar-value">@Model.ChartValues[index]</span>
-                            <div class="bar-track"><div class="bar" style="height: @(Model.ChartValues[index])%"></div></div>
-                            <span class="bar-label">@Model.ChartLabels[index]</span>
-                        </div>
-                    }
-                </div>
-            </div>
-            <div class="chart-legend"><span></span> Consumption (kWh)</div>
+            <div style="height: 280px"><canvas id="consumer-usage" role="img" aria-label="@selectedPeriod consumption chart"></canvas></div>
         </section>
         <section class="panel">
             <div class="panel-heading"><div><h3>Meter information</h3><p>Latest meter connection details</p></div><i class="bi bi-cpu panel-icon"></i></div>
@@ -72,6 +58,7 @@
     <section class="panel quick-links-panel">
         <div class="panel-heading"><div><h3>Quick access</h3><p>Common account actions</p></div></div>
         <div class="quick-links">
+            <a asp-action="Bills" ><i class="bi bi-credit-card"></i><span><strong>Pay bill</strong><small>Review your balance</small></span><i class="bi bi-chevron-right"></i></a>
             <a asp-action="Bills"><i class="bi bi-receipt"></i><span><strong>Bill history</strong><small>Review your bills</small></span><i class="bi bi-chevron-right"></i></a>
             <a asp-action="MeterData"><i class="bi bi-graph-up"></i><span><strong>Meter readings</strong><small>Explore your usage</small></span><i class="bi bi-chevron-right"></i></a>
             <a asp-action="Alerts"><i class="bi bi-bell"></i><span><strong>Notifications</strong><small>View account alerts</small></span><i class="bi bi-chevron-right"></i></a>
@@ -79,3 +66,19 @@
         </div>
     </section>
 </section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        if (window.Chart) {
+            new Chart(document.getElementById('consumer-usage'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartLabels)),
+                    datasets: [{ label: 'Consumption (kWh)', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartValues)), backgroundColor: '#2563eb' }]
+                },
+                options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+            });
+        }
+    </script>
+}
