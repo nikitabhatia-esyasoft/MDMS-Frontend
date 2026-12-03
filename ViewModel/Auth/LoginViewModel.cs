@@ -4,11 +4,14 @@ namespace MDMS.Web.ViewModels.Auth;
 
 public sealed class LoginViewModel
 {
-    [Required(ErrorMessage = "Enter your user ID or email.")]
-    [Display(Name = "User ID or email")]
+    [Required(ErrorMessage = "Enter your email address.")]
+    [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+    [StringLength(254, ErrorMessage = "Enter an email address of 254 characters or fewer.")]
+    [Display(Name = "Email")]
     public string UserId { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Enter your password.")]
+    [StringLength(256, ErrorMessage = "Enter a password of 256 characters or fewer.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 

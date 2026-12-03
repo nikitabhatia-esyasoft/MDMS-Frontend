@@ -18,22 +18,21 @@ public sealed class AuthController(BackendLoginClient backend) : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        LoginResult? result;
+        LoginAttempt attempt;
         try
         {
-            result = await backend.LoginAsync(model.UserId, model.Password, ct);
+            attempt = await backend.LoginAsync(model.UserId.Trim(), model.Password, ct);
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException
+            || exception is OperationCanceledException && !ct.IsCancellationRequested)
         {
-            ModelState.AddModelError(string.Empty, exception.StatusCode == System.Net.HttpStatusCode.TooManyRequests
-                ? "Too many sign-in attempts. Try again shortly."
-                : "Sign-in is temporarily unavailable.");
+            ModelState.AddModelError(string.Empty, "The sign-in service is temporarily unavailable. Try again shortly.");
             return View(model);
         }
 
-        if (result is null)
+        if (attempt.Account is not { } result)
         {
-            ModelState.AddModelError(string.Empty, "Check your email and password.");
+            ModelState.AddModelError(string.Empty, attempt.Error ?? "Sign-in failed. Try again.");
             return View(model);
         }
 

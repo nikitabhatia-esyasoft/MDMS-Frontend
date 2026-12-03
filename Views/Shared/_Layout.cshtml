@@ -9,6 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
 </head>
 <body>
     @{
@@ -50,7 +52,7 @@
                         <h6 class="mb-0 fw-bold">Meter Data Management System</h6>
                         <small class="text-muted">@(isEnterpriseLayout ? "Enterprise Administration" : "Zone Administration")</small>
                     </div>
-                    <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3"><partial name="_ThemeToggle" />
                         <form asp-controller="Auth" asp-action="Logout" method="post"><button class="btn btn-light" type="submit">Sign out</button></form>
                         <div class="d-flex align-items-center gap-2">
                             <div class="admin-avatar">@(isEnterpriseLayout ? "EA" : "ZA")</div>
@@ -66,7 +68,7 @@
                     <h1 class="topbar-title">@ViewData["Title"]</h1>
                     <div class="topbar-subtitle">Meter Data Management System</div>
                 </div>
-                <div class="topbar-user">
+                <div class="topbar-user"><partial name="_ThemeToggle" />
                     <span class="avatar"><i class="bi bi-person"></i></span>
                     <span class="user-name">@User.Identity?.Name</span>
                 </div>
