@@ -63,7 +63,7 @@ public sealed class PortalReadClient(PhaseTwoApiClient api, IHttpContextAccessor
 
 public sealed record ConsumptionPoint(string Label, decimal Units, int ReadingCount, decimal? PreviousUnits, int PreviousReadingCount);
 public sealed record ZoneConsumption(string ZoneId, string ZoneName, decimal Current, decimal? Previous, int ReadingCount, int PreviousReadingCount);
-public sealed record ConsumptionAnalytics(DateOnly ReferenceDate, ConsumptionPoint[] Points, ZoneConsumption[] Zones);
+public sealed record ConsumptionAnalytics(DateOnly ReferenceDate, DateOnly From, DateOnly To, ConsumptionPoint[] Points, ZoneConsumption[] Zones);
 public sealed record ConsumptionReport(string ZoneId, decimal TotalConsumption, ReportDay[] Days);
 public sealed record ReportDay(DateOnly Date, decimal Units, int ReadingCount);
 public sealed record AdminDashboardStats(int TotalZones, int TotalMeters, int ActiveMeters, int OpenAlerts, int CriticalAlerts, int ActiveZones, int TotalUsers, int ActiveUsers, int TotalCustomers, int ActiveCustomers);

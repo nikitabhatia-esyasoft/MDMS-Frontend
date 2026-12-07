@@ -1,0 +1,7 @@
+@model MDMS.Web.Models.ConsumptionChart
+
+<label class="form-field">
+    <span class="form-label">Chart reference date</span>
+    <input type="date" name="chartDate" class="form-control" value="@Model.ReferenceDate.ToString("yyyy-MM-dd")"
+           min="1900-01-01" max="@MDMS.Web.Models.ConsumptionChart.Today.ToString("yyyy-MM-dd")" required />
+</label>

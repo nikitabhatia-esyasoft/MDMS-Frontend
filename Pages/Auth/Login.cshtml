@@ -7,7 +7,7 @@
     ViewData["Subtitle"] = "Sign in to your MDMS account.";
 }
 @if (TempData["PortalStatus"] is string status) { <p role="status">@status</p> }
-<form asp-page="./Login" method="post" class="auth-form">
+<form asp-page="./Login" method="post" class="auth-form login-form">
     <div class="form-field">
         <label class="form-label" asp-for="Input.UserId"><span data-ui-text="Email address">Email address</span> <span aria-hidden="true">*</span></label>
         <input asp-for="Input.UserId" class="form-input" type="email" placeholder="Enter your email" autocomplete="email" required />

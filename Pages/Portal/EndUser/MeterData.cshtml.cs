@@ -11,7 +11,8 @@ public sealed class MeterDataModel(PortalReadClient api) : EndUserPageModel(api)
     public MeterDataViewModel Data { get; private set; } = new();
     public PreviewMeter[] Meters { get; private set; } = [];
     public string? SelectedMeterId { get; private set; }
-    public ConsumptionPoint[] Trend { get; private set; } = [];
+    public ConsumptionChart Chart { get; private set; } = ConsumptionChart.FromAnalytics(null, "week");
+    public DateOnly? RequestedStartDate { get; private set; }
     public int PageNumber { get; private set; }
     public int TotalPages { get; private set; }
 
@@ -26,10 +27,17 @@ public sealed class MeterDataModel(PortalReadClient api) : EndUserPageModel(api)
             return Page();
         SelectedMeterId = meter.Id;
 
-        var chart = await ReadApi.PostAsync<ConsumptionAnalytics>(Role, "analytics/consumption",
-            new { range = period.ToLowerInvariant(), date = endDate, meterIds = new[] { meter.Id } }, ct);
-        Trend = chart?.Points ?? [];
-        var date = chart?.ReferenceDate ?? DateOnly.FromDateTime(DateTime.UtcNow.AddMinutes(330));
+        if (endDate.HasValue && ConsumptionChart.ValidateDate(endDate) is null)
+        {
+            ModelState.AddModelError(string.Empty, "Choose an end date from 1900 through today.");
+            endDate = null;
+        }
+
+        RequestedStartDate = startDate;
+        var chart = startDate is null || endDate is null ? await ReadApi.PostAsync<ConsumptionAnalytics>(Role, "analytics/consumption",
+            new { range = period.ToLowerInvariant(), date = endDate, meterIds = new[] { meter.Id } }, ct) : null;
+        Chart = ConsumptionChart.FromAnalytics(chart, period.ToLowerInvariant(), endDate);
+        var date = chart?.ReferenceDate ?? ConsumptionChart.Today;
         var end = endDate ?? date;
         var start = startDate ?? (period switch
         {
@@ -49,6 +57,21 @@ public sealed class MeterDataModel(PortalReadClient api) : EndUserPageModel(api)
         var previousStart = DateOnly.FromDayNumber(Math.Max(0, start.DayNumber - shift));
         var readings = await GetReadingsAsync(meter.Id, previousStart, end, ct);
         var previousByDate = readings.ToLookup(item => item.Timestamp.Date);
+        if (startDate.HasValue)
+        {
+            var points = Enumerable.Range(0, shift).Select(offset =>
+            {
+                var currentDate = start.AddDays(offset);
+                var currentRows = previousByDate[AtMidnight(currentDate)];
+                var previousRows = currentDate.DayNumber >= shift
+                    ? previousByDate[AtMidnight(currentDate.AddDays(-shift))].ToArray()
+                    : [];
+                return new ConsumptionPoint($"{currentDate:dd MMM yyyy}", currentRows.Sum(row => row.Consumption),
+                    currentRows.Count(), previousRows.Length > 0 ? previousRows.Sum(row => row.Consumption) : null, previousRows.Length);
+            }).ToArray();
+            Chart = new(end, ConsumptionChart.FormatDates(start, end),
+                start > DateOnly.MinValue ? ConsumptionChart.FormatDates(previousStart, start.AddDays(-1)) : null, points);
+        }
         var current = readings.Where(row => DateOnly.FromDateTime(row.Timestamp) >= start).OrderByDescending(row => row.Timestamp).ToArray();
 
         const int pageSize = 10;

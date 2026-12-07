@@ -40,8 +40,8 @@
             data: {
                 labels: data.map(point => translate(point.label)),
                 datasets: [
-                    { label: translate("Current period"), data: data.map(point => point.readingCount ? point.units : null), borderColor: primary },
-                    { label: translate("Previous period"), data: data.map(point => point.previousUnits), borderColor: secondary }
+                    { label: canvas.dataset.currentDates || translate("Current period"), data: data.map(point => point.readingCount ? point.units : null), borderColor: primary },
+                    { label: canvas.dataset.previousDates || translate("Previous period"), data: data.map(point => point.previousUnits), borderColor: secondary }
                 ]
             },
             options: {
@@ -49,7 +49,7 @@
                 interaction: { intersect: false, mode: "index" },
                 plugins: { legend: { labels: { color: muted } } },
                 scales: {
-                    x: { ticks: { color: muted }, grid: { color: grid } },
+                    x: { ticks: { color: muted, maxTicksLimit: 12 }, grid: { color: grid } },
                     y: { ticks: { color: muted }, grid: { color: grid } }
                 }
             }

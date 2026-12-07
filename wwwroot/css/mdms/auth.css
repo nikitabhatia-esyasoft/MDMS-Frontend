@@ -399,3 +399,76 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Fit the sign-in form to short viewports while allowing validation text to expand. */
+.auth-layout:has(.login-form) .auth-brand-panel {
+  gap: clamp(16px, 4dvh, 40px);
+  padding-block: clamp(20px, 5dvh, 64px);
+}
+
+.auth-layout:has(.login-form) .auth-brand-content h1 {
+  font-size: clamp(30px, min(4vw, 7dvh), 56px);
+  margin-block: 0 12px;
+}
+
+.auth-layout:has(.login-form) .auth-brand-content p {
+  margin-block: 0;
+  line-height: 1.5;
+}
+
+.auth-layout:has(.login-form) .auth-features {
+  gap: clamp(10px, 2dvh, 20px);
+  margin-top: clamp(14px, 4dvh, 32px);
+}
+
+.auth-layout:has(.login-form) .auth-main {
+  padding-block: clamp(12px, 3dvh, 24px);
+}
+
+.auth-layout:has(.login-form) .auth-form-container {
+  padding-block: clamp(8px, 3dvh, 24px);
+}
+
+.auth-layout:has(.login-form) .auth-heading,
+.auth-layout:has(.login-form) .auth-mobile-brand {
+  margin-bottom: 16px;
+}
+
+.auth-layout:has(.login-form) .auth-heading h1,
+.auth-layout:has(.login-form) .auth-heading p {
+  margin-top: 0;
+}
+
+.auth-layout:has(.login-form) .auth-heading p {
+  margin-bottom: 0;
+}
+
+.login-form {
+  gap: 14px;
+}
+
+.login-form .field-validation-valid:empty {
+  display: none;
+}
+
+.auth-layout:has(.login-form) .auth-footer {
+  padding-top: 10px;
+}
+
+@media (max-height: 550px) {
+  .auth-layout:has(.login-form) :is(.auth-heading, .auth-mobile-brand) {
+    margin-bottom: 8px;
+  }
+
+  .login-form {
+    gap: 10px;
+  }
+
+  .auth-layout:has(.login-form) .auth-form-container {
+    padding-block: 8px;
+  }
+
+  .auth-layout:has(.login-form) .auth-features {
+    display: none;
+  }
+}

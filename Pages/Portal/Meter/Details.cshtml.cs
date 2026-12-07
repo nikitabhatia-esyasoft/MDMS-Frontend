@@ -1,3 +1,4 @@
+using ConsumptionChart = MDMS.Web.Models.ConsumptionChart;
 using MDMS.Web.Services.ApiClients;
 using MDMS.Web.ViewModels.Meter;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ namespace MDMS.Web.Pages.Portal.Meter;
 public sealed class DetailsModel(PortalReadClient api) : MeterPageModel(api)
 {
     public MeterViewModel Data { get; private set; } = new();
-    public ConsumptionPoint[] Trend { get; private set; } = [];
+    public ConsumptionChart Chart { get; private set; } = ConsumptionChart.FromAnalytics(null, "week");
     public string Range { get; private set; } = "week";
     public string? Search { get; private set; }
     public string Sort { get; private set; } = "-date";
@@ -18,7 +19,7 @@ public sealed class DetailsModel(PortalReadClient api) : MeterPageModel(api)
     public int TotalPages { get; private set; }
     public int TotalReadings { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync(string id, string? range, string? search, string? sort, int pageNumber, CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(string id, string? range, string? search, string? sort, int pageNumber, DateOnly? chartDate, CancellationToken ct)
     {
         var meter = await ReadApi.FindAsync<PreviewMeter>("zone", "meters", id, ct);
         if (meter is null)
@@ -33,11 +34,12 @@ public sealed class DetailsModel(PortalReadClient api) : MeterPageModel(api)
         if (!string.IsNullOrEmpty(Search))
             filters["notes:contains"] = Search;
 
+        var selectedDate = ConsumptionChart.ValidateDate(chartDate);
         var analyticsTask = ReadApi.PostAsync<ConsumptionAnalytics>("zone", "analytics/consumption",
-            new { range = Range, meterIds = new[] { id }, zoneId = meter.ZoneId }, ct);
+            new { range = Range, date = selectedDate, meterIds = new[] { id }, zoneId = meter.ZoneId }, ct);
         var readingsTask = ReadApi.ListAsync<PreviewBillDay>("zone", QueryHelpers.AddQueryString("billDays", filters), ct);
         await Task.WhenAll(analyticsTask, readingsTask);
-        Trend = (await analyticsTask)?.Points ?? [];
+        Chart = ConsumptionChart.FromAnalytics(await analyticsTask, Range, selectedDate);
 
         var readings = await readingsTask;
         const int size = 10;
