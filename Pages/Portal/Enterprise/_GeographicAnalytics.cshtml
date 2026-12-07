@@ -7,6 +7,7 @@
         <form method="get" asp-page="./Dashboard" class="d-flex align-items-end gap-2">
             <label>Map month<input class="form-control" type="month" name="mapMonth" value="@Model.MapMonth" required /></label>
             <input type="hidden" name="range" value="@Model.Range" />
+            <input type="hidden" name="chartDate" value="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="heatmapRange" value="@Model.HeatmapRange" />
             <input type="hidden" name="year" value="@Model.Year" />
             <input type="hidden" name="month" value="@Model.Month" />
@@ -43,6 +44,7 @@
             <label>Year<input type="number" class="form-control" name="year" value="@Model.Year" min="1900" max="@DateTime.UtcNow.AddMinutes(330).Year" required /></label>
             <label>Month<input type="number" class="form-control" name="month" value="@Model.Month" min="1" max="12" required /></label>
             <input type="hidden" name="range" value="@Model.Range" />
+            <input type="hidden" name="chartDate" value="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="mapMonth" value="@Model.MapMonth" />
             <button class="btn btn-outline-primary">Apply</button>
         </form>

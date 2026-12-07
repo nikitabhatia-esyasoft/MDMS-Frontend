@@ -1,9 +1,11 @@
 @page "/manage/{kind}"
 @model MDMS.Web.Pages.Portal.ManageModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
     var action = Model.Operation == "status" ? (Model.Status == "Active" ? "Deactivate" : "Activate")
         : (Model.Id is null ? "Add" : "Edit");
+    var geocoderUrl = Configuration["OpenStreetMap:GeocoderUrl"] ?? "https://photon.komoot.io/";
     ViewData["Title"] = $"{action} {Model.Kind}";
 }
 
@@ -47,8 +49,20 @@
             }
             else if (Model.Kind == "zone")
             {
+                <details class="full-field" open data-zone-location-picker data-geocoder-url="@geocoderUrl">
+                    <summary>Choose location on map</summary>
+                    <div class="mt-2">
+                        <label for="zoneAddressSearch">Search for an address</label>
+                        <div class="input-group my-2">
+                            <input id="zoneAddressSearch" type="search" class="form-control" data-location-search disabled />
+                            <button type="button" class="btn btn-outline-primary" data-search-location disabled>Search</button>
+                        </div>
+                        <div data-location-map aria-label="Map for selecting a zone location" style="height: clamp(220px, 40dvh, 360px); z-index: 0"></div>
+                        <p class="small text-muted mt-2 mb-0" data-location-status role="status"></p>
+                    </div>
+                </details>
                 <label>Zone name<input asp-for="Input.Name" class="form-control" required /></label>
-                <label>Location<input asp-for="Input.Location" class="form-control" required /></label>
+                <label>Location<input asp-for="Input.Location" class="form-control" maxlength="250" required /></label>
                 <label>Pincode<input asp-for="Input.Pincode" class="form-control" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required /></label>
                 <label>Description<textarea asp-for="Input.Description" class="form-control" required></textarea></label>
                 <label>Latitude<input asp-for="Input.Latitude" type="number" step="any" min="-90" max="90" class="form-control" required /></label>
@@ -70,3 +84,12 @@
         </form>
     }
 </section>
+
+@section Scripts {
+    @if (Model.Kind == "zone" && Model.Operation != "status")
+    {
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="~/js/zone-location-picker.js" asp-append-version="true"></script>
+    }
+}

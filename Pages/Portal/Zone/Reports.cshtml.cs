@@ -39,7 +39,7 @@ public sealed class ReportsModel(PortalReadClient api) : ZonePageModel(api)
             AverageDailyUsageKwh = rows.Select(row => row.UsageKwh).DefaultIfEmpty().Average(),
             ReadingCount = rows.Sum(row => row.ReadingCount),
             MeterOptions = meters.Select(meter => new ReportMeterOptionViewModel { Id = meter.Id, MeterNumber = meter.Id }).ToList(),
-            Trend = rows.Select(row => new UsageTrendPointViewModel { Label = row.Date.ToString("dd MMM"), UsageKwh = row.UsageKwh }).ToList(),
+            Trend = rows.Select(row => new UsageTrendPointViewModel { Label = row.Date.ToString("dd MMM yyyy"), UsageKwh = row.UsageKwh }).ToList(),
             Summary = rows
         });
     }

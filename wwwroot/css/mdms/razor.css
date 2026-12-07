@@ -54,7 +54,7 @@ body.mdms-portal { min-width: 0; min-height: 0; }
 .mdms-portal .sidebar-overlay[hidden] { display: none; }
 .mdms-portal .main-content > section { max-width: none; margin-inline: 0; }
 .mdms-portal .page-content { padding: 0; }
-.mdms-portal .page-heading { margin: 0 0 24px; }
+.mdms-portal .page-heading { margin: 0 0 16px; }
 .mdms-portal .main-content :is(.page-heading h2, header h1, [class$="-heading"] > div > h1) {
     color: var(--color-text);
     font-size: 26px;
@@ -106,7 +106,7 @@ body.mdms-portal { min-width: 0; min-height: 0; }
     text-transform: none;
     letter-spacing: normal;
 }
-.mdms-portal .main-content .table td, .mdms-portal .main-content .table th { padding: 13px 14px; }
+.mdms-portal .main-content .table td, .mdms-portal .main-content .table th { padding-block: 10px; }
 .mdms-portal .main-content :is(.form-control, .form-select) {
     background-color: var(--color-surface);
     border-color: var(--color-border);

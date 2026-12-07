@@ -1,6 +1,5 @@
 @page "/zone/meters/{id}"
 @model MDMS.Web.Pages.Portal.Meter.DetailsModel
-@using System.Text.Json
 
 @{
     ViewData["Title"] = "Meter Details";
@@ -40,18 +39,23 @@
             <div>
                 <p class="meter-eyebrow">ENERGY PERFORMANCE</p>
                 <h2 id="meter-usage-heading">Usage history</h2>
-                <p>Daily consumption for this meter</p>
+                <p>Consumption for this meter</p>
             </div>
             <nav class="period-tabs" aria-label="Consumption range">
                 @foreach (var range in new[] { "day", "week", "month", "year" })
                 {
-                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-range="@range" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort" class="@(range == Model.Range ? "selected" : "")">@range</a>
+                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-range="@range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort" class="@(range == Model.Range ? "selected" : "")">@range</a>
                 }
             </nav>
         </div>
-        <div class="meter-usage-chart-wrap">
-            <canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous meter consumption"></canvas>
-        </div>
+        <form asp-page="./Details" asp-route-id="@Model.Data.Id" method="get" class="d-flex flex-wrap align-items-end gap-2 p-3">
+            <input type="hidden" name="range" value="@Model.Range" />
+            <input type="hidden" name="search" value="@Model.Search" />
+            <input type="hidden" name="sort" value="@Model.Sort" />
+            <partial name="/Views/Shared/_ConsumptionDateField.cshtml" model="Model.Chart" />
+            <button type="submit" class="btn btn-outline-primary">Apply</button>
+        </form>
+        <div class="px-3 pb-3"><partial name="/Views/Shared/_ConsumptionChart.cshtml" model="Model.Chart" /></div>
     </section>
     <section class="meter-history-card meter-readings-card" aria-labelledby="recent-readings-heading">
         <div class="meter-history-heading meter-readings-heading">
@@ -64,6 +68,7 @@
         </div>
         <form asp-page="./Details" asp-route-id="@Model.Data.Id" method="get" class="d-flex gap-2 p-3">
             <input type="hidden" name="range" value="@Model.Range" />
+            <input type="hidden" name="chartDate" value="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" />
             <input class="form-control" type="search" name="search" value="@Model.Search" placeholder="Search notes" aria-label="Search notes" />
             <select name="sort" class="form-select" aria-label="Sort readings">
                 <option value="-date" selected="@(Model.Sort == "-date")">Newest first</option>
@@ -108,12 +113,12 @@
             <nav class="d-flex gap-2 p-3" aria-label="Reading pages">
                 @if (Model.PageNumber > 1)
                 {
-                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-range="@Model.Range" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Previous</a>
+                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-range="@Model.Range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Previous</a>
                 }
                 <span>Page @Model.PageNumber of @Model.TotalPages</span>
                 @if (Model.PageNumber < Model.TotalPages)
                 {
-                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-range="@Model.Range" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Next</a>
+                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-range="@Model.Range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Next</a>
                 }
             </nav>
         }

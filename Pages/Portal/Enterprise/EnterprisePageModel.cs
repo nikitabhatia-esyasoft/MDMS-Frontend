@@ -63,8 +63,8 @@ public abstract class EnterprisePageModel(PortalReadClient api) : PageModel
         "user" => "Consumer", "zone" => "Zone Admin", "enterprise" => "Enterprise Admin", _ => role
     };
 
-    protected Task<ConsumptionAnalytics?> AnalyticsAsync(string range) =>
-        ReadApi.PostAsync<ConsumptionAnalytics>(Role, "analytics/consumption", new { range, meterIds = Array.Empty<string>() }, Ct);
+    protected Task<ConsumptionAnalytics?> AnalyticsAsync(string range, DateOnly? date = null) =>
+        ReadApi.PostAsync<ConsumptionAnalytics>(Role, "analytics/consumption", new { range, date, meterIds = Array.Empty<string>() }, Ct);
 
     protected async Task<List<ZoneConsumptionViewModel>> LoadZoneConsumptionAsync()
     {

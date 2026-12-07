@@ -1,0 +1,12 @@
+@model MDMS.Web.Models.ConsumptionChart
+@using System.Text.Json
+
+@if (Model.Dates is not null)
+{
+    <p class="small text-body-secondary mb-2">@Model.Dates</p>
+}
+<div style="height: clamp(210px, 34dvh, 280px)">
+    <canvas data-consumption="@JsonSerializer.Serialize(Model.Points, new JsonSerializerOptions(JsonSerializerDefaults.Web))"
+            data-current-dates="@Model.Dates" data-previous-dates="@Model.PreviousDates"
+            role="img" aria-label="Consumption comparison for @Model.Dates"></canvas>
+</div>

@@ -91,13 +91,17 @@
     <section class="enterprise-panel mt-4">
         <div class="enterprise-panel-heading">
             <h2>Enterprise consumption trend</h2>
-            <form method="get" asp-page="./Dashboard" class="d-flex gap-2">
-                <select name="range" class="form-select" aria-label="Trend period">
-                    @foreach (var period in new[] { "day", "week", "month", "year" })
-                    {
-                        <option selected="@(Model.Range == period)" value="@period">@period</option>
-                    }
-                </select>
+            <form method="get" asp-page="./Dashboard" class="d-flex flex-wrap align-items-end gap-2">
+                <label class="form-field">
+                    <span class="form-label">Trend period</span>
+                    <select name="range" class="form-select">
+                        @foreach (var period in new[] { "day", "week", "month", "year" })
+                        {
+                            <option selected="@(Model.Range == period)" value="@period">@period</option>
+                        }
+                    </select>
+                </label>
+                <partial name="/Views/Shared/_ConsumptionDateField.cshtml" model="Model.Chart" />
                 <input type="hidden" name="mapMonth" value="@Model.MapMonth" />
                 <input type="hidden" name="heatmapRange" value="@Model.HeatmapRange" />
                 <input type="hidden" name="year" value="@Model.Year" />
@@ -105,9 +109,7 @@
                 <button class="btn btn-outline-primary">Apply</button>
             </form>
         </div>
-        <div style="height: 280px">
-            <canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous consumption"></canvas>
-        </div>
+        <partial name="/Views/Shared/_ConsumptionChart.cshtml" model="Model.Chart" />
     </section>
     <partial name="./_GeographicAnalytics" model="Model" />
 </section>
