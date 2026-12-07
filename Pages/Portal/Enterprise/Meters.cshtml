@@ -35,13 +35,13 @@
     <section class="enterprise-meter-table-card" aria-labelledby="enterprise-meter-list-title">
         <div class="enterprise-meter-list-heading">
             <div><h2 id="enterprise-meter-list-title">All meters</h2><p><strong>@Model.Data.TotalCount</strong> matching records · <strong>@Model.Data.ActiveCount</strong> active</p></div>
-        </div>
-        <div class="d-flex gap-2 mb-2">
-            <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone">Export CSV</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone">Export CSV</a>
 
-            <form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
-                <button type="submit" class="btn btn-outline-danger">Deactivate selected</button>
-            </form>
+                <form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
+                    <button type="submit" class="btn btn-outline-danger">Deactivate selected</button>
+                </form>
+            </div>
         </div>
 
         <form asp-page="/Portal/Enterprise/Meters" method="get" class="meter-filter-bar enterprise-meter-filter-bar">
@@ -83,7 +83,7 @@
             }
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive enterprise-meter-table-scroll" tabindex="0" role="region" aria-labelledby="enterprise-meter-list-title">
             <table class="table meter-table enterprise-meter-table align-middle mb-0">
                 <thead><tr><th scope="col">Select</th>
                     <th scope="col">Meter ID</th>
@@ -96,7 +96,7 @@
                 <tbody>
                     @if (Model.Data.Meters.Count == 0)
                     {
-                        <tr><td colspan="9"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or filters." })" /></td></tr>
+                        <tr><td colspan="7"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or filters." })" /></td></tr>
                     }
                     else
                     {
@@ -144,7 +144,7 @@
                 <nav aria-label="Enterprise meter list pages">
                     <ul class="pagination mb-0">
                         <li class="page-item @(Model.Data.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone" asp-route-pageNumber="@(Model.Data.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a></li>
-                        @for (var pageNumber = 1; pageNumber <= Model.Data.TotalPages; pageNumber++)
+                        @for (var pageNumber = Math.Max(1, Model.Data.Page - 2); pageNumber <= Math.Min(Model.Data.TotalPages, Model.Data.Page + 2); pageNumber++)
                         {
                             <li class="page-item @(pageNumber == Model.Data.Page ? "active" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone" asp-route-pageNumber="@pageNumber">@pageNumber</a></li>
                         }
@@ -194,6 +194,12 @@
                     }
                 });
             }
+
+            document.querySelectorAll('.enterprise-meter-table .meter-row-action').forEach(button => {
+                bootstrap.Dropdown.getOrCreateInstance(button, {
+                    popperConfig: config => ({ ...config, strategy: 'fixed' })
+                });
+            });
 
             const detailsModal = document.getElementById('enterpriseMeterDetailsModal');
             detailsModal.addEventListener('show.bs.modal', event => {

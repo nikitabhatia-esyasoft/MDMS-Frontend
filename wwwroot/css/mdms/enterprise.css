@@ -410,3 +410,117 @@
     transform: none;
   }
 }
+/* Keep the meter workspace in view when there is room for its controls and rows. */
+@media screen and (min-width: 1024px) and (min-height: 720px) {
+  .mdms-portal .main-content:has(> .enterprise-meters-page:first-child) {
+    overflow-y: hidden;
+    scrollbar-gutter: auto;
+    padding-block: 20px;
+  }
+
+  .enterprise-meters-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 12px;
+  }
+
+  .enterprise-meters-page > :is(.enterprise-meters-heading, .enterprise-meter-chart-card) {
+    flex: none;
+    margin-bottom: 0;
+  }
+
+  .enterprise-meters-page .enterprise-meter-chart-card {
+    padding-block: 12px;
+  }
+
+  .enterprise-meters-page .enterprise-meter-chart-wrap {
+    height: clamp(72px, 13dvh, 150px);
+    margin-top: 6px;
+  }
+
+  .enterprise-meter-table-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .enterprise-meter-table-card .enterprise-meter-list-heading,
+  .enterprise-meter-table-card .enterprise-meter-filter-bar,
+  .enterprise-meter-table-card .meter-pagination {
+    padding: 8px 14px;
+  }
+
+  .enterprise-meter-table-card .meter-pagination {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .enterprise-meter-table-card .meter-results-meta {
+    padding-block: 6px;
+  }
+
+  .enterprise-meter-filter-bar .meter-search-box {
+    flex-basis: 145px;
+  }
+
+  .enterprise-meter-filter-bar :is(.enterprise-meter-zone-filter, .meter-status-filter) {
+    width: 125px;
+  }
+
+  .enterprise-meter-table-card > :not(.enterprise-meter-table-scroll) {
+    flex: none;
+  }
+
+  .enterprise-meter-table-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .enterprise-meter-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
+
+.enterprise-meter-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.enterprise-meter-table-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.enterprise-meter-table-card .pagination {
+  flex-wrap: wrap;
+}
+
+@media screen and (min-width: 1024px) {
+  .enterprise-meter-table-card .enterprise-meter-table {
+    min-width: 0;
+    overflow: clip;
+  }
+
+  .mdms-portal .enterprise-meter-table :is(th, td) {
+    padding-inline: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .enterprise-meter-table .meter-owner-avatar {
+    flex-shrink: 0;
+  }
+
+  .enterprise-meter-table .enterprise-meter-zone-chip {
+    white-space: normal;
+  }
+}

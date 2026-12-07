@@ -30,7 +30,7 @@ public sealed class BackendLoginClient(HttpClient http)
     }
 
     public Task<string?> RequestPasswordResetAsync(string email, CancellationToken ct) =>
-        SubmitRecoveryAsync("api/auth/forgot-password", new { email = email.Trim() },
+        SubmitRecoveryAsync("api/auth/forgot-password", new { email = email.Trim(), useRazorPages = true },
             "The reset email could not be requested. Try again shortly.", ct);
 
     public Task<string?> ResetPasswordAsync(string token, string password, string confirmPassword, CancellationToken ct) =>

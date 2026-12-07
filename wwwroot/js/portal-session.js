@@ -7,7 +7,7 @@
     let inFlight = false;
 
     for (const event of ["pointerdown", "keydown", "scroll"]) {
-        window.addEventListener(event, () => { lastActivity = Date.now(); }, { passive: true });
+        window.addEventListener(event, () => { lastActivity = Date.now(); }, { passive: true, capture: event === "scroll" });
     }
 
     async function verifySession() {
