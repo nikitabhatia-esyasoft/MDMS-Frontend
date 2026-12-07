@@ -1,0 +1,30 @@
+@page "/login"
+@model MDMS.Web.Pages.Auth.LoginModel
+@{
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Login";
+    ViewData["Heading"] = "Welcome back";
+    ViewData["Subtitle"] = "Sign in to your MDMS account.";
+}
+@if (TempData["PortalStatus"] is string status) { <p role="status">@status</p> }
+<form asp-page="./Login" method="post" class="auth-form">
+    <div class="form-field">
+        <label class="form-label" asp-for="Input.UserId"><span data-ui-text="Email address">Email address</span> <span aria-hidden="true">*</span></label>
+        <input asp-for="Input.UserId" class="form-input" type="email" placeholder="Enter your email" autocomplete="email" required />
+        <span asp-validation-for="Input.UserId" class="auth-field-error"></span>
+    </div>
+    <div class="form-field">
+        <label class="form-label" asp-for="Input.Password"><span data-ui-text="Password">Password</span> <span aria-hidden="true">*</span></label>
+        <div class="mdms-password">
+            <input asp-for="Input.Password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" data-show-password aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
+        <span asp-validation-for="Input.Password" class="auth-field-error"></span>
+    </div>
+    <div class="auth-options">
+        <label class="auth-checkbox"><input asp-for="Input.RememberMe" /><span data-ui-text="Remember me">Remember me</span></label>
+        <a asp-page="./ForgotPassword" class="auth-link" data-ui-text="Forgot password?">Forgot password?</a>
+    </div>
+    <div asp-validation-summary="ModelOnly" class="auth-error" role="alert"></div>
+    <button type="submit" class="ui-button button-primary button-md"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span data-ui-text="Sign in">Sign in</span></button>
+</form>

@@ -1,0 +1,156 @@
+@page "/zone/meters"
+@model MDMS.Web.Pages.Portal.Meter.IndexModel
+
+@{
+    ViewData["Title"] = "Meter Management";
+    Layout = "/Views/Shared/_ZoneLayout.cshtml";
+}
+
+<section class="meter-page">
+    <div class="meter-page-heading">
+        <div>
+            <p class="meter-eyebrow">ZONE OPERATIONS</p>
+            <h1>Meter Management</h1>
+            <p class="meter-page-subtitle">Manage and monitor meters assigned to your zone.</p>
+        </div>
+        <a asp-page="/Portal/Manage" asp-route-kind="meter" class="btn btn-primary meter-add-button">
+            <i class="bi bi-plus-lg me-2"></i>Add Meter
+        </a>
+    </div>
+
+    <div class="meter-table-card">
+        <div class="d-flex gap-2 mb-2">
+            <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status">Export CSV</a>
+            <a class="btn btn-outline-primary" asp-page="/Portal/Import" asp-route-kind="meters">Import CSV</a>
+            <form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
+                <button type="submit" class="btn btn-outline-danger">Deactivate selected</button>
+            </form>
+        </div>
+
+        <form asp-page="/Portal/Meter/Index" method="get" class="meter-filter-bar">
+            <label class="meter-search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span class="visually-hidden">Search meters</span>
+                <input type="search" name="search" value="@Model.Data.Search" placeholder="Search meter ID or owner..." />
+            </label>
+            <label class="visually-hidden" for="meterStatusFilter">Filter by status</label>
+            <select id="meterStatusFilter" name="status" class="form-select meter-status-filter">
+                <option value="">All statuses</option>
+                <option value="Active" selected="@(Model.Data.Status == "Active")">Active</option>
+                <option value="Inactive" selected="@(Model.Data.Status == "Inactive")">Inactive</option>
+            </select>
+            <button class="btn btn-outline-secondary meter-filter-submit" type="submit">Apply filters</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Data.Search) || !string.IsNullOrWhiteSpace(Model.Data.Status))
+            {
+                <a asp-page="/Portal/Meter/Index" class="meter-clear-filters">Clear</a>
+            }
+        </form>
+
+        <div class="meter-results-meta">
+            <span><strong>@Model.Data.TotalCount</strong> meters found</span>
+            <span class="meter-zone-label"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table meter-table align-middle mb-0">
+                <thead>
+                    <tr><th scope="col">Select</th>
+                        <th scope="col">Meter ID</th>
+                        <th scope="col">Owner</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last reading</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Data.Meters.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or status filter." })" /></td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var meter in Model.Data.Meters)
+                        {
+                            <tr><td><input type="checkbox" form="bulk-meters" name="meterIds" value="@meter.Id" aria-label="Select meter @meter.Id" /></td>
+                                <td>
+                                    <a asp-page="/Portal/Meter/Details" asp-route-id="@meter.Id" class="meter-id-link">@meter.SerialNumber</a>
+                                    <small class="meter-subline">Installed @meter.InstallationDate.ToString("dd MMM yyyy")</small>
+                                </td>
+                                <td>
+                                    <div class="meter-owner-cell">
+                                        <span class="meter-owner-avatar">@GetInitials(meter.OwnerName)</span>
+                                        <span>@meter.OwnerName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (meter.IsActive)
+                                    {
+                                        <span class="meter-status-badge is-active"><span></span>Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="meter-status-badge is-inactive"><span></span>Inactive</span>
+                                    }
+                                </td>
+                                <td class="meter-reading-cell">@meter.CurrentReading.ToString("N1") <span>kWh</span></td>
+                                <td class="text-end">
+                                    <div class="dropdown">
+                                        <button class="btn meter-row-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @meter.SerialNumber">
+                                            <i class="bi bi-three-dots"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end meter-action-menu">
+                                            <li><a class="dropdown-item" asp-page="/Portal/Meter/Details" asp-route-id="@meter.Id"><i class="bi bi-eye me-2"></i>View Details</a></li>
+                                            <li><a class="dropdown-item" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                            <li><hr class="dropdown-divider" /></li>
+                                            @if (meter.IsActive)
+                                            {
+                                                <li><a class="dropdown-item text-warning-emphasis" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id" asp-route-operation="status"><i class="bi bi-pause-circle me-2"></i>Deactivate</a></li>
+                                            }
+                                            else
+                                            {
+                                                <li><a class="dropdown-item text-success" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id" asp-route-operation="status"><i class="bi bi-play-circle me-2"></i>Activate</a></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Data.TotalCount > 0)
+        {
+            <div class="meter-pagination">
+                <span>Showing @(((Model.Data.Page - 1) * Model.Data.PageSize) + 1)–@(Math.Min(Model.Data.Page * Model.Data.PageSize, Model.Data.TotalCount)) of @Model.Data.TotalCount</span>
+                <nav aria-label="Meter list pages">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.Data.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+                        @for (var pageNumber = 1; pageNumber <= Model.Data.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Data.Page ? "active" : "")">
+                                <a class="page-link" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@pageNumber"> @pageNumber </a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</section>
+
+@functions {
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "--";
+        return string.Join(string.Empty, name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    }
+}

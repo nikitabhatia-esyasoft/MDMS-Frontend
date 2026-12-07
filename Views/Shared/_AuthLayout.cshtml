@@ -4,14 +4,57 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MDMS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/razor.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
 </head>
-<body class="auth-body">
-    @RenderBody()
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+<body class="mdms-auth">
+    <div class="auth-layout">
+        <aside class="auth-brand-panel">
+            <div class="auth-brand">
+                <div class="auth-logo"><i class="bi bi-lightning-charge" aria-hidden="true"></i></div>
+                <div><strong>MDMS</strong><span data-ui-text="Energy Management">Energy Management</span></div>
+            </div>
+            <div class="auth-brand-content">
+                <h1><span data-ui-text="Smarter energy.">Smarter energy.</span><br /><span data-ui-text="Better decisions.">Better decisions.</span></h1>
+                <p data-ui-text="Monitor electricity consumption, manage meters and simplify energy operations.">Monitor electricity consumption, manage meters and simplify energy operations.</p>
+                <div class="auth-features">
+                    <div><i class="bi bi-speedometer2" aria-hidden="true"></i><span data-ui-text="Meter monitoring">Meter monitoring</span></div>
+                    <div><i class="bi bi-graph-up" aria-hidden="true"></i><span data-ui-text="Consumption analytics">Consumption analytics</span></div>
+                    <div><i class="bi bi-shield-check" aria-hidden="true"></i><span data-ui-text="Centralized management">Centralized management</span></div>
+                </div>
+            </div>
+            <footer data-ui-text="Meter Data Management System">Meter Data Management System</footer>
+        </aside>
+        <main class="auth-main">
+            <div class="auth-toolbar">
+                <select class="language-select" aria-label="Language" data-local-language><option value="en">EN</option><option value="hi">HI</option></select>
+                <button class="auth-theme-button" type="button" data-theme-toggle aria-label="Switch color theme">
+                    <i class="bi bi-moon theme-light-icon" aria-hidden="true"></i><i class="bi bi-sun theme-dark-icon" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="auth-form-container">
+                <div class="auth-mobile-brand"><i class="bi bi-lightning-charge" aria-hidden="true"></i><strong>MDMS</strong></div>
+                @if (ViewData["Heading"] is string heading)
+                {
+                    <div class="auth-heading">
+                        <h1 data-ui-text="@heading">@heading</h1>
+                        @if (ViewData["Subtitle"] is string subtitle) { <p data-ui-text="@subtitle">@subtitle</p> }
+                    </div>
+                }
+                @RenderBody()
+            </div>
+            <footer class="auth-footer">© @DateTime.UtcNow.Year MDMS. All rights reserved.</footer>
+        </main>
+    </div>
+    <script src="~/js/portal-layout.js" asp-append-version="true"></script>
+    <script src="~/js/portal-hi.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,68 @@
+.auth-content-panel, .utility-page { position: relative; }
+.auth-content-panel > .theme-toggle, .utility-page > .theme-toggle {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    right: 1rem;
+}
+[data-bs-theme="dark"] {
+    --page-bg: #111827;
+    --text: #e8eef8;
+    --muted: #aab8cb;
+    --border: #35445c;
+    --mdms-surface: #1c2738;
+    --mdms-raised: #263449;
+    --mdms-link: #8bc4ff;
+    color-scheme: dark;
+}
+[data-bs-theme="dark"] :is(.auth-body, .auth-page, .auth-content-panel, .utility-page,
+    .main-area, .zone-main-content, .zone-page-content, .page-content) {
+    background: var(--page-bg);
+    color: var(--text);
+}
+[data-bs-theme="dark"] :is(.topbar, .zone-topbar, .account-chip, .summary-card, .panel, .filter-card,
+    .zone-stat-card, .zone-chart-card, .zone-table-card, .meter-detail-card, .meter-form-card,
+    .meter-history-card, .meter-table-card, .customer-count-chip, .customer-meters-card,
+    .customer-profile-card, .customer-table-card, .reports-filter-card, .reports-panel,
+    .reports-summary-card, .alerts-metric-card, .alerts-table-card, .alerts-zone-chip,
+    .settings-section-card, .settings-zone-chip, .enterprise-add-zone-card, .enterprise-alerts-scope,
+    .enterprise-audit-card, .enterprise-audit-summary-card, .enterprise-meter-count-chip,
+    .enterprise-meter-table-card, .enterprise-panel, .enterprise-report-card, .enterprise-report-filter,
+    .enterprise-report-summary-card, .enterprise-settings-scope, .enterprise-settings-section,
+    .enterprise-stat-card, .enterprise-user-chart-card, .enterprise-users-table-card,
+    .enterprise-user-summary-card, .enterprise-zone-description-card, .enterprise-zone-detail-stat,
+    .enterprise-zone-records-card, .enterprise-zones-card, .enterprise-zone-summary > div,
+    .utility-card, .app-loading-card, .dropdown-menu, .modal-content) {
+    background: var(--mdms-surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+[data-bs-theme="dark"] :is(.page-content, .zone-page-content, .auth-content-panel, .utility-card, .topbar, .zone-topbar)
+    :is(h1, h2, h3, h4, h5, h6, td, label, .summary-value, .user-name, .topbar-title,
+        [class$="-value"], [class$="-name"], [class$="-title"], [class$="-number"]) {
+    color: var(--text);
+}
+[data-bs-theme="dark"] :is(.page-content, .zone-page-content, .auth-content-panel, .utility-card)
+    :is(p, small, [class$="-subtitle"], [class$="-label"]) { color: var(--muted); }
+[data-bs-theme="dark"] :is(.table, table, thead, thead th, tbody td) {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border);
+    background-color: transparent;
+    border-color: var(--border);
+}
+[data-bs-theme="dark"] :is(.period-tabs, .filter-tabs, .bar-track,
+    .period-tabs .selected, .filter-tabs .selected, .profile-tab.active) {
+    background: var(--mdms-raised);
+    color: var(--text);
+    box-shadow: none;
+}
+[data-bs-theme="dark"] :is(.form-control, .form-select, input[type="search"], input[type="date"]) {
+    background-color: var(--page-bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+[data-bs-theme="dark"] :is(.table-action, .panel-link, .back-link, a[class$="-link"],
+    .auth-label-row a, .utility-brand) { color: var(--mdms-link); }
+[data-bs-theme="dark"] :is(.auth-validation-summary, .auth-field-error, .text-danger,
+    .auth-validation-summary li) { color: #ffaaaa !important; }

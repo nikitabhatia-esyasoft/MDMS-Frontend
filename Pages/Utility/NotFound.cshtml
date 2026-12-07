@@ -1,0 +1,17 @@
+@page "/utility/not-found"
+@model MDMS.Web.Pages.Utility.NotFoundModel
+@{
+    Layout = "/Views/Shared/_UtilityLayout.cshtml";
+    ViewData["Title"] = "Page not found";
+}
+<section class="utility-content" aria-labelledby="utility-title">
+    <span class="utility-code">404</span>
+    <div class="utility-icon"><i class="bi bi-compass"></i></div>
+    <h1 id="utility-title">We can’t find that page</h1>
+    <p class="utility-description">The address may be incorrect, or the page may have moved.</p>
+    <div class="utility-actions">
+        <a class="ui-button button-primary button-md" href="/login"><i class="bi bi-house-door me-2"></i>Back to login</a>
+        <button class="ui-button button-secondary button-md" type="button" onclick="history.back()">Go back</button>
+    </div>
+    <footer class="utility-footer">MDMS · Meter Data Management System</footer>
+</section>

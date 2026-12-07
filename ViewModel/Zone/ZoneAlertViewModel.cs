@@ -4,7 +4,7 @@ public class ZoneAlertViewModel
 {
     public string AlertId { get; set; } = string.Empty;
 
-    public int MeterId { get; set; }
+    public string MeterId { get; set; } = "";
 
     public string MeterNumber { get; set; } = string.Empty;
 

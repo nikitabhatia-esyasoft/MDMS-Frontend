@@ -1,0 +1,62 @@
+@page "/zone/dashboard"
+@model MDMS.Web.Pages.Portal.Zone.DashboardModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Zone Dashboard";
+    Layout = "/Views/Shared/_ZoneLayout.cshtml";
+    var change = Model.PreviousAverage is > 0 ? (Model.Average - Model.PreviousAverage) / Model.PreviousAverage * 100 : null;
+}
+<section class="zone-dashboard">
+    <header class="page-header">
+        <div class="page-header-content"><h1>Zone Dashboard</h1><p>@Model.Data.ZoneName — Administration overview</p></div>
+        <div class="page-header-actions"><a class="ui-button button-secondary button-md" asp-page="./Dashboard" asp-route-range="@Model.Range">Refresh</a></div>
+    </header>
+    <div class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Active meters</span><span class="stat-card-icon"><i class="bi bi-speedometer2"></i></span></div>
+            <div class="stat-card-value">@Model.Stats?.ActiveMeters</div>
+            <p class="stat-card-hint trend-neutral">Out of @Model.Stats?.TotalMeters meters</p>
+            <a class="stat-card-link" asp-page="/Portal/Meter/Index" asp-route-status="Active">View details</a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Active customers</span><span class="stat-card-icon"><i class="bi bi-people"></i></span></div>
+            <div class="stat-card-value">@Model.Stats?.ActiveCustomers</div>
+            <p class="stat-card-hint trend-neutral">Out of @Model.Stats?.TotalCustomers customers</p>
+            <a class="stat-card-link" asp-page="/Portal/ZoneUser/Index" asp-route-status="Active">View details</a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Average consumption per recorded week</span><span class="stat-card-icon"><i class="bi bi-lightning-charge"></i></span></div>
+            <div class="stat-card-value">@(Model.Average is decimal average ? $"{average:N1} kWh" : "—")</div>
+            @if (change is decimal percent) { <p class="stat-card-hint trend-neutral">@percent.ToString("+0.0;-0.0;0.0")% vs. previous month</p> }
+            <a class="stat-card-link" asp-page="./Reports">View details</a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Open alerts</span><span class="stat-card-icon"><i class="bi bi-bell"></i></span></div>
+            <div class="stat-card-value">@Model.Stats?.OpenAlerts</div>
+            <p class="stat-card-hint trend-neutral">@Model.Stats?.CriticalAlerts unresolved critical alerts</p>
+            <a class="stat-card-link" asp-page="./Alerts" asp-route-status="Open">View details</a>
+        </article>
+    </div>    <section class="zone-chart-card mt-4">
+        <div class="zone-chart-header">
+            <h2>Zone consumption</h2>
+            <div class="period-tabs" role="group" aria-label="Consumption chart time range">
+                @foreach (var range in new[] { "day", "week", "month", "year" })
+                {
+                    <a asp-page="./Dashboard" asp-route-range="@range" class="@(range == Model.Range ? "selected" : "")">@range</a>
+                }
+            </div>
+        </div>
+        <div class="zone-chart-wrap"><canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous zone consumption"></canvas></div>
+    </section>
+    <section class="zone-chart-card mt-3">
+        <h2>Quick actions</h2>
+        <div class="d-flex gap-2">
+            <a asp-page="/Portal/Manage" asp-route-kind="meter" class="btn btn-primary">Add meter</a>
+            <a asp-page="./Reports" class="btn btn-outline-primary">Generate report</a>
+        </div>
+    </section>
+</section>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/portal-analytics.js" asp-append-version="true"></script>
+}

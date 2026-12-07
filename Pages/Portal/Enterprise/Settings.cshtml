@@ -1,0 +1,24 @@
+@page "/enterprise/settings"
+@model MDMS.Web.Pages.Portal.Enterprise.SettingsModel
+@{
+    Layout = "/Views/Shared/_EnterpriseLayout.cshtml";
+    ViewData["Title"] = "Enterprise Settings";
+}
+<section class="page-content">
+    <div class="page-heading"><h2>Enterprise settings</h2></div>
+    <form method="post" class="panel p-3">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="profile-fields">
+            <label>Data retention (months)<input asp-for="Input.DataRetentionMonths" class="form-control" required min="1" max="1200" /></label>
+            <label>Audit retention (months)<input asp-for="Input.AuditRetentionMonths" class="form-control" required min="1" max="1200" /></label>
+            <label>Automatic logout (minutes)<input asp-for="Input.AutoLogoutMinutes" class="form-control" required min="1" max="1440" /></label>
+            <label>Password reset expiry (minutes)<input asp-for="Input.PasswordResetExpiryMinutes" class="form-control" required min="1" max="120" /></label>
+            <label>Time zone<input asp-for="Input.Timezone" class="form-control" required maxlength="100" /></label>
+            <label>Language<select asp-for="Input.Language" class="form-select"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+            <label>Currency code<input asp-for="Input.Currency" class="form-control" maxlength="3" pattern="[A-Z]{3}" required /></label>
+            <label>Email notifications <input asp-for="Input.EmailNotifications" class="form-check-input" /></label>
+            <label>SMS notifications <input asp-for="Input.SmsNotifications" class="form-check-input" /></label>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">Save settings</button>
+    </form>
+</section>

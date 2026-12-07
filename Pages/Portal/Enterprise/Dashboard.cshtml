@@ -1,0 +1,152 @@
+@page "/enterprise/dashboard"
+@model MDMS.Web.Pages.Portal.Enterprise.DashboardModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Enterprise Dashboard";
+    Layout = "/Views/Shared/_EnterpriseLayout.cshtml";
+}
+
+<section class="enterprise-dashboard">
+    <header class="page-header">
+        <div class="page-header-content"><h1>Enterprise Dashboard</h1><p>Monitor the meter network across all zones.</p></div>
+        <div class="page-header-actions"><a class="ui-button button-secondary button-md" asp-page="./Dashboard">Refresh</a></div>
+    </header>
+    <div class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Total zones</span><span class="stat-card-icon"><i class="bi bi-geo-alt"></i></span></div>
+            <div class="stat-card-value">@Model.Data.TotalZones</div>
+            <p class="stat-card-hint trend-neutral">@Model.Stats?.ActiveZones active zones</p>
+            <a class="stat-card-link" asp-page="./Zones">View details</a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Active meters</span><span class="stat-card-icon"><i class="bi bi-speedometer2"></i></span></div>
+            <div class="stat-card-value">@Model.Stats?.ActiveMeters</div>
+            <p class="stat-card-hint trend-neutral">Out of @Model.Data.TotalMeters meters</p>
+            <a class="stat-card-link" asp-page="./Meters" asp-route-status="Active">View details</a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Active users</span><span class="stat-card-icon"><i class="bi bi-people"></i></span></div>
+            <div class="stat-card-value">@Model.Stats?.ActiveUsers</div>
+            <p class="stat-card-hint trend-neutral">Out of @Model.Stats?.TotalUsers accounts</p>
+            <a class="stat-card-link" asp-page="./Users" asp-route-status="Active">View details</a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><span class="stat-card-label">Critical alerts</span><span class="stat-card-icon"><i class="bi bi-bell"></i></span></div>
+            <div class="stat-card-value">@Model.Data.CriticalAlerts</div>
+            <p class="stat-card-hint trend-neutral">Unresolved critical alerts</p>
+            <a class="stat-card-link" asp-page="./Alerts" asp-route-severity="Critical">View details</a>
+        </article>
+    </div>    <div class="enterprise-dashboard-grid mt-4">
+        <section class="enterprise-panel" aria-labelledby="enterprise-consumption-title">
+            <div class="enterprise-panel-heading">
+                <div>
+                    <h2 id="enterprise-consumption-title">Consumption by zone</h2>
+                    <p>Energy use in the selected period</p>
+                </div>
+                <span class="enterprise-unit">kWh</span>
+            </div>
+            <div class="enterprise-chart-wrap">
+                @if (Model.Data.ConsumptionByZone.Count == 0)
+                {
+                    <partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bar-chart", Title = "No consumption data", Description = "Zone consumption data is not available." })" />
+                }
+                else
+                {
+                    <canvas id="enterpriseConsumptionChart" role="img" aria-label="Consumption by zone"></canvas>
+                }
+            </div>
+        </section>
+
+        <section class="enterprise-panel enterprise-alert-panel" aria-labelledby="enterprise-alert-title">
+            <div class="enterprise-panel-heading">
+                <div>
+                    <h2 id="enterprise-alert-title">Recent critical alerts</h2>
+                    <p>Latest high-priority events across all zones</p>
+                </div>
+                <a class="enterprise-view-all" asp-page="/Portal/Enterprise/Alerts">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
+            @if (Model.Data.RecentCriticalAlerts.Count == 0)
+            {
+                <partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bell", Title = "No critical alerts", Description = "There are no critical alerts to show." , ActionText = "View all alerts", ActionUrl = Url.Page("/Portal/Enterprise/Alerts") })" />
+            }
+            else
+            {
+                <div class="enterprise-alert-list">
+                    @foreach (var alert in Model.Data.RecentCriticalAlerts)
+                    {
+                        <article class="enterprise-alert-row">
+                            <span class="enterprise-alert-marker"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                            <div class="enterprise-alert-copy">
+                                <div class="enterprise-alert-title-row"><h3>@alert.Title</h3><time datetime="@alert.CreatedAt.ToString("O")">@alert.CreatedAt.ToString("dd MMM, HH:mm")</time></div>
+                                <p>@alert.Description</p>
+                                <span class="enterprise-alert-zone"><i class="bi bi-geo-alt"></i> @alert.ZoneName <span>·</span> @alert.AlertId</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+    <section class="enterprise-panel mt-4">
+        <div class="enterprise-panel-heading">
+            <h2>Enterprise consumption trend</h2>
+            <form method="get" asp-page="./Dashboard" class="d-flex gap-2">
+                <select name="range" class="form-select" aria-label="Trend period">
+                    @foreach (var period in new[] { "day", "week", "month", "year" })
+                    {
+                        <option selected="@(Model.Range == period)" value="@period">@period</option>
+                    }
+                </select>
+                <input type="hidden" name="mapMonth" value="@Model.MapMonth" />
+                <input type="hidden" name="heatmapRange" value="@Model.HeatmapRange" />
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="month" value="@Model.Month" />
+                <button class="btn btn-outline-primary">Apply</button>
+            </form>
+        </div>
+        <div style="height: 280px">
+            <canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous consumption"></canvas>
+        </div>
+    </section>
+    <partial name="./_GeographicAnalytics" model="Model" />
+</section>
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/portal-analytics.js" asp-append-version="true"></script>
+    @if (Model.Data.ConsumptionByZone.Count > 0)
+    {
+
+        <script>
+            (() => {
+                const zones = @Html.Raw(JsonSerializer.Serialize(Model.Data.ConsumptionByZone, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                const canvas = document.getElementById('enterpriseConsumptionChart');
+                if (!canvas || typeof Chart === 'undefined') return;
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: zones.map(zone => zone.zoneName),
+                        datasets: [{
+                            label: 'Consumption (kWh)',
+                            data: zones.map(zone => zone.averageConsumptionKwh),
+                            backgroundColor: '#1c6da8',
+                            hoverBackgroundColor: '#59b5ed',
+                            borderRadius: 7,
+                            maxBarThickness: 52
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#788697' } },
+                            y: { beginAtZero: true, border: { display: false }, grid: { color: '#e7ebf0' }, ticks: { color: '#788697', callback: value => `${value.toLocaleString()} kWh` } }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
+}

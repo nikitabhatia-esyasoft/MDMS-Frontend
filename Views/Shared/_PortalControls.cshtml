@@ -1,0 +1,71 @@
+@model MDMS.Web.Services.ApiClients.PortalChrome.PortalPreferences
+@{
+    var unread = ViewData["UnreadCount"] is int value ? value : 0;
+    var notifications = ViewData["RecentNotifications"] as MDMS.Web.Services.ApiClients.PreviewNotification[] ?? [];
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="notification-container dropdown">
+    <button type="button" class="icon-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications (@unread unread)">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        @if (unread > 0) { <span class="notification-count">@(unread > 99 ? "99+" : unread.ToString())</span> }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notification-dropdown p-0">
+        <div class="notification-dropdown-header">
+            <div><h3 data-ui-text="Notifications">Notifications</h3><small>@unread unread</small></div>
+            @if (unread > 0)
+            {
+                <form method="post" asp-page="/Portal/Notifications" asp-page-handler="ReadAll">
+                    <input name="returnUrl" type="hidden" value="@returnUrl" />
+                    <button class="ui-button button-ghost button-sm" type="submit" data-ui-text="Mark all as read">Mark all as read</button>
+                </form>
+            }
+        </div>
+        <div class="notification-dropdown-list">
+            @if (notifications.Length == 0) { <p class="notification-dropdown-message">No notifications to show.</p> }
+            @foreach (var note in notifications)
+            {
+                <div class="notification-dropdown-item @(note.Read ? "" : "notification-dropdown-unread")">
+                    <div class="notification-dropdown-content"><strong>@note.Title</strong><p>@note.Message</p><time datetime="@note.CreatedAt.ToString("O")">@note.CreatedAt.ToString("dd MMM yyyy")</time></div>
+                    @if (!note.Read)
+                    {
+                        <form method="post" asp-page="/Portal/Notifications" asp-page-handler="Read">
+                            <input name="id" type="hidden" value="@note.Id" />
+                            <input name="returnUrl" type="hidden" value="@returnUrl" />
+                            <button class="ui-button button-ghost button-sm" type="submit" data-ui-text="Mark as read">Mark as read</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+        <a class="notification-dropdown-footer" asp-page="/Portal/Notifications" data-ui-text="View all notifications">View all notifications</a>
+    </div>
+</div>
+<form asp-page="/Portal/Profile" asp-page-handler="Preferences" method="post">
+    <input type="hidden" name="language" value="@Model.Language" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button name="theme" value="@(Model.Theme == "dark" ? "light" : "dark")" class="icon-button" type="submit"
+            aria-label="Switch color theme" data-account-theme-button>
+        <i class="bi bi-moon theme-light-icon" aria-hidden="true"></i><i class="bi bi-sun theme-dark-icon" aria-hidden="true"></i>
+    </button>
+</form>
+<form asp-page="/Portal/Profile" asp-page-handler="Preferences" method="post" data-language-form>
+    <input type="hidden" name="theme" value="@Model.Theme" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <select class="language-select" name="language" aria-label="Language">
+        <option value="en" selected="@(Model.Language != "hi")">EN</option>
+        <option value="hi" selected="@(Model.Language == "hi")">HI</option>
+    </select>
+    <noscript><button type="submit">Apply</button></noscript>
+</form>
+<div class="profile-container dropdown">
+    <button class="profile-button" type="button" data-bs-toggle="dropdown" aria-label="Profile menu" aria-expanded="false">
+        <i class="bi bi-person-circle" aria-hidden="true"></i><i class="bi bi-chevron-down" aria-hidden="true"></i>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end profile-dropdown">
+        <div class="profile-user-info"><strong>@User.Identity?.Name</strong></div>
+        <a asp-page="/Portal/Profile"><i class="bi bi-person" aria-hidden="true"></i><span data-ui-text="Profile">Profile</span></a>
+        <a asp-page="/Portal/Profile" asp-route-section="security"><i class="bi bi-gear" aria-hidden="true"></i><span data-ui-text="Settings">Settings</span></a>
+        <a asp-page="/Portal/Profile" asp-route-section="notifications"><i class="bi bi-bell" aria-hidden="true"></i><span data-ui-text="Notification preferences">Notification preferences</span></a>
+        <form method="post" asp-page="/Auth/Logout"><button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span data-ui-text="Logout">Logout</span></button></form>
+    </div>
+</div>

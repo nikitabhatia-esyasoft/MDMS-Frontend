@@ -1,0 +1,79 @@
+@using System.Text.Json
+@model MDMS.Web.Pages.Portal.Enterprise.DashboardModel
+
+<section class="enterprise-panel mt-4" aria-labelledby="zone-map-title">
+    <div class="enterprise-panel-heading">
+        <h2 id="zone-map-title">Zone map</h2>
+        <form method="get" asp-page="./Dashboard" class="d-flex align-items-end gap-2">
+            <label>Map month<input class="form-control" type="month" name="mapMonth" value="@Model.MapMonth" required /></label>
+            <input type="hidden" name="range" value="@Model.Range" />
+            <input type="hidden" name="heatmapRange" value="@Model.HeatmapRange" />
+            <input type="hidden" name="year" value="@Model.Year" />
+            <input type="hidden" name="month" value="@Model.Month" />
+            <button class="btn btn-outline-primary">Apply</button>
+        </form>
+    </div>
+    @if (Model.ZoneMap?.Zones is { Length: > 0 } zones)
+    {
+        <div id="zone-map" class="zone-map-canvas" aria-label="Map of service zones"
+             data-zones="@JsonSerializer.Serialize(zones, new JsonSerializerOptions(JsonSerializerDefaults.Web))"></div>
+        <div class="table-responsive mt-3">
+            <table class="table">
+                <thead><tr><th>Zone</th><th>Location</th><th>Status</th><th>Active users</th><th>Consumption</th><th>Critical alerts</th></tr></thead>
+                <tbody>
+                @foreach (var zone in zones)
+                {
+                    <tr><th scope="row"><a asp-page="./ZoneDetails" asp-route-id="@zone.ZoneId">@zone.ZoneName</a></th><td>@zone.Location</td><td>@(zone.IsActive ? "Active" : "Deactivated")</td><td>@zone.ActiveUserCount of @zone.UserCount</td><td>@(zone.MonthlyConsumption is decimal units ? $"{units:N1} kWh" : "No readings")</td><td>@zone.CriticalAlerts</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p>No zones to display.</p>
+    }
+</section>
+
+<section class="enterprise-panel mt-4" aria-labelledby="zone-heatmap-title">
+    <div class="enterprise-panel-heading">
+        <h2 id="zone-heatmap-title">Zone consumption heatmap</h2>
+        <form method="get" asp-page="./Dashboard" class="d-flex flex-wrap align-items-end gap-2">
+            <label>Range<select name="heatmapRange" class="form-select"><option selected="@(Model.HeatmapRange == "month")" value="month">Month</option><option selected="@(Model.HeatmapRange == "year")" value="year">Year</option></select></label>
+            <label>Year<input type="number" class="form-control" name="year" value="@Model.Year" min="1900" max="@DateTime.UtcNow.AddMinutes(330).Year" required /></label>
+            <label>Month<input type="number" class="form-control" name="month" value="@Model.Month" min="1" max="12" required /></label>
+            <input type="hidden" name="range" value="@Model.Range" />
+            <input type="hidden" name="mapMonth" value="@Model.MapMonth" />
+            <button class="btn btn-outline-primary">Apply</button>
+        </form>
+    </div>
+    @if (Model.Heatmap?.Zones is { Length: > 0 } heatZones)
+    {
+        <p><strong>@Model.Heatmap.TotalUnits.ToString("N1") kWh</strong> across @heatZones.Count(zone => zone.ReadingCount > 0) zones with readings</p>
+        <div class="table-responsive">
+            <table class="table table-bordered text-nowrap align-middle" aria-label="Consumption by zone and time">
+                <thead><tr><th scope="col">Zone</th>@foreach (var bucket in Model.Heatmap.Buckets) { <th scope="col">@bucket</th> }<th scope="col">Total</th></tr></thead>
+                <tbody>
+                @foreach (var zone in heatZones)
+                {
+                    <tr>
+                        <th scope="row">@zone.ZoneName</th>
+                        @foreach (var cell in zone.Cells)
+                        {
+                            var ratio = Model.Heatmap.MaxCellUnits > 0 ? Math.Clamp((cell.Units ?? 0) / Model.Heatmap.MaxCellUnits, 0, 1) : 0;
+                            var alpha = (.12m + ratio * .7m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                            <td style="@(cell.Units.HasValue ? $"background-color: rgba(96,165,250,{alpha})" : null)"
+                                title="@cell.Date · @cell.ReadingCount readings">@(cell.Units?.ToString("N1") ?? "—")</td>
+                        }
+                        <td>@(zone.TotalUnits?.ToString("N1") ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p>No readings are available for this period.</p>
+    }
+</section>

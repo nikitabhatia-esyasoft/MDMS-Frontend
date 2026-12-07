@@ -8,7 +8,7 @@ public class ZoneReportViewModel
 
     public DateTime EndDate { get; set; }
 
-    public int? MeterId { get; set; }
+    public string[] MeterIds { get; set; } = [];
 
     public string? FilterMessage { get; set; }
 
@@ -29,7 +29,7 @@ public class ZoneReportViewModel
 
 public class ReportMeterOptionViewModel
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = "";
 
     public string MeterNumber { get; set; } = string.Empty;
 }

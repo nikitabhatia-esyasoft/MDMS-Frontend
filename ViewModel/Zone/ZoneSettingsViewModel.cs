@@ -10,11 +10,11 @@ public class ZoneSettingsViewModel : IValidatableObject
     [Range(typeof(decimal), "0", "999999", ErrorMessage = "Enter a valid low consumption threshold.")]
     public decimal LowConsumptionThresholdKwh { get; set; }
 
-    [Range(1, 60, ErrorMessage = "Choose a frequency between 1 and 60 readings per hour.")]
+    [Range(1, 100000)]
     public int MaxReadingsPerHour { get; set; }
 
-    [Range(1, 720, ErrorMessage = "Choose an inactive duration between 1 and 720 hours.")]
-    public int InactiveMeterDurationHours { get; set; }
+    [Range(1, 3650)]
+    public int InactiveMeterDays { get; set; }
 
     public bool EmailNotifications { get; set; }
 

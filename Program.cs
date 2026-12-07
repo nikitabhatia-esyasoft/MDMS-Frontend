@@ -1,58 +1,50 @@
-using MDMS.Web.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication;
 using MDMS.Web.Services.ApiClients;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-
-builder.Services.AddHttpClient<IEnterpriseApiClient, EnterpriseApiClient>(client =>
+builder.Services.AddRazorPages(options =>
 {
-    var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-    client.BaseAddress = new Uri(baseUrl!);
+    options.Conventions.AddPageRoute("/Portal/EndUser/Index", "/EndUser/Index");
+    options.Conventions.AddPageRoute("/Portal/EndUser/Bills", "/EndUser/Bills");
+    options.Conventions.AddPageRoute("/Portal/EndUser/BillDetails", "/EndUser/BillDetails/{id}");
+    options.Conventions.AddPageRoute("/Portal/EndUser/MeterData", "/EndUser/MeterData");
+    options.Conventions.AddPageRoute("/Portal/EndUser/Alerts", "/EndUser/Alerts");
+    options.Conventions.AddPageRoute("/Portal/Meter/Index", "/Meter/Index");
+    options.Conventions.AddPageRoute("/Portal/Meter/Details", "/Meter/Details/{id}");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Index", "/ZoneUser/Index");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Details", "/ZoneUser/Details/{id}");
+    options.Conventions.AddPageRoute("/Portal/Enterprise/ZoneDetails", "/Enterprise/ZoneDetails/{id}");
+    options.Conventions.AddPageRoute("/Portal/Enterprise/AuditLogs", "/Enterprise/AuditLogs");
+    options.Conventions.AddPageRoute("/Portal/EndUser/Index", "/user");
+    options.Conventions.AddPageRoute("/Portal/Zone/Dashboard", "/zone");
+    options.Conventions.AddPageRoute("/Portal/Enterprise/Dashboard", "/enterprise");
+    options.Conventions.AddPageRoute("/Portal/Meter/Index", "/meter");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Index", "/zoneuser");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Index", "/zone/customers");
+    options.Conventions.AddPageRoute("/Portal/Profile", "/EndUser/Profile");
+    options.Conventions.AddPageRoute("/Portal/Profile", "/Zone/Profile");
+    options.Conventions.AddPageRoute("/Portal/Profile", "/Enterprise/Profile");
 });
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
+{
+    options.LoginPath = "/login";
+    options.AccessDeniedPath = "/access-denied";
+    options.SlidingExpiration = false;
+});
+builder.Services.AddHttpClient<BackendLoginClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+});
+builder.Services.AddScoped<PortalReadClient>();
+builder.Services.AddScoped<PortalChrome>();
 
-builder.Services.AddHttpClient<IZoneApiClient, ZoneApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IMeterApiClient, MeterApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<ICustomerApiClient, CustomerApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IZoneReportApiClient, ZoneReportApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IZoneAlertApiClient, ZoneAlertApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
-
-builder.Services.AddHttpClient<IZoneSettingsApiClient, ZoneSettingsApiClient>(
-    client =>
-    {
-        var baseUrl = builder.Configuration["BackendApi:BaseUrl"];
-        client.BaseAddress = new Uri(baseUrl!);
-    });
+builder.Services.AddHttpClient<PhaseTwoApiClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+});
 
 var app = builder.Build();
 
@@ -68,43 +60,56 @@ else
     app.UseExceptionHandler("/utility/server-error");
 }
 
-app.UseStatusCodePagesWithReExecute("/utility/not-found");
+app.UseWhen(context => context.GetEndpoint() is null, branch =>
+    branch.UseStatusCodePagesWithReExecute("/utility/not-found"));
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
+app.Use(async (context, next) =>
+{
+    if (context.GetRouteValue("page")?.ToString()?.StartsWith("/Portal/", StringComparison.Ordinal) != true)
+    {
+        await next(context);
+        return;
+    }
+
+    context.Response.Headers.CacheControl = "no-store";
+    if (context.User.HasClaim("must_change_password", "true"))
+    {
+        context.Response.Redirect("/change-password");
+        return;
+    }
+
+    try
+    {
+        if (HttpMethods.IsGet(context.Request.Method) && context.GetRouteValue("page")?.ToString() != "/Portal/Session")
+        {
+            var api = context.RequestServices.GetRequiredService<PhaseTwoApiClient>();
+            using var session = await api.SendAsync(HttpMethod.Post, "auth/session/activity", null, context.RequestAborted);
+            if (session.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                session.EnsureSuccessStatusCode();
+        }
+        await next(context);
+    }
+    catch (HttpRequestException error) when (error.StatusCode == System.Net.HttpStatusCode.Unauthorized && !context.Response.HasStarted)
+    {
+        await context.SignOutAsync();
+        context.Response.Redirect("/session-expired");
+    }
+});
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "login",
-    pattern: "login",
-    defaults: new { controller = "Auth", action = "Login" });
-
-app.MapControllerRoute(
-    name: "forgot-password",
-    pattern: "forgot-password",
-    defaults: new { controller = "Auth", action = "ForgotPassword" });
-
-app.MapControllerRoute(
-    name: "check-email",
-    pattern: "check-email",
-    defaults: new { controller = "Auth", action = "CheckEmail" });
-
-app.MapControllerRoute(
-    name: "reset-password",
-    pattern: "reset-password/{token}",
-    defaults: new { controller = "Auth", action = "ResetPassword" });
-
-app.MapControllerRoute(
-    name: "password-updated",
-    pattern: "password-updated",
-    defaults: new { controller = "Auth", action = "PasswordUpdated" });
+app.MapRazorPages();
+app.MapGet("/", () => Results.Redirect("/login"));
+app.MapGet("/Auth/Login", () => Results.Redirect("/login"));
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Auth}/{action=Login}/{id?}")
+    pattern: "{controller}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 

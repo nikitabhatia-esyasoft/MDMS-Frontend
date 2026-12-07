@@ -2,7 +2,7 @@ namespace MDMS.Web.ViewModels.Customer;
 
 public class CustomerViewModel
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = "";
 
     public string CustomerId { get; set; } = string.Empty;
 
@@ -14,12 +14,14 @@ public class CustomerViewModel
 
     public string Status { get; set; } = "Active";
 
+    public int MeterCount { get; set; }
+
     public List<CustomerMeterViewModel> Meters { get; set; } = new();
 }
 
 public class CustomerMeterViewModel
 {
-    public int MeterId { get; set; }
+    public string MeterId { get; set; } = "";
 
     public string MeterNumber { get; set; } = string.Empty;
 

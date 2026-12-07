@@ -1,0 +1,78 @@
+@page "/user/meter-data"
+@model MDMS.Web.Pages.Portal.EndUser.MeterDataModel
+@using System.Text.Json
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Meter data";
+}
+<section class="page-content">
+    <div class="page-heading">
+        <div><h2>Meter data</h2><p>Explore your energy readings and compare consumption.</p></div>
+        @if (Model.SelectedMeterId is not null)
+        {
+            <div class="period-tabs" role="group" aria-label="Reading period">
+                @foreach (var period in new[] { "Day", "Week", "Month", "Year" })
+                {
+                    <a class="@(Model.Data.Period == period ? "selected" : "")" asp-page="./MeterData" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@period">@period</a>
+                }
+            </div>
+        }
+    </div>
+    @if (Model.SelectedMeterId is null)
+    {
+        <div class="panel p-3">No meters assigned.</div>
+    }
+    else
+    {
+        <form class="filter-card" method="get" asp-page="./MeterData">
+            <input type="hidden" name="period" value="@Model.Data.Period" />
+            <label>Meter
+                <select class="form-select" name="meterId">
+                    @foreach (var meter in Model.Meters) { <option value="@meter.Id" selected="@(meter.Id == Model.SelectedMeterId)">@meter.Id</option> }
+                </select>
+            </label>
+            <label>Start date <input class="form-control" type="date" name="startDate" value="@Model.Data.StartDate.ToString("yyyy-MM-dd")" required /></label>
+            <label>End date <input class="form-control" type="date" name="endDate" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" required /></label>
+            <button class="btn btn-primary" type="submit">Apply filters</button>
+            <div asp-validation-summary="All" class="text-danger"></div>
+        </form>
+        <section class="panel">
+            <div class="panel-heading"><h3>Consumption comparison (kWh)</h3></div>
+            <div style="height: 280px"><canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous consumption"></canvas></div>
+        </section>
+        <section class="panel table-panel">
+            <div class="panel-heading"><div><h3>Meter readings</h3><p>Daily readings in the selected dates</p></div></div>
+            <div class="table-responsive">
+                <table class="table data-table align-middle mb-0">
+                    <thead><tr><th>Date</th><th>Meter reading</th><th>Consumption</th><th>Previous period</th><th>Change</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Data.Readings)
+                    {
+                        var change = row.Consumption - row.PreviousConsumption;
+                        <tr><td>@row.Date.ToString("dd MMM yyyy")</td><td>@row.Reading.ToString("N1") kWh</td><td class="amount">@row.Consumption.ToString("N1") kWh</td><td>@row.PreviousConsumption.ToString("N1") kWh</td><td class="@(change <= 0 ? "trend-down" : "trend-up")">@change.ToString("+0.0;-0.0;0.0") kWh</td></tr>
+                    }
+                    @if (Model.Data.Readings.Count == 0) { <tr><td colspan="5">No readings in this date range.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="d-flex gap-2 p-3" aria-label="Meter reading pages">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Previous</a>
+                    }
+                    <span>Page @Model.PageNumber of @Model.TotalPages</span>
+                    @if (Model.PageNumber < Model.TotalPages)
+                    {
+                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Next</a>
+                    }
+                </nav>
+            }
+        </section>
+    }
+</section>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/portal-analytics.js" asp-append-version="true"></script>
+}

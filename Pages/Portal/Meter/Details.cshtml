@@ -1,0 +1,126 @@
+@page "/zone/meters/{id}"
+@model MDMS.Web.Pages.Portal.Meter.DetailsModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Meter Details";
+    Layout = "/Views/Shared/_ZoneLayout.cshtml";
+    var recentReadings = Model.Data.RecentReadings ?? new List<MDMS.Web.ViewModels.Meter.MeterReadingViewModel>();
+}
+
+<section class="meter-page">
+    <a asp-page="/Portal/Meter/Index" class="meter-back-link"><i class="bi bi-arrow-left me-2"></i>Back to Meter Management</a>
+    <div class="meter-page-heading">
+        <div>
+            <p class="meter-eyebrow">METER DETAILS</p>
+            <h1>@Model.Data.SerialNumber</h1>
+            <p class="meter-page-subtitle">Meter record for @Model.Data.OwnerName.</p>
+        </div>
+        @if (Model.Data.IsActive)
+        {
+            <span class="meter-status-badge is-active"><span></span>Active</span>
+        }
+        else
+        {
+            <span class="meter-status-badge is-inactive"><span></span>Inactive</span>
+        }
+    </div>
+
+    <div class="meter-detail-grid meter-detail-summary">
+        <article class="meter-detail-card"><span>Owner</span><strong>@Model.Data.OwnerName</strong></article>
+        <article class="meter-detail-card"><span>Installation address</span><strong>@Model.Data.Location</strong></article>
+        <article class="meter-detail-card"><span>Tariff category</span><strong>@Model.Data.TariffCategory</strong></article>
+        <article class="meter-detail-card"><span>Installed date</span><strong>@Model.Data.InstallationDate.ToString("dd MMM yyyy")</strong></article>
+        <article class="meter-detail-card"><span>Last reading</span><strong>@Model.Data.CurrentReading.ToString("N1") kWh</strong></article>
+        <article class="meter-detail-card"><span>Reading status</span><strong>@(Model.Data.IsActive ? "Receiving readings" : "Meter inactive")</strong></article>
+    </div>
+
+    <section class="meter-history-card" aria-labelledby="meter-usage-heading">
+        <div class="meter-history-heading">
+            <div>
+                <p class="meter-eyebrow">ENERGY PERFORMANCE</p>
+                <h2 id="meter-usage-heading">Usage history</h2>
+                <p>Daily consumption for this meter</p>
+            </div>
+            <nav class="period-tabs" aria-label="Consumption range">
+                @foreach (var range in new[] { "day", "week", "month", "year" })
+                {
+                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-range="@range" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort" class="@(range == Model.Range ? "selected" : "")">@range</a>
+                }
+            </nav>
+        </div>
+        <div class="meter-usage-chart-wrap">
+            <canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous meter consumption"></canvas>
+        </div>
+    </section>
+    <section class="meter-history-card meter-readings-card" aria-labelledby="recent-readings-heading">
+        <div class="meter-history-heading meter-readings-heading">
+            <div>
+                <p class="meter-eyebrow">LATEST ACTIVITY</p>
+                <h2 id="recent-readings-heading">Recent readings</h2>
+                <p>Most recent meter readings, newest first</p>
+            </div>
+            <span class="meter-reading-count">@Model.TotalReadings records</span>
+        </div>
+        <form asp-page="./Details" asp-route-id="@Model.Data.Id" method="get" class="d-flex gap-2 p-3">
+            <input type="hidden" name="range" value="@Model.Range" />
+            <input class="form-control" type="search" name="search" value="@Model.Search" placeholder="Search notes" aria-label="Search notes" />
+            <select name="sort" class="form-select" aria-label="Sort readings">
+                <option value="-date" selected="@(Model.Sort == "-date")">Newest first</option>
+                <option value="date" selected="@(Model.Sort == "date")">Oldest first</option>
+                <option value="-consumption" selected="@(Model.Sort == "-consumption")">Highest consumption</option>
+                <option value="consumption" selected="@(Model.Sort == "consumption")">Lowest consumption</option>
+            </select>
+            <button class="btn btn-outline-primary">Apply</button>
+        </form>
+        <div class="table-responsive">
+            <table class="table meter-table meter-readings-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Date &amp; time</th>
+                        <th scope="col">Consumption</th>
+                        <th scope="col">Meter reading</th>
+                        <th scope="col">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (recentReadings.Count == 0)
+                    {
+                        <tr><td colspan="4"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-clock-history", Title = "No recent readings", Description = "Recent readings are not available for this meter." })" /></td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var reading in recentReadings)
+                        {
+                            <tr>
+                                <td><strong>@reading.ReadAt.ToString("dd MMM yyyy")</strong><small class="meter-subline">@reading.ReadAt.ToString("hh:mm tt")</small></td>
+                                <td class="meter-reading-cell">@reading.ConsumptionKwh.ToString("N1") <span>kWh</span></td>
+                                <td class="meter-reading-cell">@reading.ReadingKwh.ToString("N1") <span>kWh</span></td>
+                                <td class="meter-note-cell">@(string.IsNullOrWhiteSpace(reading.Note) ? "—" : reading.Note)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="d-flex gap-2 p-3" aria-label="Reading pages">
+                @if (Model.PageNumber > 1)
+                {
+                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-range="@Model.Range" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Previous</a>
+                }
+                <span>Page @Model.PageNumber of @Model.TotalPages</span>
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-range="@Model.Range" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Next</a>
+                }
+            </nav>
+        }
+    </section>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/portal-analytics.js" asp-append-version="true"></script>
+}

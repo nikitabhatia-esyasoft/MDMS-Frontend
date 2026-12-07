@@ -1,0 +1,148 @@
+.zone-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.zone-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.zone-panel h2 {
+  font-size: 19px;
+  color: var(--color-text);
+}
+
+.zone-filters {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.zone-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.zone-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.zone-muted {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.zone-note {
+  padding: 14px 18px;
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.zone-details-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 24px;
+}
+
+.zone-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.zone-details-grid span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.zone-details-grid strong {
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zone-meter-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.zone-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.zone-summary-table th,
+.zone-summary-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.zone-summary-table thead,
+.zone-summary-table tfoot {
+  background: var(--color-surface-hover);
+}
+
+.zone-panel > .data-table-card {
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+
+.zone-panel > .data-table-card .pagination {
+  flex-wrap: wrap;
+}
+
+.zone-panel > .data-table-card th {
+  border-top: 0;
+}
+
+.zone-panel .table-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .zone-page {
+    gap: 16px;
+  }
+
+  .zone-panel {
+    padding: 16px;
+  }
+
+  .zone-details-grid {
+    gap: 16px;
+  }
+
+}

@@ -2,7 +2,7 @@ namespace MDMS.Web.ViewModels.Meter;
 
 public class MeterViewModel
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = "";
 
     public string SerialNumber { get; set; } = string.Empty;
 
