@@ -1,10 +1,9 @@
 @page "/user/dashboard"
 @model MDMS.Web.Pages.Portal.EndUser.IndexModel
-@using System.Text.Json
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Dashboard";
-    var selectedPeriod = ViewData["Period"]?.ToString() ?? "Month";
+    var selectedPeriod = Model.SelectedPeriod;
     var firstName = Model.Data.CustomerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
     var currency = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
 }
@@ -15,6 +14,7 @@
             <div><h1>Welcome back, @firstName!</h1><p>Monitor your electricity consumption and manage your bills.</p></div>
             <form method="get" asp-page="./Index" data-auto-submit>
                 <input type="hidden" name="period" value="@selectedPeriod" />
+                <input type="hidden" name="chartDate" value="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" />
                 <label class="form-field">
                     <span class="form-label">Select meter</span>
                     <select class="form-select" name="meterId" disabled="@(Model.Meters.Length == 0)">
@@ -71,11 +71,17 @@
                 <div class="period-tabs" role="group" aria-label="Chart period">
                     @foreach (var period in new[] { "Day", "Week", "Month", "Year" })
                     {
-                        <a class="@(selectedPeriod == period ? "selected" : "")" asp-page="./Index" asp-route-period="@period" asp-route-meterId="@Model.Data.MeterNumber">@period</a>
+                        <a class="@(selectedPeriod == period ? "selected" : "")" aria-current="@(selectedPeriod == period ? "true" : null)" asp-page="./Index" asp-route-period="@period" asp-route-meterId="@Model.Data.MeterNumber" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")">@period</a>
                     }
                 </div>
             </div>
-            <div style="height: 280px"><canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="@selectedPeriod consumption chart"></canvas></div>
+            <form method="get" asp-page="./Index" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                <input type="hidden" name="period" value="@selectedPeriod" />
+                <input type="hidden" name="meterId" value="@Model.Data.MeterNumber" />
+                <partial name="/Views/Shared/_ConsumptionDateField.cshtml" model="Model.Chart" />
+                <button type="submit" class="btn btn-outline-primary">Apply</button>
+            </form>
+            <partial name="/Views/Shared/_ConsumptionChart.cshtml" model="Model.Chart" />
         </section>
     }
     <section class="consumer-panel">

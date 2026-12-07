@@ -1,4 +1,5 @@
 using System.Globalization;
+using MDMS.Web.Models;
 using MDMS.Web.Services.ApiClients;
 using MDMS.Web.ViewModels.Enterprise;
 using Microsoft.AspNetCore.Authorization;
@@ -13,18 +14,20 @@ public sealed class DashboardModel(PortalReadClient api) : EnterprisePageModel(a
     public AdminDashboardStats? Stats { get; private set; }
     public ZoneMapResult? ZoneMap { get; private set; }
     public HeatmapResult? Heatmap { get; private set; }
-    public ConsumptionPoint[] Trend { get; private set; } = [];
+    public ConsumptionChart Chart { get; private set; } = ConsumptionChart.FromAnalytics(null, "week");
     public string Range { get; private set; } = "month";
     public string MapMonth { get; private set; } = "";
     public string HeatmapRange { get; private set; } = "month";
     public int Year { get; private set; }
     public int Month { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync(string? range, string? mapMonth, string? heatmapRange, int? year, int? month)
+    public async Task<IActionResult> OnGetAsync(string? range, string? mapMonth, string? heatmapRange, int? year, int? month, DateOnly? chartDate)
     {
         Range = range is "day" or "week" or "year" ? range : "month";
         HeatmapRange = heatmapRange == "year" ? "year" : "month";
+        var selectedDate = ConsumptionChart.ValidateDate(chartDate);
         var usageTask = AnalyticsAsync(Range);
+        var chartTask = selectedDate is null ? usageTask : AnalyticsAsync(Range, selectedDate);
         var statsTask = ReadApi.GetAsync<AdminDashboardStats>(Role, "dashboard/admin", Ct);
         var alertsTask = ReadApi.ListAsync<PreviewAlert>(Role, "alerts?severity=Critical&_sort=-createdAt", Ct);
 
@@ -41,7 +44,7 @@ public sealed class DashboardModel(PortalReadClient api) : EnterprisePageModel(a
         Stats = await statsTask;
         Heatmap = await heatmapTask;
         ZoneMap = await mapTask;
-        Trend = usage?.Points ?? [];
+        Chart = ConsumptionChart.FromAnalytics(await chartTask, Range, selectedDate);
         var critical = (await alertsTask).Where(alert => alert.Status != "Resolved").Take(5);
         Data = new EnterpriseDashboardViewModel
         {

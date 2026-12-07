@@ -10,11 +10,12 @@ public sealed class IndexModel(PortalReadClient api) : EndUserPageModel(api)
 {
     public EndUserDashboardViewModel Data { get; private set; } = new();
     public PreviewMeter[] Meters { get; private set; } = [];
-    public ConsumptionPoint[] Trend { get; private set; } = [];
+    public ConsumptionChart Chart { get; private set; } = ConsumptionChart.FromAnalytics(null, "week");
+    public string SelectedPeriod { get; private set; } = "Month";
 
-    public async Task<IActionResult> OnGetAsync(string period = "Month", string? meterId = null, CancellationToken ct = default)
+    public async Task<IActionResult> OnGetAsync(string period = "Month", string? meterId = null, DateOnly? chartDate = null, CancellationToken ct = default)
     {
-        period = period is "Day" or "Week" or "Year" ? period : "Month";
+        SelectedPeriod = period is "Day" or "Week" or "Year" ? period : "Month";
         var users = await ReadApi.ListAsync<PreviewUser>(Role, "users", ct);
         var zones = await ReadApi.ListAsync<PreviewZone>(Role, "zones", ct);
         Meters = await ReadApi.ListAsync<PreviewMeter>(Role, "meters", ct);
@@ -25,11 +26,12 @@ public sealed class IndexModel(PortalReadClient api) : EndUserPageModel(api)
             return NotFound();
 
         var stats = await ReadApi.GetAsync<CustomerDashboardStats>(Role, $"dashboard/customer/{Uri.EscapeDataString(meter.Id)}", ct);
+        var selectedDate = ConsumptionChart.ValidateDate(chartDate);
         var chart = await ReadApi.PostAsync<ConsumptionAnalytics>(Role, "analytics/consumption",
-            new { range = period.ToLowerInvariant(), meterIds = new[] { meter.Id } }, ct);
+            new { range = SelectedPeriod.ToLowerInvariant(), date = selectedDate, meterIds = new[] { meter.Id } }, ct);
         var bill = stats?.LatestBill;
         var paid = stats?.LastPayment;
-        Trend = chart?.Points ?? [];
+        Chart = ConsumptionChart.FromAnalytics(chart, SelectedPeriod.ToLowerInvariant(), selectedDate);
         return Render(new EndUserDashboardViewModel
         {
             CustomerName = customer.Name,

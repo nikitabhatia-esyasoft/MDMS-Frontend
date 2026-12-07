@@ -1,6 +1,5 @@
 @page "/user/meter-data"
 @model MDMS.Web.Pages.Portal.EndUser.MeterDataModel
-@using System.Text.Json
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Meter data";
@@ -13,7 +12,7 @@
             <div class="period-tabs" role="group" aria-label="Reading period">
                 @foreach (var period in new[] { "Day", "Week", "Month", "Year" })
                 {
-                    <a class="@(Model.Data.Period == period ? "selected" : "")" asp-page="./MeterData" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@period">@period</a>
+                    <a class="@(Model.RequestedStartDate is null && Model.Data.Period == period ? "selected" : "")" asp-page="./MeterData" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@period" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">@period</a>
                 }
             </div>
         }
@@ -32,13 +31,13 @@
                 </select>
             </label>
             <label>Start date <input class="form-control" type="date" name="startDate" value="@Model.Data.StartDate.ToString("yyyy-MM-dd")" required /></label>
-            <label>End date <input class="form-control" type="date" name="endDate" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" required /></label>
+            <label>End date <input class="form-control" type="date" name="endDate" min="1900-01-01" max="@ConsumptionChart.Today.ToString("yyyy-MM-dd")" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" required /></label>
             <button class="btn btn-primary" type="submit">Apply filters</button>
             <div asp-validation-summary="All" class="text-danger"></div>
         </form>
         <section class="panel">
             <div class="panel-heading"><h3>Consumption comparison (kWh)</h3></div>
-            <div style="height: 280px"><canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous consumption"></canvas></div>
+            <partial name="/Views/Shared/_ConsumptionChart.cshtml" model="Model.Chart" />
         </section>
         <section class="panel table-panel">
             <div class="panel-heading"><div><h3>Meter readings</h3><p>Daily readings in the selected dates</p></div></div>
@@ -60,12 +59,12 @@
                 <nav class="d-flex gap-2 p-3" aria-label="Meter reading pages">
                     @if (Model.PageNumber > 1)
                     {
-                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Previous</a>
+                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@(Model.RequestedStartDate?.ToString("yyyy-MM-dd"))" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Previous</a>
                     }
                     <span>Page @Model.PageNumber of @Model.TotalPages</span>
                     @if (Model.PageNumber < Model.TotalPages)
                     {
-                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Next</a>
+                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@(Model.RequestedStartDate?.ToString("yyyy-MM-dd"))" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Next</a>
                     }
                 </nav>
             }

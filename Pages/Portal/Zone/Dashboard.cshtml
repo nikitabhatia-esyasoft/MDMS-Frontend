@@ -1,6 +1,5 @@
 @page "/zone/dashboard"
 @model MDMS.Web.Pages.Portal.Zone.DashboardModel
-@using System.Text.Json
 @{
     ViewData["Title"] = "Zone Dashboard";
     Layout = "/Views/Shared/_ZoneLayout.cshtml";
@@ -42,11 +41,16 @@
             <div class="period-tabs" role="group" aria-label="Consumption chart time range">
                 @foreach (var range in new[] { "day", "week", "month", "year" })
                 {
-                    <a asp-page="./Dashboard" asp-route-range="@range" class="@(range == Model.Range ? "selected" : "")">@range</a>
+                    <a asp-page="./Dashboard" asp-route-range="@range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" aria-current="@(range == Model.Range ? "true" : null)" class="@(range == Model.Range ? "selected" : "")">@range</a>
                 }
             </div>
         </div>
-        <div class="zone-chart-wrap"><canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="Current and previous zone consumption"></canvas></div>
+        <form method="get" asp-page="./Dashboard" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+            <input type="hidden" name="range" value="@Model.Range" />
+            <partial name="/Views/Shared/_ConsumptionDateField.cshtml" model="Model.Chart" />
+            <button type="submit" class="btn btn-outline-primary">Apply</button>
+        </form>
+        <partial name="/Views/Shared/_ConsumptionChart.cshtml" model="Model.Chart" />
     </section>
     <section class="zone-chart-card mt-3">
         <h2>Quick actions</h2>
