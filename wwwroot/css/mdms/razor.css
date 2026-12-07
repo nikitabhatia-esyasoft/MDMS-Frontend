@@ -9,7 +9,26 @@
     --bs-body-color: var(--color-text);
     --bs-border-color: var(--color-border);
 }
+body.mdms-auth { min-height: 100dvh; }
+body.mdms-portal { min-width: 0; min-height: 0; }
+
+@media screen {
+    html:has(> body.mdms-portal),
+    body.mdms-portal {
+        overflow: hidden;
+    }
+
+    .mdms-portal > .app-layout {
+        position: fixed;
+        inset: 0;
+        height: auto;
+    }
+}
 .mdms-portal .app-layout .sidebar { min-height: 0; }
+.mdms-portal .main-content :is(.table-responsive, .table-scroll) {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+}
 .mdms-portal .app-header .brand { color: var(--color-text); margin: 0; }
 .mdms-portal .app-header .brand i { color: inherit; margin: 0; font-size: 22px; }
 .mdms-portal .icon-button { font-size: 21px; }
@@ -130,7 +149,7 @@
 }
 @media print {
     .mdms-portal .app-header, .mdms-portal .sidebar-wrapper { display: none; }
-    .mdms-portal .app-layout, .mdms-portal .app-body, .mdms-portal .main-content { display: block; height: auto; overflow: visible; padding: 0; }
+    .mdms-portal .app-layout, .mdms-portal .app-body, .mdms-portal .main-content { display: block; height: auto; overflow: visible; padding: 0; scrollbar-gutter: auto; }
 }
 
 /* Legacy Razor components use fixed light-theme colors. Resolve them against
