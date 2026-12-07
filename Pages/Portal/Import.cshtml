@@ -1,0 +1,44 @@
+@page "/imports/{kind}"
+@model MDMS.Web.Pages.Portal.ImportModel
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = $"Import {Model.Kind}";
+}
+
+<section class="page-content">
+    <div class="page-heading"><h2>@ViewData["Title"]</h2><a class="btn btn-light" href="@Model.BackUrl">Back</a></div>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <form method="post" asp-page-handler="Preview" asp-route-kind="@Model.Kind" enctype="multipart/form-data" class="panel p-3">
+        <a data-file-download asp-page-handler="Template" asp-route-kind="@Model.Kind">Download CSV template</a>
+        <label class="d-block mt-3">CSV file<input type="file" name="upload" accept=".csv,text/csv" class="form-control" required /></label>
+        <button class="btn btn-primary mt-2" type="submit">Preview import</button>
+    </form>
+    @if (Model.Result is { } result)
+    {
+        <div class="panel p-3 mt-3">
+            <h3>@(Model.Committed ? "Import complete" : "Import preview")</h3>
+            @if (Model.Committed)
+            {
+                <p role="status">Imported @result.Imported row(s) and accepted @result.EmailsAccepted credential email(s).</p>
+            }
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th scope="col">Row</th>@foreach (var column in result.Columns) { <th scope="col">@column</th> }<th scope="col">Validation</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in result.Rows)
+                    {
+                        <tr><th scope="row">@row.RowNumber</th>@foreach (var cell in row.Cells) { <td>@cell</td> }<td>@(row.Errors.Length == 0 ? "Ready" : string.Join(" ", row.Errors))</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (!Model.Committed && result.Rows.Length > 0 && result.Rows.All(row => row.Errors.Length == 0))
+            {
+                <form method="post" asp-page-handler="Commit" asp-route-kind="@Model.Kind">
+                    <input type="hidden" name="Csv" value="@Model.Csv" />
+                    <button class="btn btn-primary" type="submit">Import @result.Rows.Length row(s)</button>
+                </form>
+            }
+        </div>
+    }
+</section>

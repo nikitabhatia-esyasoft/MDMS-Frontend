@@ -1,6 +1,8 @@
 @{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var portalPage = ViewContext.RouteData.Values["page"]?.ToString()?.Split('/');
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString()
+        ?? (portalPage?.Length == 4 && portalPage[1] == "Portal" ? portalPage[2] : null);
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? portalPage?.LastOrDefault();
 
     string IsActive(string action)
     {
@@ -11,33 +13,33 @@
 }
 
 <aside class="zone-sidebar enterprise-sidebar">
-    <a class="sidebar-brand text-decoration-none" asp-controller="Enterprise" asp-action="Dashboard">
+    <a class="sidebar-brand text-decoration-none" asp-page="/Portal/Enterprise/Dashboard">
         <i class="bi bi-lightning-charge-fill"></i>
         <span>MDMS</span>
     </a>
 
     <div class="sidebar-section">
         <small>ENTERPRISE</small>
-        <a asp-controller="Enterprise" asp-action="Dashboard" class="sidebar-link @IsActive("Dashboard")"><i class="bi bi-grid"></i><span>Dashboard</span></a>
-        <a asp-controller="Enterprise" asp-action="Zones" class="sidebar-link @IsActive("Zones")"><i class="bi bi-geo-alt"></i><span>Zone Management</span></a>
-        <a asp-controller="Enterprise" asp-action="Meters" class="sidebar-link @IsActive("Meters")"><i class="bi bi-speedometer2"></i><span>Meter Management</span></a>
-        <a asp-controller="Enterprise" asp-action="Users" class="sidebar-link @IsActive("Users")"><i class="bi bi-people"></i><span>User &amp; Role Management</span></a>
+        <a asp-page="/Portal/Enterprise/Dashboard" class="sidebar-link @IsActive("Dashboard")"><i class="bi bi-grid"></i><span data-ui-text="Dashboard">Dashboard</span></a>
+        <a asp-page="/Portal/Enterprise/Zones" class="sidebar-link @IsActive("Zones")"><i class="bi bi-geo-alt"></i><span data-ui-text="Zone Management">Zone Management</span></a>
+        <a asp-page="/Portal/Enterprise/Meters" class="sidebar-link @IsActive("Meters")"><i class="bi bi-speedometer2"></i><span data-ui-text="Meter Management">Meter Management</span></a>
+        <a asp-page="/Portal/Enterprise/Users" class="sidebar-link @IsActive("Users")"><i class="bi bi-people"></i><span data-ui-text="User &amp; Role Management">User &amp; Role Management</span></a>
     </div>
 
     <div class="sidebar-section">
         <small>MONITORING</small>
-        <a asp-controller="Enterprise" asp-action="Reports" class="sidebar-link @IsActive("Reports")"><i class="bi bi-bar-chart"></i><span>Reports &amp; Analytics</span></a>
-        <a asp-controller="Enterprise" asp-action="Alerts" class="sidebar-link @IsActive("Alerts")"><i class="bi bi-bell"></i><span>Alerts</span></a>
-        <a asp-controller="Enterprise" asp-action="AuditLogs" class="sidebar-link @IsActive("AuditLogs")"><i class="bi bi-clock-history"></i><span>Audit Logs</span></a>
+        <a asp-page="/Portal/Enterprise/Reports" class="sidebar-link @IsActive("Reports")"><i class="bi bi-bar-chart"></i><span data-ui-text="Reports &amp; Analytics">Reports &amp; Analytics</span></a>
+        <a asp-page="/Portal/Enterprise/Alerts" class="sidebar-link @IsActive("Alerts")"><i class="bi bi-bell"></i><span data-ui-text="Alerts">Alerts</span></a>
+        <a asp-page="/Portal/Enterprise/AuditLogs" class="sidebar-link @IsActive("AuditLogs")"><i class="bi bi-clock-history"></i><span data-ui-text="Audit Logs">Audit Logs</span></a>
     </div>
 
     <div class="sidebar-section">
         <small>CONFIGURATION</small>
-        <a asp-controller="Enterprise" asp-action="Settings" class="sidebar-link @IsActive("Settings")"><i class="bi bi-gear"></i><span>Settings</span></a>
+        <a asp-page="/Portal/Enterprise/Settings" class="sidebar-link @IsActive("Settings")"><i class="bi bi-gear"></i><span data-ui-text="Settings">Settings</span></a>
     </div>
 
     <div class="sidebar-section">
         <small>ACCOUNT</small>
-        <a asp-controller="Enterprise" asp-action="Profile" class="sidebar-link @IsActive("Profile")"><i class="bi bi-person-gear"></i><span>Profile &amp; settings</span></a>
+        <a asp-page="/Portal/Profile" class="sidebar-link @(ViewData["ActivePage"] as string == "Profile" ? "active" : "")"><i class="bi bi-person-gear"></i><span data-ui-text="My Profile">Profile &amp; settings</span></a>
     </div>
 </aside>

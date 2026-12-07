@@ -1,0 +1,72 @@
+@page "/manage/{kind}"
+@model MDMS.Web.Pages.Portal.ManageModel
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var action = Model.Operation == "status" ? (Model.Status == "Active" ? "Deactivate" : "Activate")
+        : (Model.Id is null ? "Add" : "Edit");
+    ViewData["Title"] = $"{action} {Model.Kind}";
+}
+
+<section class="page-content">
+    <div class="page-heading"><div><h2>@ViewData["Title"]</h2><p>@Model.Id</p></div></div>
+    @if (Model.Operation == "status" && Model.Id is not null)
+    {
+        <form method="post" asp-page-handler="Status" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id" class="panel p-3">
+            @if (Model.Kind == "zone" && Model.Status == "Active")
+            {
+                <p>Deactivating this zone also deactivates @Model.ActiveMeters active meter(s).</p>
+                <input type="hidden" name="expectedActiveMeters" value="@Model.ActiveMeters" />
+            }
+            <input type="hidden" name="isActive" value="@(Model.Status == "Active" ? "false" : "true")" />
+            <button type="submit" class="btn btn-primary">@action</button>
+            <a href="@Model.BackUrl" class="btn btn-light">Cancel</a>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-page="./Manage" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id" class="panel profile-fields p-3">
+            @if (Model.Kind == "meter")
+            {
+                @if (Model.Id is null)
+                {
+                    <label>Meter number<input asp-for="Input.MeterNumber" class="form-control" required maxlength="64" pattern="[A-Za-z0-9-]+" /></label>
+                }
+                <label>Customer
+                    <select asp-for="Input.OwnerId" class="form-select" required>
+                        <option value="">Select customer</option>
+                        @foreach (var owner in Model.Owners.OrderBy(owner => owner.Name))
+                        {
+                            <option value="@owner.Id">@owner.Name (@owner.Id)</option>
+                        }
+                    </select>
+                </label>
+                <label>Installation address<input asp-for="Input.Address" class="form-control" required minlength="5" maxlength="500" /></label>
+                <label>Tariff category<select asp-for="Input.TariffCategory" class="form-select" required><option>Residential</option><option>Commercial</option></select></label>
+                <label>Tariff rate<input asp-for="Input.TariffRate" type="number" step="any" min="0" max="1000000" class="form-control" required /></label>
+                <label>Installation date<input asp-for="Input.InstalledDate" type="date" class="form-control" required /></label>
+            }
+            else if (Model.Kind == "zone")
+            {
+                <label>Zone name<input asp-for="Input.Name" class="form-control" required /></label>
+                <label>Location<input asp-for="Input.Location" class="form-control" required /></label>
+                <label>Pincode<input asp-for="Input.Pincode" class="form-control" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required /></label>
+                <label>Description<textarea asp-for="Input.Description" class="form-control" required></textarea></label>
+                <label>Latitude<input asp-for="Input.Latitude" type="number" step="any" min="-90" max="90" class="form-control" required /></label>
+                <label>Longitude<input asp-for="Input.Longitude" type="number" step="any" min="-180" max="180" class="form-control" required /></label>
+                @if (Model.Id is null)
+                {
+                    <label>Administrator name<input asp-for="Input.AdminName" class="form-control" required /></label>
+                    <label>Administrator email<input asp-for="Input.AdminEmail" type="email" class="form-control" required /></label>
+                    <label>Administrator phone<input asp-for="Input.AdminPhone" type="tel" class="form-control" required /></label>
+                }
+            }
+            else
+            {
+                <label>Full name<input asp-for="Input.Name" class="form-control" required /></label>
+                <label>Email<input asp-for="Input.Email" type="email" class="form-control" required /></label>
+                <label>Phone<input asp-for="Input.Phone" type="tel" class="form-control" required /></label>
+            }
+            <div class="full-field"><button type="submit" class="btn btn-primary">Save</button> <a href="@Model.BackUrl" class="btn btn-light">Cancel</a></div>
+        </form>
+    }
+</section>

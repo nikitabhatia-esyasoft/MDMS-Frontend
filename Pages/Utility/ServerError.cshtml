@@ -1,0 +1,22 @@
+@page "/utility/server-error"
+@model MDMS.Web.Pages.Utility.ServerErrorModel
+@{
+    Layout = "/Views/Shared/_UtilityLayout.cshtml";
+    var apiUnavailable = Model.ApiUnavailable;
+    ViewData["Title"] = apiUnavailable ? "Data unavailable" : "Server error";
+}
+<section class="utility-content" aria-labelledby="utility-title">
+    <span class="utility-code">@(apiUnavailable ? "503" : "500")</span>
+    <div class="utility-icon is-error"><i class="bi bi-exclamation-triangle"></i></div>
+    <h1 id="utility-title">@(apiUnavailable ? "Data is temporarily unavailable" : "Something went wrong")</h1>
+    <p class="utility-description">The page could not be completed. Please try again in a moment.</p>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="utility-request-id">Reference: <code>@Model.RequestId</code></p>
+    }
+    <div class="utility-actions">
+        <button class="ui-button button-primary button-md" type="button" onclick="location.reload()"><i class="bi bi-arrow-clockwise me-2"></i>Try again</button>
+        <a class="ui-button button-secondary button-md" href="/login">Back to login</a>
+    </div>
+    <footer class="utility-footer">MDMS · Meter Data Management System</footer>
+</section>

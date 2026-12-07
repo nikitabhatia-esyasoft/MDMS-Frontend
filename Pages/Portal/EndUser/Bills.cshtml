@@ -1,0 +1,49 @@
+@page "/user/bills"
+@model MDMS.Web.Pages.Portal.EndUser.BillsModel
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Bill history";
+}
+<section class="page-content">
+    <div class="page-heading">
+        <div><h2>Your bills</h2><p>Review current and previous billing statements.</p></div>
+        <label class="filter-label">Status
+            <select class="form-select" onchange="location.href='@Url.Page("/Portal/EndUser/Bills")?status='+encodeURIComponent(this.value)">
+                <option selected="@(Model.Data.StatusFilter == "All")" value="All">All bills</option>
+                <option selected="@(Model.Data.StatusFilter == "Pending")" value="Pending">Pending</option><option selected="@(Model.Data.StatusFilter == "Overdue")" value="Overdue">Overdue</option>
+                <option selected="@(Model.Data.StatusFilter == "Paid")" value="Paid">Paid</option>
+            </select>
+        </label>
+    </div>
+    <section class="panel table-panel">
+        <div class="panel-heading"><div><h3>Billing history</h3><p>Most recent statements first</p></div><span class="record-count">@Model.Data.Bills.Count record(s)</span></div>
+        <div class="table-responsive">
+            <table class="table data-table align-middle mb-0">
+                <thead><tr><th>Billing period</th><th>Issue date</th><th>Due date</th><th>Amount</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var bill in Model.Data.Bills)
+                {
+                    <tr>
+                        <td><strong>@bill.BillingPeriod</strong><small class="table-subtext">Statement #@bill.Id</small></td>
+                        <td>@bill.IssueDate.ToString("dd MMM yyyy")</td><td>@bill.DueDate.ToString("dd MMM yyyy")</td>
+                        <td class="amount">Rs. @bill.Amount.ToString("N2")</td>
+                        <td><span class="status-pill @(bill.Status == "Paid" ? "status-paid" : "status-due")">@bill.Status</span></td>
+                        <td><a class="table-action" asp-page="/Portal/EndUser/BillDetails" asp-route-id="@bill.Id">View details <i class="bi bi-arrow-right"></i></a></td>
+                    </tr>
+                }
+                @if (Model.Data.Bills.Count == 0)
+                {
+                    <tr><td colspan="6"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-receipt", Title = "No bills match this filter", Description = "Try another billing period or clear the selected filter." })" /></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-row">
+            <span>Page @Model.Data.Page of @Model.Data.TotalPages</span>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page <= 1 ? "disabled" : "")" asp-page="/Portal/EndUser/Bills" asp-route-status="@Model.Data.StatusFilter" asp-route-pageNumber="@(Model.Data.Page - 1)">Previous</a>
+                <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")" asp-page="/Portal/EndUser/Bills" asp-route-status="@Model.Data.StatusFilter" asp-route-pageNumber="@(Model.Data.Page + 1)">Next</a>
+            </div>
+        </div>
+    </section>
+</section>

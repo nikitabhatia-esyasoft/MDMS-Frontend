@@ -1,0 +1,56 @@
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString();
+    var role = User.IsInRole("enterprise") ? "enterprise" : User.IsInRole("zone") ? "zone" : "user";
+    var (title, items) = role switch
+    {
+        "enterprise" => ("Enterprise Administration", new (string Label, string Page, string Icon)[]
+        {
+            ("Dashboard", "/Portal/Enterprise/Dashboard", "grid"),
+            ("Zone Management", "/Portal/Enterprise/Zones", "geo-alt"),
+            ("Meter Management", "/Portal/Enterprise/Meters", "speedometer2"),
+            ("User & Role Management", "/Portal/Enterprise/Users", "people"),
+            ("Reports & Analytics", "/Portal/Enterprise/Reports", "graph-up"),
+            ("Alerts", "/Portal/Enterprise/Alerts", "bell"),
+            ("Audit Logs", "/Portal/Enterprise/AuditLogs", "clipboard"),
+            ("Settings", "/Portal/Enterprise/Settings", "gear")
+        }),
+        "zone" => ("Zone Administration", new (string Label, string Page, string Icon)[]
+        {
+            ("Dashboard", "/Portal/Zone/Dashboard", "grid"),
+            ("Meter Management", "/Portal/Meter/Index", "speedometer2"),
+            ("User Management", "/Portal/ZoneUser/Index", "people"),
+            ("Reports & Analytics", "/Portal/Zone/Reports", "graph-up"),
+            ("Alerts", "/Portal/Zone/Alerts", "bell"),
+            ("Settings", "/Portal/Zone/Settings", "gear")
+        }),
+        _ => ("Consumer Portal", new (string Label, string Page, string Icon)[]
+        {
+            ("Dashboard", "/Portal/EndUser/Index", "grid"),
+            ("Bills & Payments", "/Portal/EndUser/Bills", "receipt"),
+            ("Meter Data", "/Portal/EndUser/MeterData", "speedometer2"),
+            ("Alerts", "/Portal/EndUser/Alerts", "bell")
+        })
+    };
+    var activePage = page switch
+    {
+        "/Portal/Enterprise/ZoneDetails" => "/Portal/Enterprise/Zones",
+        "/Portal/Meter/Details" => "/Portal/Meter/Index",
+        "/Portal/ZoneUser/Details" => "/Portal/ZoneUser/Index",
+        "/Portal/EndUser/BillDetails" => "/Portal/EndUser/Bills",
+        _ => page
+    };
+}
+<aside class="sidebar" id="portal-sidebar">
+    <div class="sidebar-role" data-ui-text="@title">@title</div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        @foreach (var item in items)
+        {
+            <a asp-page="@item.Page" class="sidebar-link @(activePage == item.Page ? "active" : "")"
+               aria-current="@(activePage == item.Page ? "page" : null)" title="@item.Label" aria-label="@item.Label">
+                <i class="bi bi-@item.Icon" aria-hidden="true"></i>
+                <span class="sidebar-label" data-ui-text="@item.Label">@item.Label</span>
+            </a>
+        }
+    </nav>
+    <div class="sidebar-footer">MDMS</div>
+</aside>

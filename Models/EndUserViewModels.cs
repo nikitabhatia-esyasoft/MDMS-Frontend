@@ -13,8 +13,6 @@ public sealed class EndUserDashboardViewModel
     public decimal OutstandingBalance { get; init; }
     public decimal LastPayment { get; init; }
     public DateTime LastPaymentDate { get; init; }
-    public decimal[] ChartValues { get; init; } = [];
-    public string[] ChartLabels { get; init; } = [];
 }
 
 public sealed class BillViewModel
@@ -71,6 +69,7 @@ public sealed class MeterReadingViewModel
 
 public sealed class AlertViewModel
 {
+    public string Id { get; init; } = "";
     public string Title { get; init; } = "";
     public string Message { get; init; } = "";
     public string Type { get; init; } = "";

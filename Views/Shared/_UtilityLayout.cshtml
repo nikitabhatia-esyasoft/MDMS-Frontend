@@ -8,10 +8,17 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mdms/razor.css" asp-append-version="true" />
     <script src="~/js/theme.js" asp-append-version="true"></script>
 </head>
-<body class="utility-page"><partial name="_ThemeToggle" />
-    <a class="utility-brand" href="/login"><i class="bi bi-lightning-charge-fill"></i> MDMS</a>
-    <main class="utility-main">@RenderBody()</main>
+<body class="mdms-auth" data-restore-language>
+    <main class="utility-page">
+        @RenderBody()
+    </main>
+    <script src="~/js/portal-layout.js" asp-append-version="true"></script>
+    <script src="~/js/portal-hi.js" asp-append-version="true"></script>
 </body>
 </html>

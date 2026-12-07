@@ -26,18 +26,11 @@ public sealed class ForgotPasswordViewModel
     public string Email { get; set; } = string.Empty;
 }
 
-public sealed class CheckEmailViewModel
-{
-    public string Email { get; set; } = string.Empty;
-}
-
 public sealed class ResetPasswordViewModel
 {
-    public string Token { get; set; } = string.Empty;
-
     [Required(ErrorMessage = "Enter a new password.")]
     [DataType(DataType.Password)]
-    [MinLength(8, ErrorMessage = "Password must be at least 8 characters long.")]
+    [StringLength(128, MinimumLength = 8, ErrorMessage = "Password must contain 8 to 128 characters.")]
     [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$", ErrorMessage = "Use at least 8 characters with an uppercase letter, lowercase letter, number, and symbol.")]
     public string NewPassword { get; set; } = string.Empty;
 

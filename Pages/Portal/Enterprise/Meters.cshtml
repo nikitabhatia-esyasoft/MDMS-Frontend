@@ -1,0 +1,221 @@
+@page "/enterprise/meters"
+@model MDMS.Web.Pages.Portal.Enterprise.MetersModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Meter Management";
+    Layout = "/Views/Shared/_EnterpriseLayout.cshtml";
+}
+
+<section class="enterprise-meters-page">
+    <header class="enterprise-meters-heading">
+        <div>
+            <p class="enterprise-eyebrow">ORGANISATION</p>
+            <h1>Meter Management</h1>
+            <p class="enterprise-subtitle">Review meter status, owners, and readings across every zone.</p>
+        </div>
+        <div class="enterprise-meter-count-chip"><i class="bi bi-speedometer2 me-2"></i>@Model.Data.TotalCount meters shown</div>
+    </header>
+
+    <section class="enterprise-panel enterprise-meter-chart-card" aria-labelledby="enterprise-meter-chart-title">
+        <div class="enterprise-panel-heading">
+            <div><h2 id="enterprise-meter-chart-title">Consumption by zone</h2><p>Average monthly energy consumption across all zones</p></div>
+            <span class="enterprise-unit">kWh</span>
+        </div>
+        @if (Model.Data.ConsumptionByZone.Count == 0)
+        {
+            <partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bar-chart", Title = "No consumption data", Description = "Zone consumption data is not available for this period." })" />
+        }
+        else
+        {
+            <div class="enterprise-meter-chart-wrap"><canvas id="enterpriseMetersConsumptionChart" role="img" aria-label="Average consumption by zone chart"></canvas></div>
+        }
+    </section>
+
+    <section class="enterprise-meter-table-card" aria-labelledby="enterprise-meter-list-title">
+        <div class="enterprise-meter-list-heading">
+            <div><h2 id="enterprise-meter-list-title">All meters</h2><p><strong>@Model.Data.TotalCount</strong> matching records · <strong>@Model.Data.ActiveCount</strong> active</p></div>
+        </div>
+        <div class="d-flex gap-2 mb-2">
+            <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone">Export CSV</a>
+
+            <form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
+                <button type="submit" class="btn btn-outline-danger">Deactivate selected</button>
+            </form>
+        </div>
+
+        <form asp-page="/Portal/Enterprise/Meters" method="get" class="meter-filter-bar enterprise-meter-filter-bar">
+            <label class="meter-search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span class="visually-hidden">Search meters</span>
+                <input type="search" name="search" value="@Model.Data.Search" placeholder="Search meter ID, owner, or location..." />
+            </label>
+            <label class="visually-hidden" for="enterpriseMeterZoneFilter">Filter by zone</label>
+            <select id="enterpriseMeterZoneFilter" class="form-select enterprise-meter-zone-filter" name="zone">
+                <option value="">All zones</option>
+                @foreach (var zone in Model.Data.ZoneOptions)
+                {
+                    <option value="@zone" selected="@(Model.Data.Zone == zone)">@zone</option>
+                }
+            </select>
+            <label class="visually-hidden" for="enterpriseMeterStatusFilter">Filter by status</label>
+            <select id="enterpriseMeterStatusFilter" name="status" class="form-select meter-status-filter">
+                <option value="">All statuses</option>
+                <option value="Active" selected="@(Model.Data.Status == "Active")">Active</option>
+                <option value="Deactivated" selected="@(Model.Data.Status == "Deactivated")">Deactivated</option>
+            </select>
+            <button class="btn btn-outline-secondary meter-filter-submit" type="submit">Apply filters</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Data.Search) || !string.IsNullOrWhiteSpace(Model.Data.Status) || !string.IsNullOrWhiteSpace(Model.Data.Zone))
+            {
+                <a asp-page="/Portal/Enterprise/Meters" class="meter-clear-filters">Clear</a>
+            }
+        </form>
+
+        <div class="meter-results-meta enterprise-meter-results-meta">
+            <span><strong>@Model.Data.TotalCount</strong> meters found</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Data.Zone))
+            {
+                <span class="meter-zone-label"><i class="bi bi-geo-alt me-1"></i>@Model.Data.Zone</span>
+            }
+            else
+            {
+                <span class="meter-zone-label"><i class="bi bi-globe2 me-1"></i>All organisation zones</span>
+            }
+        </div>
+
+        <div class="table-responsive">
+            <table class="table meter-table enterprise-meter-table align-middle mb-0">
+                <thead><tr><th scope="col">Select</th>
+                    <th scope="col">Meter ID</th>
+                    <th scope="col">Owner</th>
+                    <th scope="col">Zone</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Last reading</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr></thead>
+                <tbody>
+                    @if (Model.Data.Meters.Count == 0)
+                    {
+                        <tr><td colspan="9"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or filters." })" /></td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var meter in Model.Data.Meters)
+                        {
+                            <tr><td><input type="checkbox" form="bulk-meters" name="meterIds" value="@meter.SerialNumber" aria-label="Select meter @meter.SerialNumber" /></td>
+                                <td><span class="meter-id-link">@meter.SerialNumber</span><small class="meter-subline">Installed @meter.InstallationDate.ToString("dd MMM yyyy")</small></td>
+                                <td><div class="meter-owner-cell"><span class="meter-owner-avatar">@GetInitials(meter.OwnerName)</span><span>@meter.OwnerName</span></div></td>
+                                <td><span class="enterprise-meter-zone-chip"><i class="bi bi-geo-alt"></i>@meter.ZoneName</span></td>
+                                <td><span class="meter-status-badge @(meter.Status == "Active" ? "is-active" : "is-inactive")"><span></span>@meter.Status</span></td>
+                                <td class="meter-reading-cell">@meter.CurrentReading.ToString("N1") <span>kWh</span><small class="meter-subline">@meter.LastReadingAt.ToString("dd MMM, HH:mm")</small></td>
+                                <td class="text-end">
+                                    <div class="dropdown">
+                                        <button class="btn meter-row-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @meter.SerialNumber"><i class="bi bi-three-dots"></i></button>
+                                        <ul class="dropdown-menu dropdown-menu-end meter-action-menu">
+                                            <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#enterpriseMeterDetailsModal"
+                                                        data-meter-id="@meter.SerialNumber" data-owner="@meter.OwnerName" data-zone="@meter.ZoneName"
+                                                        data-location="@meter.Location" data-status="@meter.Status" data-reading="@meter.CurrentReading.ToString("N1")"
+                                                        data-reading-at="@meter.LastReadingAt.ToString("dd MMM yyyy, HH:mm")" data-installed="@meter.InstallationDate.ToString("dd MMM yyyy")"
+                                                        data-tariff="@meter.TariffCategory"><i class="bi bi-eye me-2"></i>View details</button></li>
+                                            <li><a class="dropdown-item" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.SerialNumber"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                            <li><hr class="dropdown-divider" /></li>
+                                            @if (meter.Status == "Active")
+                                            {
+                                                <li><a class="dropdown-item text-warning-emphasis" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.SerialNumber" asp-route-operation="status"><i class="bi bi-pause-circle me-2"></i>Deactivate</a></li>
+                                            }
+                                            else
+                                            {
+                                                <li><a class="dropdown-item text-success" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.SerialNumber" asp-route-operation="status"><i class="bi bi-play-circle me-2"></i>Activate</a></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Data.TotalCount > 0)
+        {
+            <div class="meter-pagination">
+                <span>Showing @(((Model.Data.Page - 1) * Model.Data.PageSize) + 1)–@(Math.Min(Model.Data.Page * Model.Data.PageSize, Model.Data.TotalCount)) of @Model.Data.TotalCount</span>
+                <nav aria-label="Enterprise meter list pages">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.Data.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone" asp-route-pageNumber="@(Model.Data.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a></li>
+                        @for (var pageNumber = 1; pageNumber <= Model.Data.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Data.Page ? "active" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone" asp-route-pageNumber="@pageNumber">@pageNumber</a></li>
+                        }
+                        <li class="page-item @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-zone="@Model.Data.Zone" asp-route-pageNumber="@(Model.Data.Page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </section>
+</section>
+
+<div class="modal fade" id="enterpriseMeterDetailsModal" tabindex="-1" aria-labelledby="enterpriseMeterDetailsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content enterprise-zone-modal">
+            <div class="modal-header"><div><p class="enterprise-eyebrow mb-1">METER DETAILS</p><h2 class="modal-title fs-5" id="enterpriseMeterDetailsTitle">Meter</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body"><dl class="enterprise-zone-detail-grid">
+                <div><dt>Owner</dt><dd id="enterpriseMeterOwner"></dd></div><div><dt>Zone</dt><dd id="enterpriseMeterZone"></dd></div>
+                <div><dt>Status</dt><dd id="enterpriseMeterStatus"></dd></div><div><dt>Tariff category</dt><dd id="enterpriseMeterTariff"></dd></div>
+                <div><dt>Last reading</dt><dd id="enterpriseMeterReading"></dd></div><div><dt>Reading time</dt><dd id="enterpriseMeterReadingAt"></dd></div>
+                <div><dt>Installation date</dt><dd id="enterpriseMeterInstalled"></dd></div><div><dt>Location</dt><dd id="enterpriseMeterLocation"></dd></div>
+            </dl></div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (() => {
+            const zoneSeries = @Html.Raw(JsonSerializer.Serialize(Model.Data.ConsumptionByZone, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+            const chartCanvas = document.getElementById('enterpriseMetersConsumptionChart');
+            if (chartCanvas && typeof Chart !== 'undefined') {
+                new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: zoneSeries.map(item => item.zoneName),
+                        datasets: [{ label: 'Average consumption (kWh)', data: zoneSeries.map(item => item.averageConsumptionKwh), backgroundColor: '#1c6da8', hoverBackgroundColor: '#59b5ed', borderRadius: 6, maxBarThickness: 42 }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#788697' } },
+                            y: { beginAtZero: true, border: { display: false }, grid: { color: '#e7ebf0' }, ticks: { color: '#788697', callback: value => `${value.toLocaleString()} kWh` } }
+                        }
+                    }
+                });
+            }
+
+            const detailsModal = document.getElementById('enterpriseMeterDetailsModal');
+            detailsModal.addEventListener('show.bs.modal', event => {
+                const data = event.relatedTarget.dataset;
+                document.getElementById('enterpriseMeterDetailsTitle').textContent = data.meterId;
+                document.getElementById('enterpriseMeterOwner').textContent = data.owner;
+                document.getElementById('enterpriseMeterZone').textContent = data.zone;
+                document.getElementById('enterpriseMeterStatus').textContent = data.status;
+                document.getElementById('enterpriseMeterTariff').textContent = data.tariff;
+                document.getElementById('enterpriseMeterReading').textContent = `${data.reading} kWh`;
+                document.getElementById('enterpriseMeterReadingAt').textContent = data.readingAt;
+                document.getElementById('enterpriseMeterInstalled').textContent = data.installed;
+                document.getElementById('enterpriseMeterLocation').textContent = data.location;
+            });
+        })();
+    </script>
+}
+
+@functions {
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "--";
+        return string.Join(string.Empty, name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    }
+}

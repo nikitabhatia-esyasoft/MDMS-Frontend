@@ -1,0 +1,181 @@
+/* Use the React palette for the Razor controls and existing page markup. */
+.mdms-portal, .mdms-auth {
+    --primary: var(--color-primary);
+    --page-bg: var(--color-background);
+    --text: var(--color-text);
+    --muted: var(--color-text-muted);
+    --border: var(--color-border);
+    --bs-body-bg: var(--color-background);
+    --bs-body-color: var(--color-text);
+    --bs-border-color: var(--color-border);
+}
+.mdms-portal .app-layout .sidebar { min-height: 0; }
+.mdms-portal .app-header .brand { color: var(--color-text); margin: 0; }
+.mdms-portal .app-header .brand i { color: inherit; margin: 0; font-size: 22px; }
+.mdms-portal .icon-button { font-size: 21px; }
+.mdms-portal .profile-button { font-size: 26px; }
+.mdms-portal .profile-button .bi-chevron-down { font-size: 14px; }
+.mdms-portal .profile-dropdown.dropdown-menu { inset: 100% 0 auto auto; }
+.mdms-portal .sidebar .sidebar-nav .sidebar-link {
+    margin: 0;
+    color: var(--color-text-secondary);
+    border-radius: 8px;
+    gap: 12px;
+}
+.mdms-portal .sidebar .sidebar-nav .sidebar-link:hover { background: var(--color-surface-hover); color: var(--color-primary); }
+.mdms-portal .sidebar .sidebar-nav .sidebar-link.active { background: var(--color-primary); color: var(--color-on-primary); }
+.mdms-portal .sidebar .sidebar-nav .sidebar-label {
+    display: inline;
+    margin: 0;
+    font: inherit;
+    letter-spacing: normal;
+    color: inherit;
+}
+.mdms-portal .sidebar.collapsed .sidebar-nav .sidebar-label { display: none; }
+.mdms-portal .sidebar-overlay[hidden] { display: none; }
+.mdms-portal .main-content > section { max-width: none; margin-inline: 0; }
+.mdms-portal .page-content { padding: 0; }
+.mdms-portal .page-heading { margin: 0 0 24px; }
+.mdms-portal .main-content :is(.page-heading h2, header h1, [class$="-heading"] > div > h1) {
+    color: var(--color-text);
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: normal;
+}
+.mdms-portal .main-content :is(.btn-primary, .btn-outline-primary, .btn-light, .btn-outline-secondary) {
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 14px;
+}
+.mdms-portal .btn-primary, .mdms-auth .auth-submit-button {
+    --bs-btn-bg: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-bg: var(--color-primary-hover);
+    --bs-btn-hover-border-color: var(--color-primary-hover);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+.mdms-portal .btn-light, .mdms-portal .btn-outline-primary, .mdms-portal .btn-outline-secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+.mdms-portal .main-content :is(.panel, .enterprise-panel, .zone-chart-card,
+    .meter-history-card, .meter-table-card, .customer-table-card,
+    .enterprise-zones-card, .enterprise-users-table-card, .enterprise-user-chart-card,
+    .reports-panel, .settings-section-card, .summary-card, .alerts-metric-card) {
+    color: var(--color-text);
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.mdms-portal .main-content [class$="-eyebrow"],
+.mdms-portal .main-content [class$="-kicker"] { display: none; }
+.mdms-portal .stat-card { text-decoration: none; }
+.mdms-portal .stat-card-icon { font-size: 22px; }
+.mdms-portal .stat-card-link { color: var(--color-primary); }
+.mdms-portal .main-content .table {
+    --bs-table-color: var(--color-text);
+    --bs-table-bg: var(--color-surface);
+    --bs-table-border-color: var(--color-border);
+}
+.mdms-portal .main-content .table thead th {
+    background: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.mdms-portal .main-content .table td, .mdms-portal .main-content .table th { padding: 13px 14px; }
+.mdms-portal .main-content :is(.form-control, .form-select) {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+}
+.mdms-auth .auth-brand { gap: 14px; letter-spacing: normal; }
+.mdms-auth .auth-brand-panel { min-height: 0; }
+.mdms-auth .auth-brand-content h1 { font-weight: 700; }
+.mdms-auth .auth-logo i, .mdms-auth .auth-mobile-brand i { font-size: 25px; }
+.mdms-auth .auth-features i { color: #60a5fa; font-size: 22px; }
+.mdms-auth .auth-heading h1 { font-weight: 700; }
+.mdms-auth .form-label { font-size: 14px; font-weight: 500; margin-bottom: 7px; }
+.mdms-auth .form-input, .mdms-auth .auth-field .form-control {
+    min-height: 42px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+}
+.mdms-auth .auth-field-error { color: var(--color-danger); }
+.mdms-auth .auth-error.validation-summary-valid { display: none; }
+.mdms-auth .auth-error ul { margin: 0; padding-left: 18px; }
+.mdms-password { position: relative; }
+.mdms-password input { padding-right: 44px; }
+.mdms-password button {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 42px;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+}
+.theme-dark-icon, [data-theme="dark"] .theme-light-icon { display: none; }
+[data-theme="dark"] .theme-dark-icon { display: inline; }
+@media (max-width: 768px) {
+    .mdms-portal .sidebar.collapsed .sidebar-nav .sidebar-label { display: inline; }
+    .mdms-portal .main-content > section { padding-inline: 0; }
+}
+@media print {
+    .mdms-portal .app-header, .mdms-portal .sidebar-wrapper { display: none; }
+    .mdms-portal .app-layout, .mdms-portal .app-body, .mdms-portal .main-content { display: block; height: auto; overflow: visible; padding: 0; }
+}
+
+/* Legacy Razor components use fixed light-theme colors. Resolve them against
+   the shared palette when the browser applies the dark theme. */
+[data-theme="dark"] :is(.mdms-portal, .mdms-auth) :is(
+    h1, h2, h3, h4, h5, h6, .form-label, .utility-content strong,
+    .shared-empty-state strong, .profile-identity strong,
+    .auth-field > label, .auth-label-row > label, .auth-password-rules > strong,
+    .settings-channel-copy label, .settings-field-card label,
+    .meter-detail-card strong, .setting-row strong, .alert-title
+) {
+    color: var(--color-text);
+}
+[data-theme="dark"] :is(.mdms-portal, .mdms-auth) :is(
+    .auth-heading p, .auth-back-link, .auth-password-rules li,
+    .utility-description, .utility-request-id, .shared-empty-state,
+    .settings-field-help, .settings-channel-copy span, .meter-subline,
+    .panel-heading p, .consumer-welcome p, .text-muted
+) {
+    color: var(--color-text-secondary) !important;
+}
+[data-theme="dark"] .mdms-auth .auth-brand-content h1 {
+    color: #fff;
+}
+[data-theme="dark"] :is(.mdms-portal, .mdms-auth) :is(.input-validation-error, .field-validation-error, .auth-field-error) {
+    color: var(--color-danger);
+}
+[data-theme="dark"] .mdms-auth .auth-password-rules li.is-met {
+    color: var(--color-success) !important;
+}
+[data-theme="dark"] :is(.mdms-portal, .mdms-auth) :is(
+    .auth-password-rules, .settings-field-card, .setting-row, .filter-card,
+    .report-flow-details, .meter-detail-card, .utility-content
+) {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal :is(.dropdown-menu, .modal-content) {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal :is(.dropdown-item, .modal-title) { color: var(--color-text); }
+[data-theme="dark"] .mdms-portal :is(.form-control, .form-select)::placeholder,
+[data-theme="dark"] .mdms-auth :is(.form-control, .form-input)::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+}

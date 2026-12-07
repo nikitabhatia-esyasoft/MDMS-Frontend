@@ -1,0 +1,95 @@
+@page "/user/dashboard"
+@model MDMS.Web.Pages.Portal.EndUser.IndexModel
+@using System.Text.Json
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Dashboard";
+    var selectedPeriod = ViewData["Period"]?.ToString() ?? "Month";
+    var firstName = Model.Data.CustomerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+    var currency = System.Globalization.CultureInfo.GetCultureInfo("en-IN");
+}
+
+<div class="consumer-page">
+    <section class="consumer-welcome">
+        <div class="welcome-heading">
+            <div><h1>Welcome back, @firstName!</h1><p>Monitor your electricity consumption and manage your bills.</p></div>
+            <form method="get" asp-page="./Index" data-auto-submit>
+                <input type="hidden" name="period" value="@selectedPeriod" />
+                <label class="form-field">
+                    <span class="form-label">Select meter</span>
+                    <select class="form-select" name="meterId" disabled="@(Model.Meters.Length == 0)">
+                        @foreach (var meter in Model.Meters)
+                        {
+                            <option value="@meter.Id" selected="@(meter.Id == Model.Data.MeterNumber)">@meter.Id</option>
+                        }
+                    </select>
+                </label>
+                <noscript><button type="submit" class="ui-button button-secondary button-sm">Apply</button></noscript>
+            </form>
+        </div>
+        <div class="welcome-metadata">
+            <span><i class="bi bi-calendar3" aria-hidden="true"></i>@DateTime.UtcNow.AddMinutes(330).ToString("dd MMM yyyy")</span>
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i>@Model.Data.Zone</span>
+            <span><i class="bi bi-speedometer2" aria-hidden="true"></i>@(Model.Meters.Length == 0 ? "No meter" : Model.Data.MeterNumber)</span>
+            <span><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Last synced: @(Model.Data.LastSync == DateTime.MinValue ? "—" : Model.Data.LastSync.ToString("dd MMM yyyy"))</span>
+        </div>
+    </section>
+
+    @if (Model.Meters.Length == 0)
+    {
+        <div class="consumer-panel"><h2>No meters assigned</h2><p>Consumption and billing data will appear when a meter is assigned.</p></div>
+    }
+    else
+    {
+        <div class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-card-header"><span class="stat-card-label">Monthly consumption</span><span class="stat-card-icon"><i class="bi bi-lightning-charge"></i></span></div>
+                <div class="stat-card-value">@Model.Data.MonthlyConsumption.ToString("N1") kWh</div>
+                <a asp-page="./MeterData" asp-route-meterId="@Model.Data.MeterNumber" class="stat-card-link">View details</a>
+            </article>
+            <article class="stat-card">
+                <div class="stat-card-header"><span class="stat-card-label">Latest monthly bill</span><span class="stat-card-icon"><i class="bi bi-receipt"></i></span></div>
+                <div class="stat-card-value">@(Model.Data.DueDate == DateTime.MinValue ? "—" : Model.Data.CurrentBill.ToString("C2", currency))</div>
+                <p class="stat-card-hint trend-neutral">@(Model.Data.DueDate == DateTime.MinValue ? "No bill available" : $"Due {Model.Data.DueDate:dd MMM yyyy}")</p>
+                <a asp-page="./Bills" class="stat-card-link">View details</a>
+            </article>
+            <article class="stat-card">
+                <div class="stat-card-header"><span class="stat-card-label">Outstanding amount</span><span class="stat-card-icon"><i class="bi bi-wallet2"></i></span></div>
+                <div class="stat-card-value">@Model.Data.OutstandingBalance.ToString("C2", currency)</div>
+                <p class="stat-card-hint trend-neutral">Pending and overdue bills for this meter</p>
+                <a asp-page="./Bills" class="stat-card-link">View details</a>
+            </article>
+            <article class="stat-card">
+                <div class="stat-card-header"><span class="stat-card-label">Last payment</span><span class="stat-card-icon"><i class="bi bi-calendar3"></i></span></div>
+                <div class="stat-card-value">@(Model.Data.LastPaymentDate == DateTime.MinValue ? "—" : Model.Data.LastPaymentDate.ToString("dd MMM yyyy"))</div>
+                <p class="stat-card-hint trend-neutral">@(Model.Data.LastPaymentDate == DateTime.MinValue ? "No payment recorded" : Model.Data.LastPayment.ToString("C2", currency))</p>
+            </article>
+        </div>
+        <section class="consumer-panel">
+            <div class="panel-heading">
+                <h2>Electricity consumption</h2>
+                <div class="period-tabs" role="group" aria-label="Chart period">
+                    @foreach (var period in new[] { "Day", "Week", "Month", "Year" })
+                    {
+                        <a class="@(selectedPeriod == period ? "selected" : "")" asp-page="./Index" asp-route-period="@period" asp-route-meterId="@Model.Data.MeterNumber">@period</a>
+                    }
+                </div>
+            </div>
+            <div style="height: 280px"><canvas data-consumption="@JsonSerializer.Serialize(Model.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web))" role="img" aria-label="@selectedPeriod consumption chart"></canvas></div>
+        </section>
+    }
+    <section class="consumer-panel">
+        <h2>Quick actions</h2>
+        <div class="quick-actions-grid">
+            <a class="quick-action" asp-page="./Bills"><span class="quick-action-icon"><i class="bi bi-receipt"></i></span><span class="quick-action-text"><strong>View bills</strong><br /><small>Review your electricity bills</small></span><i class="bi bi-chevron-right"></i></a>
+            <a class="quick-action" asp-page="./MeterData" asp-route-meterId="@Model.Data.MeterNumber"><span class="quick-action-icon"><i class="bi bi-graph-up"></i></span><span class="quick-action-text"><strong>Meter data</strong><br /><small>Analyse meter readings</small></span><i class="bi bi-chevron-right"></i></a>
+            <a class="quick-action" asp-page="./Alerts"><span class="quick-action-icon"><i class="bi bi-bell"></i></span><span class="quick-action-text"><strong>Alerts</strong><br /><small>View account alerts</small></span><i class="bi bi-chevron-right"></i></a>
+            <a class="quick-action" asp-page="/Portal/Profile"><span class="quick-action-icon"><i class="bi bi-person"></i></span><span class="quick-action-text"><strong>My profile</strong><br /><small>Manage account preferences</small></span><i class="bi bi-chevron-right"></i></a>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/portal-analytics.js" asp-append-version="true"></script>
+}

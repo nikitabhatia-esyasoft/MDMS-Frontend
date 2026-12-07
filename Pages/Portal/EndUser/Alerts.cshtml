@@ -1,0 +1,33 @@
+@page "/user/alerts"
+@model MDMS.Web.Pages.Portal.EndUser.AlertsModel
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Alerts";
+}
+<section class="page-content">
+    <div class="page-heading"><div><h2>Notifications</h2><p>Updates about your account, bills and meter.</p></div><span class="unread-count">@Model.Data.UnreadCount unread</span></div>
+    <form method="post" asp-page="/Portal/Notifications" asp-page-handler="ReadAll" class="mb-3">
+        <input type="hidden" name="consumerAlerts" value="true" />
+        <button class="btn btn-outline-primary" type="submit">Mark all as read</button>
+    </form>
+    <div class="filter-tabs"><a class="@(Model.Data.Filter == "All" ? "selected" : "")" asp-page="/Portal/EndUser/Alerts" asp-route-filter="All">All notifications</a><a class="@(Model.Data.Filter == "Unread" ? "selected" : "")" asp-page="/Portal/EndUser/Alerts" asp-route-filter="Unread">Unread <span>@Model.Data.UnreadCount</span></a></div>
+    <section class="panel alert-list">
+        @foreach (var alert in Model.Data.Alerts)
+        {
+            <article class="alert-item @(!alert.IsRead ? "unread" : "")">
+                <div class="alert-type-icon alert-type-@alert.Type.ToLowerInvariant()"><i class="bi @(alert.Type == "Bill" ? "bi-receipt" : alert.Type == "Meter" ? "bi-speedometer2" : alert.Type == "Payment" ? "bi-check2-circle" : "bi-graph-up-arrow")"></i></div>
+                <div class="alert-copy"><div class="alert-title">@alert.Title @if (!alert.IsRead) { <span class="unread-dot" aria-label="Unread"></span> }</div><p>@alert.Message</p><small>@alert.Type · @alert.CreatedAt.ToString("dd MMM yyyy, h:mm tt")</small></div>
+                @if (alert.Type == "Bill") { <a class="table-action alert-link" asp-page="/Portal/EndUser/Bills">View bills <i class="bi bi-arrow-right"></i></a> }
+                @if (!alert.IsRead)
+                {
+                    <form method="post" asp-page="/Portal/Notifications" asp-page-handler="Read">
+                        <input type="hidden" name="consumerAlerts" value="true" />
+                        <input type="hidden" name="id" value="@alert.Id" />
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Mark as read</button>
+                    </form>
+                }
+            </article>
+        }
+        @if (Model.Data.Alerts.Count == 0) { <partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-bell-slash", Title = "No unread notifications", Description = "You are all caught up." })" /> }
+    </section>
+</section>

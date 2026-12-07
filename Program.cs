@@ -4,6 +4,29 @@ using MDMS.Web.Services.ApiClients;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AddPageRoute("/Portal/EndUser/Index", "/EndUser/Index");
+    options.Conventions.AddPageRoute("/Portal/EndUser/Bills", "/EndUser/Bills");
+    options.Conventions.AddPageRoute("/Portal/EndUser/BillDetails", "/EndUser/BillDetails/{id}");
+    options.Conventions.AddPageRoute("/Portal/EndUser/MeterData", "/EndUser/MeterData");
+    options.Conventions.AddPageRoute("/Portal/EndUser/Alerts", "/EndUser/Alerts");
+    options.Conventions.AddPageRoute("/Portal/Meter/Index", "/Meter/Index");
+    options.Conventions.AddPageRoute("/Portal/Meter/Details", "/Meter/Details/{id}");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Index", "/ZoneUser/Index");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Details", "/ZoneUser/Details/{id}");
+    options.Conventions.AddPageRoute("/Portal/Enterprise/ZoneDetails", "/Enterprise/ZoneDetails/{id}");
+    options.Conventions.AddPageRoute("/Portal/Enterprise/AuditLogs", "/Enterprise/AuditLogs");
+    options.Conventions.AddPageRoute("/Portal/EndUser/Index", "/user");
+    options.Conventions.AddPageRoute("/Portal/Zone/Dashboard", "/zone");
+    options.Conventions.AddPageRoute("/Portal/Enterprise/Dashboard", "/enterprise");
+    options.Conventions.AddPageRoute("/Portal/Meter/Index", "/meter");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Index", "/zoneuser");
+    options.Conventions.AddPageRoute("/Portal/ZoneUser/Index", "/zone/customers");
+    options.Conventions.AddPageRoute("/Portal/Profile", "/EndUser/Profile");
+    options.Conventions.AddPageRoute("/Portal/Profile", "/Zone/Profile");
+    options.Conventions.AddPageRoute("/Portal/Profile", "/Enterprise/Profile");
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
 {
@@ -15,7 +38,10 @@ builder.Services.AddHttpClient<BackendLoginClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
 });
-builder.Services.AddHttpClient<PhaseOneApiClient>(client =>
+builder.Services.AddScoped<PortalReadClient>();
+builder.Services.AddScoped<PortalChrome>();
+
+builder.Services.AddHttpClient<PhaseTwoApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
 });
@@ -34,7 +60,8 @@ else
     app.UseExceptionHandler("/utility/server-error");
 }
 
-app.UseStatusCodePagesWithReExecute("/utility/not-found");
+app.UseWhen(context => context.GetEndpoint() is null, branch =>
+    branch.UseStatusCodePagesWithReExecute("/utility/not-found"));
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -44,79 +71,45 @@ app.UseAuthorization();
 
 app.Use(async (context, next) =>
 {
-    var role = context.GetRouteValue("controller")?.ToString() switch
-    {
-        "EndUser" => "user",
-        "Zone" or "Meter" or "ZoneUser" => "zone",
-        "Enterprise" => "enterprise",
-        _ => null
-    };
-    if (role is null)
+    if (context.GetRouteValue("page")?.ToString()?.StartsWith("/Portal/", StringComparison.Ordinal) != true)
     {
         await next(context);
         return;
     }
 
     context.Response.Headers.CacheControl = "no-store";
-    if (context.User.Identity?.IsAuthenticated != true)
+    if (context.User.HasClaim("must_change_password", "true"))
     {
-        await context.ChallengeAsync();
+        context.Response.Redirect("/change-password");
         return;
     }
 
-    if (!context.User.IsInRole(role))
+    try
     {
-        await context.ForbidAsync();
-        return;
+        if (HttpMethods.IsGet(context.Request.Method) && context.GetRouteValue("page")?.ToString() != "/Portal/Session")
+        {
+            var api = context.RequestServices.GetRequiredService<PhaseTwoApiClient>();
+            using var session = await api.SendAsync(HttpMethod.Post, "auth/session/activity", null, context.RequestAborted);
+            if (session.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                session.EnsureSuccessStatusCode();
+        }
+        await next(context);
     }
-
-    if (HttpMethods.IsGet(context.Request.Method)
-        && context.Request.Headers["Sec-Fetch-Dest"] == "document"
-        && !context.Request.Query.ContainsKey("_fullPage"))
+    catch (HttpRequestException error) when (error.StatusCode == System.Net.HttpStatusCode.Unauthorized && !context.Response.HasStarted)
     {
-        context.Response.ContentType = "text/html; charset=utf-8";
-        await context.Response.WriteAsync("""
-            <!doctype html><html lang="en"><head><meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>MDMS</title><script src="/js/load-page.js" defer></script></head>
-            <body><p role="status">Loading MDMS…</p></body></html>
-            """, context.RequestAborted);
-        return;
+        await context.SignOutAsync();
+        context.Response.Redirect("/session-expired");
     }
-
-    await next(context);
 });
-
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "login",
-    pattern: "login",
-    defaults: new { controller = "Auth", action = "Login" });
-
-app.MapControllerRoute(
-    name: "forgot-password",
-    pattern: "forgot-password",
-    defaults: new { controller = "Auth", action = "ForgotPassword" });
-
-app.MapControllerRoute(
-    name: "check-email",
-    pattern: "check-email",
-    defaults: new { controller = "Auth", action = "CheckEmail" });
-
-app.MapControllerRoute(
-    name: "reset-password",
-    pattern: "reset-password/{token}",
-    defaults: new { controller = "Auth", action = "ResetPassword" });
-
-app.MapControllerRoute(
-    name: "password-updated",
-    pattern: "password-updated",
-    defaults: new { controller = "Auth", action = "PasswordUpdated" });
+app.MapRazorPages();
+app.MapGet("/", () => Results.Redirect("/login"));
+app.MapGet("/Auth/Login", () => Results.Redirect("/login"));
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Auth}/{action=Login}/{id?}")
+    pattern: "{controller}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 

@@ -4,13 +4,23 @@
 
     function applyTheme(theme) {
         root.dataset.bsTheme = theme;
+        root.dataset.theme = theme;
         document.querySelectorAll('[data-theme-toggle]').forEach(button => {
             button.setAttribute('aria-pressed', String(theme === 'dark'));
         });
     }
 
     try {
-        applyTheme(localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light');
+        const accountTheme = root.dataset.accountTheme;
+        if (accountTheme === "system") {
+            const system = window.matchMedia("(prefers-color-scheme: dark)");
+            applyTheme(system.matches ? "dark" : "light");
+            system.addEventListener("change", event => applyTheme(event.matches ? "dark" : "light"));
+        } else if (accountTheme === "dark" || accountTheme === "light") {
+            applyTheme(accountTheme);
+        } else {
+            applyTheme(localStorage.getItem(storageKey) === "dark" ? "dark" : "light");
+        }
     } catch {
         applyTheme('light');
     }

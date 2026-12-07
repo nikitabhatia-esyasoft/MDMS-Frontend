@@ -1,0 +1,44 @@
+@page "/notifications"
+@model MDMS.Web.Pages.Portal.NotificationsModel
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Notifications";
+}
+
+<section class="page-content">
+    <div class="page-heading">
+        <h2>Notifications</h2>
+        <form method="post" asp-page-handler="ReadAll"><button type="submit" class="btn btn-outline-primary">Mark all as read</button></form>
+    </div>
+    <nav class="mb-3" aria-label="Notification filters">
+        <a class="btn @(Model.Unread ? "btn-outline-primary" : "btn-primary")" asp-page="./Notifications">All</a>
+        <a class="btn @(Model.Unread ? "btn-primary" : "btn-outline-primary")" asp-page="./Notifications" asp-route-unread="true">Unread</a>
+    </nav>
+    @if (Model.Items.Length == 0)
+    {
+        <div class="panel p-3">No notifications to show.</div>
+    }
+    @foreach (var item in Model.Items)
+    {
+        <article class="panel p-3 mb-2">
+            <h3 class="h6">@item.Title @if (!item.Read) { <span class="badge text-bg-primary">Unread</span> }</h3>
+            <p>@item.Message</p>
+            <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToString("dd MMM yyyy HH:mm 'UTC'")</time>
+            @if (!item.Read)
+            {
+                <form method="post" asp-page-handler="Read" class="mt-2">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Mark as read</button>
+                </form>
+            }
+        </article>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="d-flex gap-2 mt-2" aria-label="Notification pages">
+            @if (Model.PageNumber > 1) { <a asp-page="./Notifications" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-unread="@Model.Unread">Previous</a> }
+            <span>Page @Model.PageNumber of @Model.TotalPages</span>
+            @if (Model.PageNumber < Model.TotalPages) { <a asp-page="./Notifications" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-unread="@Model.Unread">Next</a> }
+        </nav>
+    }
+</section>
