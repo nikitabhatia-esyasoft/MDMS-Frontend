@@ -142,40 +142,40 @@
     </section>
 </section>
 
-<div class="modal fade" id="reportFlowModal" tabindex="-1" aria-labelledby="reportFlowTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content report-flow-modal">
-            <div class="modal-header">
-                <div>
-                    <p class="reports-eyebrow mb-1">REPORT EXPORT</p>
-                    <h2 class="modal-title" id="reportFlowTitle">Review report setup</h2>
+@section Scripts {
+    <div class="modal fade" id="reportFlowModal" tabindex="-1" aria-labelledby="reportFlowTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content report-flow-modal">
+                <div class="modal-header">
+                    <div>
+                        <p class="reports-eyebrow mb-1">REPORT EXPORT</p>
+                        <h2 class="modal-title" id="reportFlowTitle">Review report setup</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p class="report-flow-intro">Your report will use the filters currently applied to the analytics page.</p>
-                <div class="report-flow-details">
-                    <div><span>Report</span><strong>Zone energy usage summary</strong></div>
-                    <div><span>Date range</span><strong>@Model.Data.StartDate.ToString("dd MMM yyyy") – @Model.Data.EndDate.ToString("dd MMM yyyy")</strong></div>
-                    <div><span>Meter scope</span><strong>@(Model.Data.MeterIds.Length > 0 ? $"{Model.Data.MeterIds.Length} selected" : "All zone meters")</strong></div>
-                    <div><span>Includes</span><strong>Usage trend and daily summary</strong></div>
+                <div class="modal-body">
+                    <p class="report-flow-intro">Your report will use the filters currently applied to the analytics page.</p>
+                    <div class="report-flow-details">
+                        <div><span>Report</span><strong>Zone energy usage summary</strong></div>
+                        <div><span>Date range</span><strong>@Model.Data.StartDate.ToString("dd MMM yyyy") – @Model.Data.EndDate.ToString("dd MMM yyyy")</strong></div>
+                        <div><span>Meter scope</span><strong>@(Model.Data.MeterIds.Length > 0 ? $"{Model.Data.MeterIds.Length} selected" : "All zone meters")</strong></div>
+                        <div><span>Includes</span><strong>Usage trend and daily summary</strong></div>
+                    </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                <form method="post" data-file-download asp-page="/Portal/Download" asp-route-kind="consumption" class="d-flex gap-2">
-                    <input name="from" type="hidden" value="@Model.Data.StartDate.ToString("yyyy-MM-dd")" />
-                    <input name="to" type="hidden" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" />
-                    @foreach (var meterId in Model.Data.MeterIds) { <input name="meterIds" type="hidden" value="@meterId" /> }
-                    <button class="btn btn-outline-primary" name="format" value="csv">Download CSV</button>
-                    <button class="btn btn-primary" name="format" value="pdf">Download PDF</button>
-                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    <form method="post" data-file-download asp-page="/Portal/Download" asp-route-kind="consumption" class="d-flex gap-2">
+                        <input name="from" type="hidden" value="@Model.Data.StartDate.ToString("yyyy-MM-dd")" />
+                        <input name="to" type="hidden" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" />
+                        @foreach (var meterId in Model.Data.MeterIds) { <input name="meterIds" type="hidden" value="@meterId" /> }
+                        <button class="btn btn-outline-primary" name="format" value="csv">Download CSV</button>
+                        <button class="btn btn-primary" name="format" value="pdf">Download PDF</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-@section Scripts {
     @if (Model.Data.Trend.Count > 0)
     {
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
