@@ -1,0 +1,53 @@
+﻿@page "/enterprise/permissions"
+@model MDMS.Web.Pages.Portal.Enterprise.PermissionsModel
+@{
+    ViewData["Title"] = "Permissions";
+    Layout = "_EnterpriseLayout";
+}
+<section class="consumer-panel">
+    <h1>Permissions</h1>
+    @if (TempData["PermissionMessage"] is string message)
+    {
+        <p role="status">@message</p>
+    }
+    @if (Model.Error is string error)
+    {
+        <p role="alert">@error</p>
+    }
+    @foreach (var group in Model.Rows.GroupBy(row => row.Category))
+    {
+        <h2>@group.Key</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Permission</th><th>Enterprise</th><th>Zone</th><th>Customer</th></tr></thead>
+                <tbody>
+                @foreach (var item in group)
+                {
+                    <tr>
+                        <th scope="row">@item.Label</th>
+                        <td>@(item.EnterpriseAllowed ? "Allowed" : "Denied")</td>
+                        @foreach (var entry in new[] { (Role: "zone", Allowed: item.ZoneAllowed), (Role: "user", Allowed: item.CustomerAllowed) })
+                        {
+                            <td>
+                            @if (entry.Allowed is bool allowed)
+                            {
+                                <form method="post">
+                                    <input type="hidden" name="role" value="@entry.Role" />
+                                    <input type="hidden" name="key" value="@item.Key" />
+                                    <input type="hidden" name="isAllowed" value="@((!allowed).ToString().ToLowerInvariant())" />
+                                    <button class="btn btn-outline-secondary" type="submit">@(allowed ? "Allowed – disable" : "Denied – enable")</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span>Unavailable</span>
+                            }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

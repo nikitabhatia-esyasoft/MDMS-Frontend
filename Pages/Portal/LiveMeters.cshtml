@@ -1,0 +1,34 @@
+@page "/portal/live-meters"
+@model MDMS.Web.Pages.Portal.LiveMetersModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Live meter readings";
+}
+<section class="consumer-panel">
+    <h1>Live meter readings</h1>
+    @if (Model.Error is string error) { <p role="alert">@error</p> }
+    <form method="get">
+        <label asp-for="Search">Search meter number</label>
+        <input asp-for="Search" class="form-control" />
+        <button class="btn btn-outline-secondary" type="submit">Search</button>
+    </form>
+    <label for="live-meter">Meter</label>
+    <select id="live-meter" class="form-select" data-readings-url="@Url.Page("/Portal/LiveMeters", "Readings")">
+        <option value="">Choose a meter</option>
+        @foreach (var meter in Model.Meters)
+        {
+            <option value="@meter.Id" selected="@(meter.Id == Model.MeterId)">@meter.MeterNumber @(meter.IsActive ? "" : "(inactive)")</option>
+        }
+    </select>
+    <p id="live-meter-status" role="status"></p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Timestamp</th><th>Consumption (kWh)</th><th>Cumulative reading (kWh)</th></tr></thead>
+            <tbody id="live-meter-rows"></tbody>
+        </table>
+    </div>
+</section>
+@section Scripts {
+    <script src="~/vendor/signalr/signalr.min.js" defer asp-append-version="true"></script>
+    <script src="~/js/razor-monitoring.js" defer asp-append-version="true"></script>
+}

@@ -1,0 +1,25 @@
+﻿name: mdms-razor
+
+services:
+  mdms-razor:
+    build: .
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      BackendApi__BaseUrl: ${RAZOR_BACKEND_URL:-http://mdms-api:8080/}
+      Portal__RedirectToHttps: "false"
+    ports:
+      - "127.0.0.1:${RAZOR_WEB_PORT:-5102}:8080"
+    volumes:
+      - razor_keys:/home/app/.aspnet/DataProtection-Keys
+    networks:
+      - shared
+
+networks:
+  shared:
+    external: true
+    name: ${MDMS_SHARED_NETWORK:-mdms-phase3_mdms-network}
+
+volumes:
+  razor_keys:

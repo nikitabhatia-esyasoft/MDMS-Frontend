@@ -33,6 +33,22 @@ builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
     options.LoginPath = "/login";
     options.AccessDeniedPath = "/access-denied";
     options.SlidingExpiration = false;
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/hubs"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/hubs"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 builder.Services.AddHttpClient<BackendLoginClient>(client =>
 {
@@ -44,6 +60,15 @@ builder.Services.AddScoped<PortalChrome>();
 builder.Services.AddHttpClient<PhaseTwoApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+});
+
+builder.Services.AddHttpClient("PublicBackend", client =>
+    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!));
+
+builder.Services.AddHttpClient("BackendHub", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+    client.Timeout = TimeSpan.FromMinutes(2);
 });
 
 var app = builder.Build();
@@ -60,10 +85,11 @@ else
     app.UseExceptionHandler("/utility/server-error");
 }
 
-app.UseWhen(context => context.GetEndpoint() is null, branch =>
+app.UseWhen(context => context.GetEndpoint() is null && !context.Request.Path.StartsWithSegments("/hubs"), branch =>
     branch.UseStatusCodePagesWithReExecute("/utility/not-found"));
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("Portal:RedirectToHttps", true))
+    app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
@@ -86,7 +112,9 @@ app.Use(async (context, next) =>
 
     try
     {
-        if (HttpMethods.IsGet(context.Request.Method) && context.GetRouteValue("page")?.ToString() != "/Portal/Session")
+        if (HttpMethods.IsGet(context.Request.Method)
+            && context.GetRouteValue("page")?.ToString() != "/Portal/Session"
+            && !context.Request.Headers.ContainsKey("X-MDMS-Background"))
         {
             var api = context.RequestServices.GetRequiredService<PhaseTwoApiClient>();
             using var session = await api.SendAsync(HttpMethod.Post, "auth/session/activity", null, context.RequestAborted);
@@ -104,6 +132,13 @@ app.Use(async (context, next) =>
 app.MapStaticAssets();
 
 app.MapRazorPages();
+app.MapPost("/hubs/meters/negotiate", HubRelay.ForwardAsync).RequireAuthorization();
+app.MapMethods("/hubs/meters", ["GET", "POST", "DELETE"], HubRelay.ForwardAsync)
+    .RequireAuthorization();
+app.MapPost("/hubs/commands/negotiate", HubRelay.ForwardAsync).RequireAuthorization();
+app.MapMethods("/hubs/commands", ["GET", "POST", "DELETE"], HubRelay.ForwardAsync)
+    .RequireAuthorization();
+app.MapGet("/healthz", () => Results.Ok()).AllowAnonymous();
 app.MapGet("/", () => Results.Redirect("/login"));
 app.MapGet("/Auth/Login", () => Results.Redirect("/login"));
 

@@ -1,0 +1,20 @@
+﻿@page "/verify-receipt/{receiptNumber}"
+@model MDMS.Web.Pages.Utility.VerifyReceiptModel
+@{
+    Layout = "_UtilityLayout";
+    ViewData["Title"] = "Verify receipt";
+}
+<section class="consumer-panel">
+    <h1>Receipt verification</h1>
+    @if (Model.Error is string error) { <p role="alert">@error</p> }
+    @if (Model.Data is { } receipt)
+    {
+        <dl>
+            <dt>Receipt number</dt><dd>@receipt.ReceiptNumber</dd>
+            <dt>Verification</dt><dd>@(receipt.Valid ? "Verified" : "Unverified")</dd>
+            <dt>Amount</dt><dd>@receipt.Currency @receipt.Amount.ToString("N2")</dd>
+            <dt>Status</dt><dd>@receipt.Status</dd>
+            @if (receipt.IsTestMode) { <dt>Mode</dt><dd>Test</dd> }
+        </dl>
+    }
+</section>
