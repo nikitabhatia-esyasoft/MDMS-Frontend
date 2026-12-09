@@ -31,7 +31,7 @@
         <div class="enterprise-audit-card-heading">
             <div><h2 id="audit-log-list-title">Activity history</h2><p>Filter audit records by user, status, and date range.</p></div>
         </div>
-        <div class="d-flex gap-2 mb-2">
+        <div class="enterprise-audit-export-actions">
             @foreach (var format in new[] { "csv", "pdf" })
             {
                 <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="@("audit-" + format)" asp-route-user="@Model.Data.User" asp-route-status="@Model.Data.Status" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Export @format.ToUpperInvariant()</a>
@@ -102,14 +102,11 @@
         {
             <div class="enterprise-audit-pagination">
                 <span>Showing @(((Model.Data.Page - 1) * Model.Data.PageSize) + 1)–@(Math.Min(Model.Data.Page * Model.Data.PageSize, Model.Data.TotalCount)) of @Model.Data.TotalCount</span>
-                <nav aria-label="Audit log pages"><ul class="pagination mb-0">
-                    <li class="page-item @(Model.Data.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/AuditLogs" asp-route-user="@Model.Data.User" asp-route-status="@Model.Data.Status" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")" asp-route-pageNumber="@(Model.Data.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a></li>
-                    @for (var pageNumber = 1; pageNumber <= Model.Data.TotalPages; pageNumber++)
-                    {
-                        <li class="page-item @(pageNumber == Model.Data.Page ? "active" : "")"><a class="page-link" asp-page="/Portal/Enterprise/AuditLogs" asp-route-user="@Model.Data.User" asp-route-status="@Model.Data.Status" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")" asp-route-pageNumber="@pageNumber">@pageNumber</a></li>
-                    }
-                    <li class="page-item @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/AuditLogs" asp-route-user="@Model.Data.User" asp-route-status="@Model.Data.Status" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")" asp-route-pageNumber="@(Model.Data.Page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a></li>
-                </ul></nav>
+                <nav class="pagination-summary" aria-label="Audit log pages">
+                    <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page <= 1 ? "disabled" : "")" aria-label="Previous page" aria-disabled="@(Model.Data.Page <= 1)" tabindex="@(Model.Data.Page <= 1 ? "-1" : null)" asp-page="/Portal/Enterprise/AuditLogs" asp-route-user="@Model.Data.User" asp-route-status="@Model.Data.Status" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")" asp-route-pageNumber="@(Model.Data.Page - 1)">Previous</a>
+                    <span>Page <strong>@Model.Data.Page</strong> of <strong>@Model.Data.TotalPages</strong></span>
+                    <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")" aria-label="Next page" aria-disabled="@(Model.Data.Page >= Model.Data.TotalPages)" tabindex="@(Model.Data.Page >= Model.Data.TotalPages ? "-1" : null)" asp-page="/Portal/Enterprise/AuditLogs" asp-route-user="@Model.Data.User" asp-route-status="@Model.Data.Status" asp-route-startDate="@Model.Data.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")" asp-route-pageNumber="@(Model.Data.Page + 1)">Next</a>
+                </nav>
             </div>
         }
     </section>

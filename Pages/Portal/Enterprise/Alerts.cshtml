@@ -107,14 +107,11 @@
         {
             <div class="alerts-pagination">
                 <span>Showing @(((Model.Data.Page - 1) * Model.Data.PageSize) + 1)–@(Math.Min(Model.Data.Page * Model.Data.PageSize, Model.Data.TotalCount)) of @Model.Data.TotalCount</span>
-                <nav aria-label="Enterprise alert list pages"><ul class="pagination mb-0">
-                    <li class="page-item @(Model.Data.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Alerts" asp-route-zone="@Model.Data.Zone" asp-route-severity="@Model.Data.Severity" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a></li>
-                    @for (var pageNumber = 1; pageNumber <= Model.Data.TotalPages; pageNumber++)
-                    {
-                        <li class="page-item @(pageNumber == Model.Data.Page ? "active" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Alerts" asp-route-zone="@Model.Data.Zone" asp-route-severity="@Model.Data.Severity" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@pageNumber">@pageNumber</a></li>
-                    }
-                    <li class="page-item @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")"><a class="page-link" asp-page="/Portal/Enterprise/Alerts" asp-route-zone="@Model.Data.Zone" asp-route-severity="@Model.Data.Severity" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a></li>
-                </ul></nav>
+                <nav class="pagination-summary" aria-label="Enterprise alert list pages">
+                    <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page <= 1 ? "disabled" : "")" aria-label="Previous page" aria-disabled="@(Model.Data.Page <= 1)" tabindex="@(Model.Data.Page <= 1 ? "-1" : null)" asp-page="/Portal/Enterprise/Alerts" asp-route-zone="@Model.Data.Zone" asp-route-severity="@Model.Data.Severity" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page - 1)">Previous</a>
+                    <span>Page <strong>@Model.Data.Page</strong> of <strong>@Model.Data.TotalPages</strong></span>
+                    <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")" aria-label="Next page" aria-disabled="@(Model.Data.Page >= Model.Data.TotalPages)" tabindex="@(Model.Data.Page >= Model.Data.TotalPages ? "-1" : null)" asp-page="/Portal/Enterprise/Alerts" asp-route-zone="@Model.Data.Zone" asp-route-severity="@Model.Data.Severity" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page + 1)">Next</a>
+                </nav>
             </div>
         }
     </section>

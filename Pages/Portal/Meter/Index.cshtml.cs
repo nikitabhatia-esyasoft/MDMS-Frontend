@@ -10,9 +10,16 @@ public sealed class IndexModel(PortalReadClient api) : MeterPageModel(api)
 {
     public MDMS.Web.ViewModels.Meter.MeterManagementViewModel Data { get; private set; } = default!;
 
+    public string? ZoneName { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(string? search, string? status, int pageNumber = 1, CancellationToken ct = default)
     {
-        var filtered = (await ReadApi.ListAsync<PreviewMeter>("zone", "meters", ct)).Select(Map);
+        var metersTask = ReadApi.ListAsync<PreviewMeter>("zone", "meters", ct);
+        var zoneNameTask = GetZoneNameAsync(ct);
+        await Task.WhenAll(metersTask, zoneNameTask);
+        ZoneName = await zoneNameTask;
+
+        var filtered = (await metersTask).Select(Map);
         if (!string.IsNullOrWhiteSpace(search))
         {
             filtered = filtered.Where(meter =>

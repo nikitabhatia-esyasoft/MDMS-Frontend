@@ -34,7 +34,7 @@
             </div>
             @if (!Model.Committed && result.Rows.Length > 0 && result.Rows.All(row => row.Errors.Length == 0))
             {
-                <form method="post" asp-page-handler="Commit" asp-route-kind="@Model.Kind">
+                <form method="post" asp-page-handler="Commit" asp-route-kind="@Model.Kind" class="mt-3">
                     <input type="hidden" name="Csv" value="@Model.Csv" />
                     <button class="btn btn-primary" type="submit">Import @result.Rows.Length row(s)</button>
                 </form>

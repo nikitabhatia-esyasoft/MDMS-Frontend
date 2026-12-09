@@ -103,22 +103,27 @@
                 const zones = @Html.Raw(JsonSerializer.Serialize(Model.Data.ZoneComparisons, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
                 const canvas = document.getElementById('enterpriseConsumptionComparisonChart');
                 if (!canvas || typeof Chart === 'undefined') return;
+                const darkMode = document.documentElement.dataset.theme === 'dark';
+                const legendColor = darkMode ? '#cbd5e1' : '#64758b';
+                const tickColor = darkMode ? '#b9c7d8' : '#788697';
+                const gridColor = darkMode ? '#475569' : '#e7ebf0';
+
                 new Chart(canvas, {
                     type: 'bar',
                     data: {
                         labels: zones.map(zone => zone.zoneName),
                         datasets: [
-                            { label: '@Model.Data.CurrentPeriodLabel', data: zones.map(zone => zone.currentKwh), backgroundColor: '#1c6da8', hoverBackgroundColor: '#59b5ed', borderRadius: 5, maxBarThickness: 34 },
-                            { label: '@Model.Data.PreviousPeriodLabel', data: zones.map(zone => zone.previousKwh), backgroundColor: '#cbd5e1', hoverBackgroundColor: '#aebdcd', borderRadius: 5, maxBarThickness: 34 }
+                            { label: '@Model.Data.CurrentPeriodLabel', data: zones.map(zone => zone.currentKwh), backgroundColor: darkMode ? '#60a5fa' : '#1c6da8', hoverBackgroundColor: darkMode ? '#93c5fd' : '#59b5ed', borderRadius: 5, maxBarThickness: 34 },
+                            { label: '@Model.Data.PreviousPeriodLabel', data: zones.map(zone => zone.previousKwh), backgroundColor: darkMode ? '#64748b' : '#cbd5e1', hoverBackgroundColor: darkMode ? '#94a3b8' : '#aebdcd', borderRadius: 5, maxBarThickness: 34 }
                         ]
                     },
                     options: {
                         maintainAspectRatio: false,
                         interaction: { intersect: false, mode: 'index' },
-                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 9, boxHeight: 9, color: '#64758b', padding: 18 } } },
+                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 9, boxHeight: 9, color: legendColor, padding: 18 } } },
                         scales: {
-                            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#788697' } },
-                            y: { beginAtZero: true, border: { display: false }, grid: { color: '#e7ebf0' }, ticks: { color: '#788697', callback: value => `${value.toLocaleString()} kWh` } }
+                            x: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor } },
+                            y: { beginAtZero: true, border: { display: false }, grid: { color: gridColor }, ticks: { color: tickColor, callback: value => `${value.toLocaleString()} kWh` } }
                         }
                     }
                 });

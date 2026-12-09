@@ -5,7 +5,7 @@
   --color-primary-hover: #1d4ed8;
   --color-on-primary: #ffffff;
 
-  --color-background: #f5f7fb;
+  --color-background: #f4f7fb;
   --color-surface: #ffffff;
   --color-surface-hover: #f1f5f9;
 
@@ -33,8 +33,9 @@
   --color-chart-secondary: #0d9488;
   --color-chart-grid: #e2e8f0;
 
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.035);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.16);
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -47,7 +48,10 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
 
   --transition-fast: 150ms ease;
   --transition-normal: 200ms ease;

@@ -39,11 +39,11 @@
             </table>
         </div>
         <div class="pagination-row">
-            <span>Page @Model.Data.Page of @Model.Data.TotalPages</span>
-            <div class="d-flex gap-2">
-                <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page <= 1 ? "disabled" : "")" asp-page="/Portal/EndUser/Bills" asp-route-status="@Model.Data.StatusFilter" asp-route-pageNumber="@(Model.Data.Page - 1)">Previous</a>
-                <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")" asp-page="/Portal/EndUser/Bills" asp-route-status="@Model.Data.StatusFilter" asp-route-pageNumber="@(Model.Data.Page + 1)">Next</a>
-            </div>
+            <nav class="pagination-summary" aria-label="Bill pages">
+                <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page <= 1 ? "disabled" : "")" aria-label="Previous page" aria-disabled="@(Model.Data.Page <= 1)" tabindex="@(Model.Data.Page <= 1 ? "-1" : null)" asp-page="/Portal/EndUser/Bills" asp-route-status="@Model.Data.StatusFilter" asp-route-pageNumber="@(Model.Data.Page - 1)">Previous</a>
+                <span>Page <strong>@Model.Data.Page</strong> of <strong>@Model.Data.TotalPages</strong></span>
+                <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")" aria-label="Next page" aria-disabled="@(Model.Data.Page >= Model.Data.TotalPages)" tabindex="@(Model.Data.Page >= Model.Data.TotalPages ? "-1" : null)" asp-page="/Portal/EndUser/Bills" asp-route-status="@Model.Data.StatusFilter" asp-route-pageNumber="@(Model.Data.Page + 1)">Next</a>
+            </nav>
         </div>
     </section>
 </section>

@@ -25,6 +25,37 @@ body.mdms-portal { min-width: 0; min-height: 0; }
     }
 }
 .mdms-portal .app-layout .sidebar { min-height: 0; }
+.mdms-portal .app-header {
+    box-shadow: 0 1px 8px rgba(15, 23, 42, 0.025);
+}
+.mdms-portal .main-content {
+    padding: 28px 32px 40px;
+}
+.mdms-portal .main-content > section,
+.mdms-portal .main-content > div:not(.stats-grid):not(.enterprise-dashboard-grid) {
+    min-width: 0;
+}
+.mdms-portal .sidebar {
+    padding: 18px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+}
+.mdms-portal .sidebar::-webkit-scrollbar {
+    width: 3px;
+}
+.mdms-portal .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.mdms-portal .sidebar::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--color-border);
+}
+.mdms-portal .sidebar-role {
+    padding: 10px 12px 16px;
+}
+.mdms-portal .sidebar-link {
+    min-height: 48px;
+}
 .mdms-portal .main-content :is(.table-responsive, .table-scroll) {
     max-width: 100%;
     overscroll-behavior-x: contain;
@@ -197,4 +228,784 @@ body.mdms-portal { min-width: 0; min-height: 0; }
 [data-theme="dark"] .mdms-auth :is(.form-control, .form-input)::placeholder {
     color: var(--color-text-muted);
     opacity: 1;
+}
+
+/* Shared presentation refinements for Razor portal pages. */
+.mdms-portal {
+    line-height: 1.5;
+}
+.mdms-portal .main-content {
+    scroll-padding-block: 24px;
+}
+.mdms-portal .main-content :is(.page-header, .page-heading, .enterprise-users-heading,
+    .enterprise-meters-heading, .enterprise-zones-heading, .enterprise-reports-heading,
+    .enterprise-alerts-heading, .enterprise-audit-heading, .enterprise-settings-heading,
+    .enterprise-zone-detail-heading, .zone-heading) {
+    margin-bottom: 24px;
+}
+.mdms-portal .main-content :is(.page-header-content h1, .page-heading h1, .page-heading h2,
+    .enterprise-users-heading h1, .enterprise-meters-heading h1, .enterprise-zones-heading h1,
+    .enterprise-reports-heading h1, .enterprise-alerts-heading h1, .enterprise-audit-heading h1,
+    .enterprise-settings-heading h1, .enterprise-zone-detail-heading h1) {
+    letter-spacing: -0.02em;
+}
+.mdms-portal .main-content :is(.page-header-content p, .page-heading p, .enterprise-subtitle) {
+    line-height: 1.65;
+}
+.mdms-portal .stats-grid {
+    gap: 16px;
+}
+.mdms-portal .stat-card {
+    min-height: 154px;
+}
+.mdms-portal .main-content :is(.panel, .enterprise-panel, .zone-chart-card,
+    .meter-history-card, .meter-table-card, .customer-table-card,
+    .enterprise-zones-card, .enterprise-users-table-card, .enterprise-user-chart-card,
+    .reports-panel, .settings-section-card, .summary-card, .alerts-metric-card,
+    .enterprise-meter-table-card, .enterprise-report-card, .enterprise-audit-card,
+    .enterprise-settings-section, .enterprise-zone-records-card) {
+    overflow: hidden;
+}
+.mdms-portal .main-content :is(.enterprise-panel-heading, .enterprise-user-chart-heading,
+    .enterprise-users-table-heading, .enterprise-meter-list-heading,
+    .enterprise-zones-table-heading, .enterprise-alerts-header, .enterprise-audit-heading,
+    .enterprise-reports-heading, .reports-heading, .zone-chart-header, .panel-heading) {
+    padding-block: 2px 4px;
+}
+.mdms-portal .main-content .enterprise-meter-table-card .enterprise-meter-list-heading {
+    padding-top: 20px;
+}
+.mdms-portal .main-content .enterprise-users-table-card .enterprise-users-table-heading {
+    padding-top: 20px;
+}
+.mdms-portal .main-content :is(.enterprise-dashboard-grid, .enterprise-overview,
+    .consumer-dashboard-grid, .zone-dashboard-grid) {
+    gap: 20px;
+}
+.mdms-portal .ui-button,
+.mdms-portal .btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    line-height: 1.25;
+    font-weight: 600;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+.mdms-portal .btn-sm,
+.mdms-portal .button-sm {
+    min-height: 36px;
+    padding: 7px 12px;
+}
+.mdms-portal .btn-lg,
+.mdms-portal .button-lg {
+    min-height: 48px;
+    padding: 12px 20px;
+}
+.mdms-portal .btn.meter-row-action,
+.mdms-portal .btn.customer-row-action,
+.mdms-portal .btn.enterprise-zone-row-action {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+}
+.mdms-portal .ui-button:not(:disabled):active,
+.mdms-portal .btn:not(:disabled):active {
+    transform: translateY(1px);
+}
+.mdms-portal .main-content :is(.form-control, .form-select) {
+    min-height: 42px;
+    padding: 9px 12px;
+    line-height: 1.35;
+    box-shadow: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+.mdms-portal .main-content select.form-select:not([multiple]) {
+    padding-right: 2.75rem;
+    background-position: right 0.85rem center;
+}
+.mdms-portal .main-content :is(.form-control, .form-select):focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.mdms-portal .main-content textarea.form-control {
+    min-height: 96px;
+    resize: vertical;
+}
+.mdms-portal .main-content .form-control::placeholder,
+.mdms-portal .main-content .form-select::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.82;
+}
+.mdms-portal .main-content .table-responsive {
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    -webkit-overflow-scrolling: touch;
+}
+.mdms-portal .main-content .table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+.mdms-portal .main-content .table thead th {
+    height: 46px;
+    padding: 12px 14px;
+    border-bottom-width: 1px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.mdms-portal .main-content .table td {
+    padding: 13px 14px;
+    border-color: var(--color-border);
+    vertical-align: middle;
+}
+.mdms-portal .main-content .table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+.mdms-portal .main-content .table tbody tr:hover {
+    background: var(--color-surface-hover);
+}
+.mdms-portal .main-content .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.mdms-portal .main-content :is(.modal-content, .dropdown-menu) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+.mdms-portal .main-content .modal-header,
+.mdms-portal .main-content .modal-footer {
+    padding: 18px 20px;
+}
+.mdms-portal .main-content .modal-body {
+    padding: 20px;
+}
+.mdms-portal .main-content .dropdown-item {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+}
+.mdms-portal .main-content .alert {
+    border-radius: var(--radius-md);
+}
+.mdms-portal .portal-toast {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 1080;
+    width: 420px;
+    max-width: calc(100vw - 48px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    box-shadow: var(--shadow-md);
+    transition: opacity 180ms ease, transform 180ms ease;
+    animation: portal-toast-enter 180ms ease-out both;
+}
+.mdms-portal .portal-toast-message {
+    min-width: 0;
+}
+.mdms-portal .portal-toast .btn-close {
+    flex: 0 0 auto;
+    padding: 8px;
+}
+.mdms-portal .portal-toast.is-dismissing {
+    opacity: 0;
+    transform: translateX(12px);
+    pointer-events: none;
+}
+@keyframes portal-toast-enter {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+[data-theme="dark"] .mdms-portal .portal-toast {
+    color: var(--color-success);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-bg);
+}
+[data-theme="dark"] .mdms-portal .portal-toast-message {
+    color: var(--color-success);
+}
+.mdms-portal .main-content :is(.nav-tabs, .tabs-container) {
+    gap: 4px;
+}
+.mdms-portal .main-content .nav-tabs .nav-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+.mdms-portal .main-content .nav-tabs .nav-link.active {
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.mdms-portal .main-content :is(.meter-filter-bar, .enterprise-meter-filter-bar,
+    .enterprise-filters, .zone-filters, .consumer-filters) {
+    row-gap: 12px;
+}
+.mdms-portal .main-content :is(.profile-fields, .enterprise-fields) {
+    row-gap: 18px;
+    column-gap: 16px;
+}
+.mdms-portal .main-content :is(.pagination, .meter-pagination, .enterprise-zone-table-footer) {
+    min-height: 64px;
+    padding: 14px 16px;
+}
+.mdms-portal .main-content .pagination-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.mdms-portal .main-content .pagination-row > .pagination-summary {
+    flex: 1;
+}
+.mdms-portal .main-content .pagination-summary > .btn {
+    min-width: 84px;
+}
+.mdms-portal .main-content .pagination-summary > span {
+    min-width: 100px;
+    color: var(--color-text-secondary);
+    font-size: .875rem;
+    text-align: center;
+    white-space: nowrap;
+}
+.mdms-portal .main-content .page-item .page-link {
+    min-width: 38px;
+    height: 38px;
+    display: inline-grid;
+    place-items: center;
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+}
+.mdms-portal .main-content .page-item.active .page-link {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+.mdms-portal .main-content :is(.status-badge, .enterprise-zone-status,
+    .meter-status-badge, .enterprise-role-chip) {
+    min-height: 26px;
+}
+.mdms-portal .main-content .full-field:has(> .btn) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 992px) {
+    .mdms-portal .main-content {
+        padding: 22px 24px 32px;
+    }
+    .mdms-portal .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 768px) {
+    .mdms-portal .app-header {
+        height: 64px;
+    }
+    .mdms-portal .sidebar-wrapper,
+    .mdms-portal .sidebar-overlay {
+        top: 64px;
+    }
+    .mdms-portal .main-content {
+        padding: 18px 16px 28px;
+    }
+    .mdms-portal .portal-toast {
+        top: 76px;
+        right: 16px;
+        max-width: calc(100vw - 32px);
+    }
+    .mdms-portal .main-content :is(.page-header, .page-heading) {
+        margin-bottom: 20px;
+    }
+    .mdms-portal .main-content :is(.page-header-content h1, .page-heading h1, .page-heading h2) {
+        font-size: 22px;
+    }
+    .mdms-portal .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .mdms-portal .stat-card {
+        min-height: 138px;
+        padding: 16px;
+    }
+    .mdms-portal .main-content :is(.enterprise-dashboard-grid, .enterprise-overview) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mdms-portal .main-content :is(.enterprise-panel-heading, .enterprise-user-chart-heading) {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .mdms-portal .main-content :is(.modal-dialog) {
+        margin: 12px;
+    }
+    .mdms-portal .main-content .table td,
+    .mdms-portal .main-content .table thead th {
+        padding-inline: 12px;
+    }
+}
+@media (max-width: 560px) {
+    .mdms-portal .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mdms-portal .main-content .page-header-actions {
+        width: 100%;
+    }
+    .mdms-portal .main-content .page-header-actions :is(.ui-button, .btn) {
+        flex: 1 1 auto;
+    }
+    .mdms-portal .main-content :is(.enterprise-meter-list-heading,
+        .enterprise-users-table-heading, .enterprise-zones-table-heading) {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .mdms-portal .main-content :is(.pagination, .meter-pagination) {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .consumer-panel, .consumer-welcome, .profile-card, .profile-summary,
+    .profile-password-rules, .profile-note, .notification-item, .notification-setting,
+    .quick-action, .enterprise-filters, .zone-panel,
+    .meter-detail-card, .enterprise-zone-description-card, .report-flow-details,
+    .filter-card, .card, .data-table-card
+) {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content > section {
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(p, small, label, dt) {
+    color: #b9c7d8;
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(h1, h2, h3, h4, h5, h6, strong, dd) {
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(
+    [class$="-value"], [class$="-name"], [class$="-title"], [class$="-reading"], [class$="-id"]
+) {
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(
+    [class$="-label"], [class$="-subtitle"], [class$="-description"], [class$="-footnote"],
+    [class$="-subtext"], [class$="-subline"], [class$="-meta"], [class$="-help"],
+    [class$="-kicker"], [class$="-eyebrow"], [class$="-unit"],
+    [class$="-count"]:not(.unread-count),
+    [class$="-email"], [class$="-phone"], [class$="-time"]
+):not(a) {
+    color: #b9c7d8;
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(
+    [class$="-value"], .summary-value
+) :is(span, small) {
+    color: #b9c7d8;
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(.text-danger, .field-validation-error, .input-validation-error) {
+    color: var(--color-danger) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-success {
+    color: var(--color-success);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-bg);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-success p {
+    color: var(--color-success);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-danger {
+    color: var(--color-danger);
+    background-color: var(--color-danger-bg);
+    border-color: var(--color-danger-bg);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-danger p {
+    color: var(--color-danger);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-warning {
+    color: var(--color-warning);
+    background-color: var(--color-warning-bg);
+    border-color: var(--color-warning-bg);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-warning p {
+    color: var(--color-warning);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-info {
+    color: var(--color-info);
+    background-color: var(--color-info-bg);
+    border-color: var(--color-info-bg);
+}
+[data-theme="dark"] .mdms-portal .main-content > section .alert-info p {
+    color: var(--color-info);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .data-table, .meter-table, .customer-table, .customer-associated-table,
+    .enterprise-zone-table, .enterprise-zone-detail-table, .enterprise-zone-users-table,
+    .enterprise-users-table, .meter-readings-table
+) {
+    --bs-table-color: var(--color-text-secondary);
+    --bs-table-bg: var(--color-surface);
+    --bs-table-border-color: var(--color-border);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .data-table, .meter-table, .customer-table, .customer-associated-table,
+    .enterprise-zone-table, .enterprise-zone-detail-table, .enterprise-zone-users-table,
+    .enterprise-users-table, .meter-readings-table
+) thead th {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+    color: #b9c7d8;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .data-table, .meter-table, .customer-table, .customer-associated-table,
+    .enterprise-zone-table, .enterprise-zone-detail-table, .enterprise-zone-users-table,
+    .enterprise-users-table, .meter-readings-table
+) tbody td {
+    border-color: var(--color-border);
+    color: var(--color-text-secondary) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .data-table, .meter-table, .customer-table, .customer-associated-table,
+    .enterprise-zone-table, .enterprise-zone-detail-table, .enterprise-zone-users-table,
+    .enterprise-users-table, .meter-readings-table
+) tbody td strong {
+    color: var(--color-text) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .summary-value, .summary-card strong, .zone-stat-value, .enterprise-stat-card strong,
+    .enterprise-zone-summary strong, .enterprise-zone-detail-stat strong,
+    .enterprise-user-summary-card strong, .enterprise-user-chart-center strong,
+    .enterprise-user-chart-legend strong, .enterprise-report-summary-card strong,
+    .reports-summary-card strong, .customer-profile-card strong, .meter-detail-card strong,
+    .meter-usage-total strong, .enterprise-meter-list-heading strong,
+    .enterprise-zone-detail-grid dd
+) {
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(strong.is-up, .is-up) {
+    color: #fbbf24;
+}
+[data-theme="dark"] .mdms-portal .main-content > section :is(strong.is-down, .is-down) {
+    color: #4ade80;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .table-subtext, .meter-subline, .meter-reading-cell span, .customer-reading span,
+    .summary-top, .summary-foot, .summary-value small, .record-count, .pagination-row,
+    .meter-results-meta, .customer-table-meta, .meter-pagination, .customer-pagination,
+    .enterprise-zone-table-footer, .enterprise-zone-detail-grid dt,
+    .enterprise-user-chart-center span, .enterprise-user-chart-legend small,
+    .enterprise-report-summary-card em, .reports-summary-card em,
+    .profile-identity span, .settings-field-help, .pagination-summary > span
+) {
+    color: #b9c7d8 !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(.unread-count, .filter-tabs a span) {
+    background-color: var(--color-info-bg);
+    color: var(--color-info);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-zone-summary span, .enterprise-user-summary-card > div > span,
+    .enterprise-user-chart-legend > div > span:nth-child(2),
+    .enterprise-report-summary-card strong span, .reports-summary-card > div:last-child span,
+    .zone-chart-summary span, .zone-chart-empty, .meter-empty-state,
+    .customer-empty-state, .enterprise-empty-state, .enterprise-zone-empty,
+    .enterprise-zone-detail-empty, .customer-associated-empty, .meter-readings-empty,
+    .meter-history-empty
+) {
+    color: #b9c7d8 !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-zone-summary > div, .enterprise-zones-card,
+    .enterprise-zone-detail-stat, .enterprise-zone-records-card,
+    .enterprise-zone-description-card
+) {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-zone-name, .enterprise-admin-cell, .enterprise-meter-count,
+    .enterprise-zone-row-action, .enterprise-zone-user-name,
+    .enterprise-zone-details-heading .enterprise-subtitle strong,
+    .enterprise-zone-tab-intro h3, .enterprise-zone-description-card h2
+) {
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-zone-detail-stat small, .enterprise-zone-detail-stat > div > span,
+    .enterprise-zone-records-heading p, .enterprise-zone-tab-intro p,
+    .enterprise-zone-tab-intro > span, .enterprise-zone-description-card p
+) {
+    color: var(--color-text-muted);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-detail-table .text-dark,
+[data-theme="dark"] .mdms-portal .main-content .enterprise-reading-value {
+    color: var(--color-text) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-zone-icon, .enterprise-admin-avatar, .enterprise-zone-description-icon
+) {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(.enterprise-zone-icon, .enterprise-zone-description-icon) {
+    color: var(--color-primary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-reading-value small {
+    color: var(--color-text-muted);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-tabs {
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-tabs .nav-link {
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-tabs .nav-link.active {
+    color: var(--color-primary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-tabs .nav-link > span {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-role-chip {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-role-chip.is-admin {
+    background-color: var(--color-info-bg);
+    color: var(--color-info);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-status.is-active {
+    background-color: #052e16;
+    color: #4ade80;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-status.is-inactive {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-status.is-pending {
+    background-color: #422006;
+    color: #fbbf24;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-row-action:hover,
+[data-theme="dark"] .mdms-portal .main-content .enterprise-zone-row-action[aria-expanded="true"] {
+    border-color: var(--color-border);
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-users-filters {
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-users-tabs {
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-users-tabs .nav-link {
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-users-tabs .nav-link.active {
+    color: var(--color-primary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-users-tabs .nav-link > span {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-user-row-action {
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-user-row-action:hover,
+[data-theme="dark"] .mdms-portal .main-content .enterprise-user-row-action[aria-expanded="true"] {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-settings-notification-row {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-settings-notification-row .form-check-input {
+    background-color: var(--color-surface);
+    border-color: var(--color-text-muted);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-settings-notification-row .form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .reports-filter-card, .reports-summary-card, .reports-panel,
+    .enterprise-report-filter, .enterprise-report-summary-card, .enterprise-report-card
+) {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-reports-heading h1, .reports-heading h1,
+    .enterprise-report-filter-label strong, .enterprise-report-filter-controls label,
+    .enterprise-report-card-heading h2, .enterprise-report-zone-name,
+    .enterprise-report-value, .reports-filter-title, .reports-panel-heading h2,
+    .reports-summary-table tbody td:first-child strong
+) {
+    color: var(--color-text) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-report-filter-label small, .enterprise-report-summary-card small,
+    .enterprise-report-summary-card em, .enterprise-report-card-heading p,
+    .enterprise-report-unit, .enterprise-report-table thead th,
+    .enterprise-report-table tbody td, .enterprise-report-table td small,
+    .reports-filter-field label, .reports-summary-card span,
+    .reports-summary-card strong small, .reports-summary-card em,
+    .reports-panel-heading p:not(.reports-eyebrow), .reports-filter-chip,
+    .reports-summary-table thead th, .reports-summary-table tbody td,
+    .reports-summary-table tbody td small, .reports-empty-state,
+    .reports-table-empty
+) {
+    color: var(--color-text-secondary) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-report-filter-controls .form-select,
+    .reports-filter-field .form-control, .reports-filter-field .form-select
+) {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .enterprise-report-filter-icon, .enterprise-report-unit, .reports-filter-chip
+) {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-summary-icon {
+    background-color: var(--color-surface-hover);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-summary-icon.is-blue {
+    color: #93c5fd;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-summary-icon.is-slate {
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-summary-icon.is-green {
+    color: var(--color-success);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .reports-summary-icon.icon-blue, .reports-summary-icon.icon-purple,
+    .reports-summary-icon.icon-green, .enterprise-report-zone-name > span
+) {
+    background-color: var(--color-surface-hover);
+    color: var(--color-primary);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .reports-summary-table, .enterprise-report-table
+) thead th {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .reports-summary-table, .enterprise-report-table
+) tbody td {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+[data-theme="dark"] .mdms-portal .main-content .reports-usage-value,
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-value {
+    color: var(--color-text) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .reports-change.is-up, .enterprise-report-summary-card .is-up,
+    .enterprise-report-table tbody td.is-up
+) {
+    color: #fbbf24 !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .reports-change.is-down, .enterprise-report-summary-card .is-down,
+    .enterprise-report-table tbody td.is-down
+) {
+    color: #4ade80 !important;
+}
+[data-theme="dark"] .mdms-portal .main-content .reports-change.is-flat,
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-table tbody td.is-flat {
+    color: var(--color-text-muted) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-change.is-up {
+    background-color: #422006;
+    color: #fbbf24;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-change.is-down {
+    background-color: #052e16;
+    color: #4ade80;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-report-change.is-flat {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+}
+[data-theme="dark"] .mdms-portal .main-content .amount,
+[data-theme="dark"] .mdms-portal .main-content .meter-reading-cell,
+[data-theme="dark"] .mdms-portal .main-content .customer-reading,
+[data-theme="dark"] .mdms-portal .main-content .enterprise-reading-value {
+    color: var(--color-text) !important;
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .meter-search-box, .customer-search-box, .enterprise-zone-search
+) {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text-muted);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .meter-search-box, .customer-search-box, .enterprise-zone-search
+) input {
+    background-color: transparent;
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(
+    .meter-search-box, .customer-search-box, .enterprise-zone-search
+) input::placeholder {
+    color: var(--color-text-muted);
+}
+[data-theme="dark"] .mdms-portal .main-content .meter-owner-cell {
+    color: var(--color-text);
+}
+[data-theme="dark"] .mdms-portal .main-content .meter-owner-avatar {
+    background-color: var(--color-info-bg);
+    color: var(--color-info);
+}
+[data-theme="dark"] .mdms-portal .main-content :is(.enterprise-preview-note, .zone-preview-note) {
+    background: #1e3a5f;
+    border-color: #315784;
+    color: #dbeafe;
+}
+[data-theme="dark"] .mdms-portal .main-content .enterprise-validation-summary {
+    background: #482b32;
+    border-color: #75424a;
+    color: #fecaca;
+}
+[data-theme="dark"] .mdms-portal .main-content a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) {
+    color: var(--mdms-link);
+}
+[data-theme="dark"] .mdms-portal .main-content a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):hover {
+    color: #bfdbfe;
 }

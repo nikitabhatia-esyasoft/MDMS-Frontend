@@ -45,7 +45,7 @@
                 <form method="post" asp-page-handler="Notifications">
                     <label class="setting-row">Email notifications<input class="form-check-input" type="checkbox" name="emailNotifications" value="true" checked="@(Model.Profile.Notifications.Any(item => item.Name == "Email" && item.Enabled))" /></label>
                     <label class="setting-row">SMS notifications<input class="form-check-input" type="checkbox" name="smsNotifications" value="true" checked="@(Model.Profile.Notifications.Any(item => item.Name == "SMS" && item.Enabled))" /></label>
-                    <button class="btn btn-primary" type="submit">Save preferences</button>
+                    <button class="btn btn-primary mt-3" type="submit">Save preferences</button>
                 </form>
                 <form method="post" asp-page-handler="TestSms" class="mt-3">
                     <button class="btn btn-outline-primary" type="submit">Send test SMS</button>

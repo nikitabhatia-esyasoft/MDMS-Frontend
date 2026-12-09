@@ -19,7 +19,7 @@
     </div>
 
     <div class="meter-table-card">
-        <div class="d-flex gap-2 mb-2">
+        <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status">Export CSV</a>
             <a class="btn btn-outline-primary" asp-page="/Portal/Import" asp-route-kind="meters">Import CSV</a>
             <form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
@@ -48,7 +48,7 @@
 
         <div class="meter-results-meta">
             <span><strong>@Model.Data.TotalCount</strong> meters found</span>
-            <span class="meter-zone-label"><i class="bi bi-geo-alt me-1"></i>North Zone</span>
+            <span class="meter-zone-label"><i class="bi bi-geo-alt me-1"></i>@(Model.ZoneName ?? "your zone")</span>
         </div>
 
         <div class="table-responsive">
@@ -126,21 +126,10 @@
         {
             <div class="meter-pagination">
                 <span>Showing @(((Model.Data.Page - 1) * Model.Data.PageSize) + 1)–@(Math.Min(Model.Data.Page * Model.Data.PageSize, Model.Data.TotalCount)) of @Model.Data.TotalCount</span>
-                <nav aria-label="Meter list pages">
-                    <ul class="pagination mb-0">
-                        <li class="page-item @(Model.Data.Page <= 1 ? "disabled" : "")">
-                            <a class="page-link" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
-                        </li>
-                        @for (var pageNumber = 1; pageNumber <= Model.Data.TotalPages; pageNumber++)
-                        {
-                            <li class="page-item @(pageNumber == Model.Data.Page ? "active" : "")">
-                                <a class="page-link" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@pageNumber"> @pageNumber </a>
-                            </li>
-                        }
-                        <li class="page-item @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")">
-                            <a class="page-link" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
-                        </li>
-                    </ul>
+                <nav class="pagination-summary" aria-label="Meter list pages">
+                    <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page <= 1 ? "disabled" : "")" aria-label="Previous page" aria-disabled="@(Model.Data.Page <= 1)" tabindex="@(Model.Data.Page <= 1 ? "-1" : null)" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page - 1)">Previous</a>
+                    <span>Page <strong>@Model.Data.Page</strong> of <strong>@Model.Data.TotalPages</strong></span>
+                    <a class="btn btn-outline-secondary btn-sm @(Model.Data.Page >= Model.Data.TotalPages ? "disabled" : "")" aria-label="Next page" aria-disabled="@(Model.Data.Page >= Model.Data.TotalPages)" tabindex="@(Model.Data.Page >= Model.Data.TotalPages ? "-1" : null)" asp-page="/Portal/Meter/Index" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status" asp-route-pageNumber="@(Model.Data.Page + 1)">Next</a>
                 </nav>
             </div>
         }
