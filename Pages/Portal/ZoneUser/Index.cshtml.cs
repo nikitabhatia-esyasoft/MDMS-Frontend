@@ -10,11 +10,18 @@ public sealed class IndexModel(PortalReadClient api) : ZoneUserPageModel(api)
 {
     public MDMS.Web.ViewModels.Customer.CustomerManagementViewModel Data { get; private set; } = default!;
 
+    public string? ZoneName { get; private set; }
+
     public string? StatusFilter { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string? search, string? status, int pageNumber = 1, CancellationToken ct = default)
     {
-        var filtered = (await ReadApi.ListAsync<PreviewUser>("zone", "users?role=user", ct)).Select(Map);
+        var usersTask = ReadApi.ListAsync<PreviewUser>("zone", "users?role=user", ct);
+        var zoneNameTask = GetZoneNameAsync(ct);
+        await Task.WhenAll(usersTask, zoneNameTask);
+        ZoneName = await zoneNameTask;
+
+        var filtered = (await usersTask).Select(Map);
         StatusFilter = status is "Active" or "Deactivated" ? status : null;
         if (StatusFilter is not null)
             filtered = filtered.Where(customer => customer.Status == StatusFilter);

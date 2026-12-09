@@ -66,7 +66,7 @@
         <div class="enterprise-users-table-heading">
             <div><h2 id="enterprise-users-table-title">Users by role</h2><p>Browse the enterprise administrators and consumer accounts.</p></div>
         </div>
-        <form method="get" asp-page="./Users" class="d-flex flex-wrap gap-2 p-3">
+        <form method="get" asp-page="./Users" class="enterprise-users-filters">
             <input type="hidden" name="year" value="@Model.Data.SelectedYear" />
             <input type="search" name="search" class="form-control" value="@Model.Search" placeholder="Search users" aria-label="Search users" />
             <select name="status" class="form-select" aria-label="Account status">
@@ -104,9 +104,14 @@
                                     <td><span class="enterprise-role-chip is-admin">@user.Role</span></td>
                                     <td>@user.Zone</td>
                                     <td><span class="enterprise-zone-status @GetStatusClass(user.Status)"><span></span>@user.Status</span></td>
-                                    <td>
-                                        <a asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id">Edit</a>
-                                        <a asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id" asp-route-operation="status">@(user.Status == "Active" ? "Deactivate" : "Activate")</a>
+                                    <td class="enterprise-users-actions-cell">
+                                        <div class="dropdown">
+                                            <button class="btn enterprise-user-row-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @user.Name"><i class="bi bi-three-dots"></i></button>
+                                            <ul class="dropdown-menu dropdown-menu-end enterprise-user-action-menu">
+                                                <li><a class="dropdown-item" asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                                <li><a class="dropdown-item @(user.Status == "Active" ? "text-warning-emphasis" : "text-success")" asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id" asp-route-operation="status"><i class="bi @(user.Status == "Active" ? "bi-person-x" : "bi-person-check") me-2"></i>@(user.Status == "Active" ? "Deactivate" : "Activate")</a></li>
+                                            </ul>
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -128,9 +133,14 @@
                                     <td><span class="enterprise-role-chip">@user.Role</span></td>
                                     <td>@user.Zone</td>
                                     <td><span class="enterprise-zone-status @GetStatusClass(user.Status)"><span></span>@user.Status</span></td>
-                                    <td>
-                                        <a asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id">Edit</a>
-                                        <a asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id" asp-route-operation="status">@(user.Status == "Active" ? "Deactivate" : "Activate")</a>
+                                    <td class="enterprise-users-actions-cell">
+                                        <div class="dropdown">
+                                            <button class="btn enterprise-user-row-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @user.Name"><i class="bi bi-three-dots"></i></button>
+                                            <ul class="dropdown-menu dropdown-menu-end enterprise-user-action-menu">
+                                                <li><a class="dropdown-item" asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                                <li><a class="dropdown-item @(user.Status == "Active" ? "text-warning-emphasis" : "text-success")" asp-page="/Portal/Manage" asp-route-kind="user" asp-route-id="@user.Id" asp-route-operation="status"><i class="bi @(user.Status == "Active" ? "bi-person-x" : "bi-person-check") me-2"></i>@(user.Status == "Active" ? "Deactivate" : "Activate")</a></li>
+                                            </ul>
+                                        </div>
                                     </td>
                                 </tr>
                             }

@@ -56,16 +56,10 @@
             </div>
             @if (Model.TotalPages > 1)
             {
-                <nav class="d-flex gap-2 p-3" aria-label="Meter reading pages">
-                    @if (Model.PageNumber > 1)
-                    {
-                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@(Model.RequestedStartDate?.ToString("yyyy-MM-dd"))" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Previous</a>
-                    }
-                    <span>Page @Model.PageNumber of @Model.TotalPages</span>
-                    @if (Model.PageNumber < Model.TotalPages)
-                    {
-                        <a asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@(Model.RequestedStartDate?.ToString("yyyy-MM-dd"))" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Next</a>
-                    }
+                <nav class="pagination-summary p-3" aria-label="Meter reading pages">
+                    <a class="btn btn-outline-secondary btn-sm @(Model.PageNumber <= 1 ? "disabled" : "")" aria-label="Previous page" aria-disabled="@(Model.PageNumber <= 1)" tabindex="@(Model.PageNumber <= 1 ? "-1" : null)" asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@(Model.RequestedStartDate?.ToString("yyyy-MM-dd"))" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Previous</a>
+                    <span>Page <strong>@Model.PageNumber</strong> of <strong>@Model.TotalPages</strong></span>
+                    <a class="btn btn-outline-secondary btn-sm @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")" aria-label="Next page" aria-disabled="@(Model.PageNumber >= Model.TotalPages)" tabindex="@(Model.PageNumber >= Model.TotalPages ? "-1" : null)" asp-page="./MeterData" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-meterId="@Model.SelectedMeterId" asp-route-period="@Model.Data.Period" asp-route-startDate="@(Model.RequestedStartDate?.ToString("yyyy-MM-dd"))" asp-route-endDate="@Model.Data.EndDate.ToString("yyyy-MM-dd")">Next</a>
                 </nav>
             }
         </section>

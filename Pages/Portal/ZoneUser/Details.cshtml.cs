@@ -10,6 +10,8 @@ public sealed class DetailsModel(PortalReadClient api) : ZoneUserPageModel(api)
 {
     public MDMS.Web.ViewModels.Customer.CustomerViewModel Data { get; private set; } = default!;
 
+    public string? ZoneName { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(string id, CancellationToken ct)
     {
         var user = await ReadApi.FindAsync<PreviewUser>("zone", "users", id, ct);
@@ -17,7 +19,11 @@ public sealed class DetailsModel(PortalReadClient api) : ZoneUserPageModel(api)
             return NotFound();
 
         var customer = Map(user);
-        var meters = await ReadApi.ListAsync<PreviewMeter>("zone", $"meters?ownerId={Uri.EscapeDataString(id)}", ct);
+        var metersTask = ReadApi.ListAsync<PreviewMeter>("zone", $"meters?ownerId={Uri.EscapeDataString(id)}", ct);
+        var zoneNameTask = GetZoneNameAsync(ct);
+        await Task.WhenAll(metersTask, zoneNameTask);
+        ZoneName = await zoneNameTask;
+        var meters = await metersTask;
         customer.Meters = meters.Select(meter => new CustomerMeterViewModel
         {
             MeterId = meter.Id, MeterNumber = meter.Id, Status = meter.Status, LastReadingKwh = meter.LastReading

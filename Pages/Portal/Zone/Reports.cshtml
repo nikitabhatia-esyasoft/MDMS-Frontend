@@ -184,6 +184,10 @@
                 const trend = @Html.Raw(JsonSerializer.Serialize(Model.Data.Trend, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
                 const canvas = document.getElementById('zoneReportTrend');
                 if (!canvas || typeof Chart === 'undefined') return;
+                const darkMode = document.documentElement.dataset.theme === 'dark';
+                const accentColor = darkMode ? '#60a5fa' : '#3978e8';
+                const pointColor = darkMode ? '#1e293b' : '#fff';
+                const tickColor = darkMode ? '#b9c7d8' : '#8591a5';
 
                 new Chart(canvas, {
                     type: 'line',
@@ -192,11 +196,11 @@
                         datasets: [{
                             label: 'Consumption (kWh)',
                             data: trend.map(point => point.usageKwh),
-                            borderColor: '#3978e8',
+                            borderColor: accentColor,
                             backgroundColor: (context) => {
                                 const gradient = context.chart.ctx.createLinearGradient(0, 0, 0, 280);
-                                gradient.addColorStop(0, 'rgba(57, 120, 232, .2)');
-                                gradient.addColorStop(1, 'rgba(57, 120, 232, 0)');
+                                gradient.addColorStop(0, darkMode ? 'rgba(96, 165, 250, .24)' : 'rgba(57, 120, 232, .2)');
+                                gradient.addColorStop(1, darkMode ? 'rgba(96, 165, 250, 0)' : 'rgba(57, 120, 232, 0)');
                                 return gradient;
                             },
                             fill: true,
@@ -204,8 +208,8 @@
                             borderWidth: 3,
                             pointRadius: trend.length > 30 ? 0 : 3,
                             pointHoverRadius: 6,
-                            pointBackgroundColor: '#fff',
-                            pointBorderColor: '#3978e8',
+                            pointBackgroundColor: pointColor,
+                            pointBorderColor: accentColor,
                             pointBorderWidth: 2
                         }]
                     },
@@ -214,8 +218,8 @@
                         interaction: { intersect: false, mode: 'index' },
                         plugins: { legend: { display: false } },
                         scales: {
-                            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#8591a5', maxTicksLimit: 12 } },
-                            y: { beginAtZero: true, border: { display: false }, grid: { color: '#edf1f7' }, ticks: { color: '#8591a5', callback: value => `${value.toLocaleString()} kWh` } }
+                            x: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor, maxTicksLimit: 12 } },
+                            y: { beginAtZero: true, border: { display: false }, grid: { color: darkMode ? '#475569' : '#edf1f7' }, ticks: { color: tickColor, callback: value => `${value.toLocaleString()} kWh` } }
                         }
                     }
                 });

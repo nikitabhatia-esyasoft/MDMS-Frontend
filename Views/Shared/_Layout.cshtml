@@ -59,7 +59,10 @@
                 }
                 @if (TempData["PortalStatus"] is string status)
                 {
-                    <div class="alert alert-success" role="status">@status</div>
+                    <div class="alert alert-success portal-toast" role="status" data-auto-dismiss-toast>
+                        <span class="portal-toast-message">@status</span>
+                        <button class="btn-close" type="button" aria-label="Dismiss notification" data-dismiss-toast></button>
+                    </div>
                 }
                 @if (TempData["PortalError"] is string error)
                 {

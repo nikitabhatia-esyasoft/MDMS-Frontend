@@ -12,7 +12,7 @@
         <div>
             <p class="customer-eyebrow">CUSTOMER PROFILE · @Model.Data.CustomerId</p>
             <h1>@Model.Data.Name</h1>
-            <p class="customer-page-subtitle">Customer account and associated meters in North Zone.</p>
+            <p class="customer-page-subtitle">Customer account and associated meters in @(Model.ZoneName ?? "your zone").</p>
         </div>
         @if (string.Equals(Model.Data.Status, "Active", StringComparison.OrdinalIgnoreCase))
         {

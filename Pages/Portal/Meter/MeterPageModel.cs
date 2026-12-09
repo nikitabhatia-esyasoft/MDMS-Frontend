@@ -10,6 +10,9 @@ public abstract class MeterPageModel(PortalReadClient api) : PageModel
     protected PortalReadClient ReadApi { get; } = api;
     protected const int PageSize = 8;
 
+    protected async Task<string?> GetZoneNameAsync(CancellationToken ct) =>
+        (await ReadApi.ListAsync<PreviewZone>("zone", "zones", ct)).FirstOrDefault()?.Name;
+
     protected static MeterViewModel Map(PreviewMeter meter) => new()
     {
         Id = meter.Id, SerialNumber = meter.Id, OwnerName = meter.OwnerName,

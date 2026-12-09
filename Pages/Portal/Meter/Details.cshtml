@@ -110,16 +110,10 @@
         </div>
         @if (Model.TotalPages > 1)
         {
-            <nav class="d-flex gap-2 p-3" aria-label="Reading pages">
-                @if (Model.PageNumber > 1)
-                {
-                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-range="@Model.Range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Previous</a>
-                }
-                <span>Page @Model.PageNumber of @Model.TotalPages</span>
-                @if (Model.PageNumber < Model.TotalPages)
-                {
-                    <a asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-range="@Model.Range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Next</a>
-                }
+            <nav class="pagination-summary p-3" aria-label="Reading pages">
+                <a class="btn btn-outline-secondary btn-sm @(Model.PageNumber <= 1 ? "disabled" : "")" aria-label="Previous page" aria-disabled="@(Model.PageNumber <= 1)" tabindex="@(Model.PageNumber <= 1 ? "-1" : null)" asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-range="@Model.Range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Previous</a>
+                <span>Page <strong>@Model.PageNumber</strong> of <strong>@Model.TotalPages</strong></span>
+                <a class="btn btn-outline-secondary btn-sm @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")" aria-label="Next page" aria-disabled="@(Model.PageNumber >= Model.TotalPages)" tabindex="@(Model.PageNumber >= Model.TotalPages ? "-1" : null)" asp-page="./Details" asp-route-id="@Model.Data.Id" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-range="@Model.Range" asp-route-chartDate="@Model.Chart.ReferenceDate.ToString("yyyy-MM-dd")" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">Next</a>
             </nav>
         }
     </section>

@@ -24,19 +24,19 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
-  padding: 20px 24px;
+  padding: 24px 28px 32px;
   background: var(--color-background);
 }
 
 .app-header {
-  height: 68px;
+  height: 72px;
   flex-shrink: 0;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  padding: 0 24px;
+  padding: 0 28px;
 
   position: relative;
   z-index: 40;
@@ -312,7 +312,7 @@
 
   .sidebar-wrapper {
     position: fixed;
-    top: 68px;
+    top: 72px;
     bottom: 0;
     left: 0;
 
@@ -350,7 +350,7 @@
     display: block;
 
     position: fixed;
-    top: 68px;
+    top: 72px;
     right: 0;
     bottom: 0;
     left: 0;

@@ -446,10 +446,13 @@
     min-height: 0;
   }
 
-  .enterprise-meter-table-card .enterprise-meter-list-heading,
+  .enterprise-meter-table-card .enterprise-meter-list-heading {
+    padding: 14px 20px;
+  }
+
   .enterprise-meter-table-card .enterprise-meter-filter-bar,
   .enterprise-meter-table-card .meter-pagination {
-    padding: 8px 14px;
+    padding: 10px 18px;
   }
 
   .enterprise-meter-table-card .meter-pagination {
