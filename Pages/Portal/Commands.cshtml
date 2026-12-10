@@ -88,6 +88,8 @@
         }
         @if (Model.CanView)
         {
+            <div data-command-monitor="true" data-command-history>
+            <p data-command-refresh-error role="status"></p>
             <h2>Command history</h2>
             <div class="table-responsive">
                 <table class="table">
@@ -104,11 +106,12 @@
                 </table>
             </div>
             @if (Model.HistoryPage.Page > 1) {
-                <a asp-page="/Portal/Commands" asp-route-pageNumber="@(Model.HistoryPage.Page - 1)">Previous</a>
+                <a asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page - 1)">Previous</a>
             }
             @if (Model.HistoryPage.Page < Model.HistoryPage.Pages) {
-                <a asp-page="/Portal/Commands" asp-route-pageNumber="@(Model.HistoryPage.Page + 1)">Next</a>
+                <a asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page + 1)">Next</a>
             }
+            </div>
         }
     }
 </section>

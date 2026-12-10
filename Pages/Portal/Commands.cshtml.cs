@@ -54,7 +54,8 @@ public sealed class CommandsModel(PhaseTwoApiClient api) : PageModel
             return Page();
         }
 
-        if (CanCreate)
+        var backgroundRefresh = Request.Headers.ContainsKey("X-MDMS-Background");
+        if (CanCreate && !backgroundRefresh)
         {
             using var meters = await api.SendAsync(HttpMethod.Get,
                 "live-monitoring/meters?search=" + Uri.EscapeDataString(Search ?? ""), null, ct);
@@ -71,6 +72,8 @@ public sealed class CommandsModel(PhaseTwoApiClient api) : PageModel
                 $"bulk-commands?page={Math.Clamp(PageNumber, 1, 100000)}&pageSize=20", null, ct);
             if (history.IsSuccessStatusCode)
                 HistoryPage = await history.Content.ReadFromJsonAsync<History>(ct) ?? HistoryPage;
+            else if (backgroundRefresh)
+                return Failure(history.StatusCode);
             else
                 Error = await PhaseTwoApiClient.ReadErrorAsync(history, ct);
         }

@@ -1,73 +1,4 @@
 (() => {
-    const select = document.getElementById("live-meter");
-    const rows = document.getElementById("live-meter-rows");
-    const status = document.getElementById("live-meter-status");
-    let timer;
-    let controller;
-    let meterHub;
-    let readingsInFlight = false;
-
-    async function updateReadings() {
-        if (!select.value || readingsInFlight) return;
-        window.clearTimeout(timer);
-        readingsInFlight = true;
-        const request = new AbortController();
-        controller = request;
-        const url = new URL(select.dataset.readingsUrl, window.location.href);
-        url.searchParams.set("meterId", select.value);
-        let retry = true;
-
-        try {
-            const response = await fetch(url, { signal: request.signal, headers: { "X-MDMS-Background": "1" } });
-            if (request.signal.aborted) return;
-            if (response.redirected || [401, 403, 404].includes(response.status)) {
-                rows.replaceChildren();
-                status.textContent = "This meter is no longer available.";
-                retry = false;
-                return;
-            }
-            if (!response.ok) throw new Error();
-            const data = await response.json();
-            if (request.signal.aborted) return;
-            const fragment = document.createDocumentFragment();
-            for (const reading of [...data.readings].reverse()) {
-                const row = document.createElement("tr");
-                for (const value of [
-                    new Date(reading.timestamp).toLocaleString(),
-                    reading.consumptionKwh,
-                    reading.cumulativeReading ?? "—"
-                ]) {
-                    const cell = document.createElement("td");
-                    cell.textContent = value;
-                    row.append(cell);
-                }
-                fragment.append(row);
-            }
-            rows.replaceChildren(fragment);
-            status.textContent = data.readings.length ? "Readings updated." : "No readings in this interval.";
-        } catch {
-            if (!request.signal.aborted) status.textContent = "Could not refresh readings. Retrying.";
-        } finally {
-            if (controller === request) readingsInFlight = false;
-            if (retry && !request.signal.aborted) timer = window.setTimeout(updateReadings, 5000);
-        }
-    }
-
-    if (select && rows && status) {
-        select.addEventListener("change", () => {
-            window.clearTimeout(timer);
-            controller?.abort();
-            rows.replaceChildren();
-            status.textContent = "";
-            void updateReadings();
-        });
-        window.addEventListener("pagehide", () => {
-            window.clearTimeout(timer);
-            controller?.abort();
-        });
-        void updateReadings();
-    }
-
     const results = document.querySelector("[data-command-monitor]");
     if (!results || results.dataset.commandMonitor !== "true") return;
 
@@ -77,7 +8,6 @@
     let running = false;
     let pendingRefresh = false;
     let stopped = false;
-    let connected = false;
 
     function stopMonitoring() {
         stopped = true;
@@ -104,6 +34,7 @@
         try {
             const response = await fetch(window.location.href, {
                 cache: "no-store",
+                signal: AbortSignal.timeout(8000),
                 headers: { "X-MDMS-Background": "1" }
             });
             if (stopped) return;
@@ -120,7 +51,11 @@
             const next = new DOMParser().parseFromString(await response.text(), "text/html")
                 .querySelector("[data-command-monitor]");
             if (stopped) return;
-            if (next) {
+            if (!next) {
+                revoke();
+                return;
+            }
+            {
                 const expanded = new Set(Array.from(results.querySelectorAll("details[open]"), (item) => item.id));
                 for (const item of next.querySelectorAll("details")) item.open = expanded.has(item.id);
                 results.replaceChildren(...next.childNodes);
@@ -132,11 +67,11 @@
             if (warning) warning.textContent = "Could not refresh command results. Retrying.";
         } finally {
             running = false;
-            if (!stopped) refreshTimer = window.setTimeout(refreshCommands, pendingRefresh ? 0 : connected ? 15000 : 3000);
+            if (!stopped) refreshTimer = window.setTimeout(refreshCommands, pendingRefresh ? 0 : 3000);
         }
     }
 
-    if (window.signalR) {
+    if (window.signalR && results.dataset.commandRequest) {
         const requestId = results.dataset.commandRequest;
         hub = new window.signalR.HubConnectionBuilder()
             .withUrl("/hubs/commands", {
@@ -167,7 +102,6 @@
 
         hub.on("CommandSubscriptionReady", (id) => {
             if (!stopped && id === requestId) {
-                connected = true;
                 void refreshCommands();
             }
         });
@@ -178,14 +112,12 @@
             if (id === requestId) revoke();
         });
         hub.onreconnecting(() => {
-            connected = false;
             void refreshCommands();
         });
         hub.onreconnected(() => {
             void subscribe().catch(() => hub.stop().catch(() => {}));
         });
         hub.onclose(() => {
-            connected = false;
             if (!stopped) {
                 void refreshCommands();
                 window.clearTimeout(reconnectTimer);
@@ -196,5 +128,8 @@
     }
 
     window.addEventListener("pagehide", stopMonitoring);
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) location.reload();
+    });
     refreshTimer = window.setTimeout(refreshCommands, 3000);
 })();

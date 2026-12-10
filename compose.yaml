@@ -1,4 +1,4 @@
-﻿name: mdms-razor
+name: mdms-razor
 
 services:
   mdms-razor:
@@ -8,6 +8,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
       BackendApi__BaseUrl: ${RAZOR_BACKEND_URL:-http://mdms-api:8080/}
+      BackendApi__HostHeader: ${RAZOR_BACKEND_HOST_HEADER:-localhost}
       Portal__RedirectToHttps: "false"
     ports:
       - "127.0.0.1:${RAZOR_WEB_PORT:-5102}:8080"

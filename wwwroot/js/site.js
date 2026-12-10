@@ -12,34 +12,47 @@ document.querySelectorAll("[data-profile-tab]").forEach((tab) => {
     });
 });
 
-document.querySelectorAll('form[method="get"], form[data-show-loader]').forEach((form) => {
-    form.addEventListener("submit", (event) => {
-        const loadingState = document.getElementById("appLoadingState");
-        if (!loadingState || event.defaultPrevented || form.hasAttribute("data-file-download") || !form.checkValidity()) return;
-        loadingState.hidden = false;
-        loadingState.setAttribute("aria-hidden", "false");
+const loadingState = document.getElementById("appLoadingState");
+if (loadingState) {
+    let delay;
+    let deadline;
+    const hideLoading = () => {
+        window.clearTimeout(delay);
+        window.clearTimeout(deadline);
+        loadingState.hidden = true;
+        loadingState.setAttribute("aria-hidden", "true");
+    };
+    const scheduleLoading = event => {
+        hideLoading();
+        delay = window.setTimeout(() => {
+            if (event.defaultPrevented) return;
+            loadingState.hidden = false;
+            loadingState.setAttribute("aria-hidden", "false");
+            deadline = window.setTimeout(hideLoading, 5000);
+        }, 200);
+    };
+
+    document.addEventListener("submit", event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('form[method="get"], form[data-show-loader]')) return;
+        const button = event.submitter;
+        const target = button?.getAttribute("formtarget") || form.target;
+        if (target && target !== "_self" || form.hasAttribute("data-file-download")) return;
+        scheduleLoading(event);
     });
-});
-
-document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[href]");
-    if (!link || link.target === "_blank" || link.hasAttribute("download") || link.hasAttribute("data-file-download") || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const destination = new URL(link.href, window.location.href);
-    if (destination.origin !== window.location.origin || destination.hash && destination.pathname === window.location.pathname && destination.search === window.location.search) return;
-    const loadingState = document.getElementById("appLoadingState");
-    if (!loadingState) return;
-    loadingState.hidden = false;
-    loadingState.setAttribute("aria-hidden", "false");
-});
-
-window.addEventListener("pageshow", () => {
-    const loadingState = document.getElementById("appLoadingState");
-    if (!loadingState) return;
-    loadingState.hidden = true;
-    loadingState.setAttribute("aria-hidden", "true");
-});
-
-
+    document.addEventListener("click", event => {
+        const link = event.target instanceof Element && event.target.closest("a[href]");
+        if (!link || link.target && link.target !== "_self" || link.hasAttribute("download") ||
+            link.hasAttribute("data-file-download") || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const destination = new URL(link.href);
+        if (destination.origin !== location.origin ||
+            destination.hash && destination.pathname === location.pathname && destination.search === location.search) return;
+        scheduleLoading(event);
+    });
+    window.addEventListener("pageshow", hideLoading);
+    window.addEventListener("pagehide", hideLoading);
+}
 
 const passwordPreview = document.getElementById('profile-password-preview');
 if (passwordPreview) {

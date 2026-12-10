@@ -50,24 +50,21 @@ builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
         return Task.CompletedTask;
     };
 });
-builder.Services.AddHttpClient<BackendLoginClient>(client =>
+void ConfigureBackendClient(HttpClient client)
 {
     client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
-});
+    if (builder.Configuration["BackendApi:HostHeader"] is { Length: > 0 } host)
+        client.DefaultRequestHeaders.Host = host;
+}
+
+builder.Services.AddHttpClient<BackendLoginClient>(ConfigureBackendClient);
 builder.Services.AddScoped<PortalReadClient>();
 builder.Services.AddScoped<PortalChrome>();
-
-builder.Services.AddHttpClient<PhaseTwoApiClient>(client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
-});
-
-builder.Services.AddHttpClient("PublicBackend", client =>
-    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!));
-
+builder.Services.AddHttpClient<PhaseTwoApiClient>(ConfigureBackendClient);
+builder.Services.AddHttpClient("PublicBackend", ConfigureBackendClient);
 builder.Services.AddHttpClient("BackendHub", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["BackendApi:BaseUrl"]!);
+    ConfigureBackendClient(client);
     client.Timeout = TimeSpan.FromMinutes(2);
 });
 
