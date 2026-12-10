@@ -1,0 +1,122 @@
+@page "/portal/commands"
+@model MDMS.Web.Pages.Portal.CommandsModel
+@{
+    Layout = User.IsInRole("enterprise") ? "_EnterpriseLayout" : "_ZoneLayout";
+    ViewData["Title"] = "Bulk Meter Commands";
+}
+<section class="consumer-panel">
+    <h1>Bulk Meter Commands</h1>
+    @if (TempData["CommandMessage"] is string message) { <p role="status">@message</p> }
+    @if (Model.Error is string error) { <p role="alert">@error</p> }
+    @if (Model.RequestDetails is { } request)
+    {
+        var completed = request.Summary.SuccessfulCommands + request.Summary.FailedCommands;
+        <a asp-page="/Portal/Commands">Back to command history</a>
+        <div data-command-request="@request.Summary.RequestId" data-command-monitor="@((completed < request.Summary.TotalCommands).ToString().ToLowerInvariant())">
+        <p data-command-refresh-error role="status"></p>
+        <h2>@request.Summary.CommandType</h2>
+        <p>@request.Summary.Status • @completed of @request.Summary.TotalCommands finished</p>
+        <progress value="@completed" max="@Math.Max(1, request.Summary.TotalCommands)" aria-label="Command progress"></progress>
+        <p>@request.Summary.SuccessfulCommands succeeded • @request.Summary.FailedCommands failed</p>
+        @if (Model.ExecutionAnalytics is { } stats)
+        {
+            <p>@stats.Pending pending • @stats.Queued queued • @stats.Processing processing</p>
+            <p>@stats.TotalAttempts attempts • @stats.RetriedCommands retried • @stats.SuccessRate.ToString("N1")% success</p>
+            <p>Average execution time: @stats.AverageExecutionMilliseconds.ToString("N1") ms</p>
+        }
+        <a asp-page="/Portal/Commands" asp-route-requestId="@request.Summary.RequestId">Refresh results</a>
+        @if (Model.CanExport) {
+            <a asp-page="/Portal/Commands" asp-page-handler="Export" asp-route-requestId="@request.Summary.RequestId">Export CSV</a>
+        }
+        @if (Model.CanRetry && request.Summary.FailedCommands > 0 && completed == request.Summary.TotalCommands)
+        {
+            <form method="post" asp-page-handler="Retry">
+                <input asp-for="RequestId" type="hidden" />
+                <input asp-for="IdempotencyKey" type="hidden" />
+                <button class="btn btn-primary" type="submit">Retry failed commands</button>
+            </form>
+        }
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Meter</th><th>Status</th><th>Attempts</th><th>Started</th><th>Completed</th><th>Result</th></tr></thead>
+                <tbody>
+                @foreach (var command in request.Commands)
+                {
+                    <tr>
+                        <td>@command.MeterNumber</td><td>@command.Status</td><td>@command.AttemptCount</td>
+                        <td>@command.StartedAt?.ToString("u")</td><td>@command.CompletedAt?.ToString("u")</td>
+                        <td>
+                            @command.ErrorMessage
+                            @if (command.Result is not null) { <details id="result-@command.CommandId"><summary>View result</summary><pre>@command.Result</pre></details> }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        </div>
+    }
+    else
+    {
+        @if (Model.CanCreate)
+        {
+            <h2>Submit a command</h2>
+            <form method="get">
+                <label asp-for="Search">Meter number</label>
+                <input asp-for="Search" class="form-control" />
+                <button class="btn btn-outline-secondary" type="submit">Search</button>
+            </form>
+            <form method="post">
+                <input asp-for="IdempotencyKey" type="hidden" />
+                <input asp-for="Search" type="hidden" />
+                <label asp-for="CommandType">Command</label>
+                <select asp-for="CommandType" class="form-select">
+                    <option value="PingMeter">Ping Meter</option>
+                    <option value="RequestLatestReading">Request Latest Reading</option>
+                </select>
+                <fieldset>
+                    <legend>Select meters</legend>
+                    @foreach (var meter in Model.Meters)
+                    {
+                        <div class="form-check">
+                            <label><input class="form-check-input" type="checkbox" name="MeterIds" value="@meter.Id" checked="@Model.MeterIds.Contains(meter.Id)" /> @meter.MeterNumber</label>
+                        </div>
+                    }
+                </fieldset>
+                <button type="submit" class="btn btn-primary">Submit command</button>
+            </form>
+        }
+        @if (Model.CanView)
+        {
+            <div data-command-monitor="true" data-command-history>
+            <p data-command-refresh-error role="status"></p>
+            <h2>Command history</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Request</th><th>Command</th><th>Status</th><th>Meters</th><th>Created</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.HistoryPage.Data)
+                    {
+                        <tr>
+                            <td><a asp-page="/Portal/Commands" asp-route-requestId="@item.RequestId">@item.RequestId</a></td>
+                            <td>@item.CommandType</td><td>@item.Status</td><td>@item.TotalCommands</td><td>@item.CreatedAt.ToString("u")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.HistoryPage.Page > 1) {
+                <a asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page - 1)">Previous</a>
+            }
+            @if (Model.HistoryPage.Page < Model.HistoryPage.Pages) {
+                <a asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page + 1)">Next</a>
+            }
+            </div>
+        }
+    }
+</section>
+
+@section Scripts {
+    <script src="~/vendor/signalr/signalr.min.js" defer asp-append-version="true"></script>
+    <script src="~/js/razor-monitoring.js" defer asp-append-version="true"></script>
+}

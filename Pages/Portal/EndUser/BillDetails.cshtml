@@ -1,4 +1,5 @@
 @page "/user/bills/{id}"
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Api
 @model MDMS.Web.Pages.Portal.EndUser.BillDetailsModel
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
@@ -22,6 +23,9 @@
             <thead><tr><th>Date</th><th>Meter reading</th><th>Consumption</th><th>Estimated cost</th></tr></thead>
             <tbody>@foreach (var row in Model.Data.DailyReadings) { <tr><td>@row.Date.ToString("dd MMM yyyy")</td><td>@row.Reading.ToString("N1") kWh</td><td>@row.Consumption.ToString("N1") kWh</td><td class="amount">Rs. @row.Cost.ToString("N2")</td></tr> }</tbody>
         </table></div>
-        <div class="read-only-note"><i class="bi bi-lock"></i> This prototype is read-only. Payment processing is not enabled.</div>
+        @if (Model.Data.Bill.Status != "Paid" && (await Api.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted)).Contains("payments.create"))
+        {
+            <a class="btn btn-primary" asp-page="/Portal/EndUser/Checkout" asp-route-billId="@Model.Data.Bill.Id">Pay bill</a>
+        }
     </section>
 </section>

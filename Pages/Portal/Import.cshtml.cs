@@ -19,10 +19,18 @@ public sealed class ImportModel(PhaseTwoApiClient api) : PortalPageModel(api)
     [BindProperty]
     public string? Csv { get; set; }
 
-    public IActionResult OnGet([FromRoute] string kind)
+    public async Task<IActionResult> OnGetAsync([FromRoute] string kind, CancellationToken ct)
     {
+        if (!IsSupported(kind))
+            return NotFound();
+        if (kind == "customers")
+        {
+            var permissions = await WriteApi.GetPermissionsAsync(ct);
+            if (!permissions.Contains("imports.manage") || !permissions.Contains("customers.create"))
+                return Forbid();
+        }
         Kind = kind;
-        return IsSupported(kind) ? Page() : NotFound();
+        return Page();
     }
 
     public IActionResult OnGetTemplate([FromRoute] string kind)

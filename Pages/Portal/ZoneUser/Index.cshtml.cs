@@ -6,11 +6,16 @@ using Microsoft.AspNetCore.Authorization;
 namespace MDMS.Web.Pages.Portal.ZoneUser;
 
 [Authorize(Roles = "zone")]
-public sealed class IndexModel(PortalReadClient api) : ZoneUserPageModel(api)
+public sealed class IndexModel(PortalReadClient api, PhaseTwoApiClient permissions) : ZoneUserPageModel(api)
 {
     public MDMS.Web.ViewModels.Customer.CustomerManagementViewModel Data { get; private set; } = default!;
 
     public string? ZoneName { get; private set; }
+
+    public bool CanCreate { get; private set; }
+    public bool CanEdit { get; private set; }
+    public bool CanSetStatus { get; private set; }
+    public bool CanImport { get; private set; }
 
     public string? StatusFilter { get; private set; }
 
@@ -18,7 +23,13 @@ public sealed class IndexModel(PortalReadClient api) : ZoneUserPageModel(api)
     {
         var usersTask = ReadApi.ListAsync<PreviewUser>("zone", "users?role=user", ct);
         var zoneNameTask = GetZoneNameAsync(ct);
-        await Task.WhenAll(usersTask, zoneNameTask);
+        var grantsTask = permissions.GetPermissionsAsync(ct);
+        await Task.WhenAll(usersTask, zoneNameTask, grantsTask);
+        var grants = await grantsTask;
+        CanCreate = grants.Contains("customers.create");
+        CanEdit = grants.Contains("customers.update");
+        CanSetStatus = grants.Contains("customers.status");
+        CanImport = CanCreate && grants.Contains("imports.manage");
         ZoneName = await zoneNameTask;
 
         var filtered = (await usersTask).Select(Map);

@@ -39,7 +39,7 @@ public sealed class ManageModel(PhaseTwoApiClient api, PortalReadClient readApi)
         BackUrl = kind switch
         {
             "meter" => "/" + Role + "/meters",
-            "customer" => "/zone/users",
+            "customer" => "/zone/customers",
             "zone" => "/enterprise/zones",
             _ => "/enterprise/users"
         };
@@ -50,6 +50,14 @@ public sealed class ManageModel(PhaseTwoApiClient api, PortalReadClient readApi)
         var resource = Resource(kind, id);
         if (resource is null)
             return NotFound();
+
+        if (kind == "customer")
+        {
+            var permission = id is null ? "customers.create"
+                : operation == "status" ? "customers.status" : "customers.update";
+            if (!(await WriteApi.GetPermissionsAsync(ct)).Contains(permission))
+                return Forbid();
+        }
 
         SetPage(kind, id, operation);
         if (id is not null)

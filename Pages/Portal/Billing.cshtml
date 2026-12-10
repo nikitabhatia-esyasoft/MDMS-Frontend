@@ -1,0 +1,50 @@
+@page "/portal/billing"
+@model MDMS.Web.Pages.Portal.BillingModel
+@{
+    Layout = User.IsInRole("enterprise") ? "_EnterpriseLayout" : "_ZoneLayout";
+    ViewData["Title"] = "Billing";
+}
+<section class="consumer-panel">
+    <h1>Billing</h1>
+    @if (TempData["BillingMessage"] is string message) { <p role="status">@message</p> }
+    @if (Model.Error is string error) { <p role="alert">@error</p> }
+    @if (Model.Data is { } data)
+    {
+        <dl>
+            <dt>Total bills</dt><dd>@data.TotalBills</dd>
+            <dt>Paid</dt><dd>@data.PaidBills</dd>
+            <dt>Pending</dt><dd>@data.PendingBills</dd>
+            <dt>Overdue</dt><dd>@data.OverdueBills</dd>
+            <dt>Total billed</dt><dd>@data.TotalBilled.ToString("N2")</dd>
+            <dt>Outstanding</dt><dd>@data.Outstanding.ToString("N2")</dd>
+        </dl>
+    }
+    @if (User.IsInRole("enterprise"))
+    {
+        <form method="post" asp-page-handler="Generate">
+            <label asp-for="Year"></label><input asp-for="Year" class="form-control" type="number" min="2000" max="2100" required />
+            <label asp-for="Month"></label><input asp-for="Month" class="form-control" type="number" min="1" max="12" required />
+            <button class="btn btn-primary" type="submit">Generate bills</button>
+        </form>
+        <form method="post" asp-page-handler="Automation">
+            <button class="btn btn-outline-secondary" type="submit">Run billing automation</button>
+        </form>
+    }
+    @if (User.IsInRole("enterprise"))
+    {
+        <form method="post" asp-page-handler="Overdue"><button class="btn btn-outline-secondary" type="submit">Process overdue bills</button></form>
+        <form method="post" asp-page-handler="Reminders"><button class="btn btn-outline-secondary" type="submit">Create due reminders</button></form>
+    }
+    <h2>Billing trend</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Month</th><th>Billed</th><th>Paid</th><th>Outstanding</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.History)
+            {
+                <tr><td>@row.Month</td><td>@row.Billed.ToString("N2")</td><td>@row.Paid.ToString("N2")</td><td>@row.Outstanding.ToString("N2")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

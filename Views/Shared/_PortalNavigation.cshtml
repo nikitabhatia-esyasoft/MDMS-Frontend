@@ -1,33 +1,48 @@
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Api
 @{
     var page = ViewContext.RouteData.Values["page"]?.ToString();
     var role = User.IsInRole("enterprise") ? "enterprise" : User.IsInRole("zone") ? "zone" : "user";
+    var grants = role is "enterprise" or "zone"
+        ? await Api.GetPermissionsAsync(Context.RequestAborted)
+        : null;
+    var canOpenCommands = grants?.Contains("bulk-commands.create") == true
+        || grants?.Contains("bulk-commands.view") == true;
     var (title, items) = role switch
     {
         "enterprise" => ("Enterprise Administration", new (string Label, string Page, string Icon)[]
         {
             ("Dashboard", "/Portal/Enterprise/Dashboard", "grid"),
+            ("Live Meter Readings", "/Portal/LiveMeters", "activity"),
             ("Zone Management", "/Portal/Enterprise/Zones", "geo-alt"),
             ("Meter Management", "/Portal/Enterprise/Meters", "speedometer2"),
             ("User & Role Management", "/Portal/Enterprise/Users", "people"),
             ("Reports & Analytics", "/Portal/Enterprise/Reports", "graph-up"),
             ("Alerts", "/Portal/Enterprise/Alerts", "bell"),
+            ("Bulk Commands", "/Portal/Commands", "terminal"),
+            ("Billing", "/Portal/Billing", "receipt"),
             ("Audit Logs", "/Portal/Enterprise/AuditLogs", "clipboard"),
+            ("Permissions", "/Portal/Enterprise/Permissions", "shield-check"),
             ("Settings", "/Portal/Enterprise/Settings", "gear")
         }),
         "zone" => ("Zone Administration", new (string Label, string Page, string Icon)[]
         {
             ("Dashboard", "/Portal/Zone/Dashboard", "grid"),
+            ("Live Meter Readings", "/Portal/LiveMeters", "activity"),
             ("Meter Management", "/Portal/Meter/Index", "speedometer2"),
             ("User Management", "/Portal/ZoneUser/Index", "people"),
             ("Reports & Analytics", "/Portal/Zone/Reports", "graph-up"),
             ("Alerts", "/Portal/Zone/Alerts", "bell"),
+            ("Bulk Commands", "/Portal/Commands", "terminal"),
+            ("Billing", "/Portal/Billing", "receipt"),
             ("Settings", "/Portal/Zone/Settings", "gear")
         }),
         _ => ("Consumer Portal", new (string Label, string Page, string Icon)[]
         {
             ("Dashboard", "/Portal/EndUser/Index", "grid"),
             ("Bills & Payments", "/Portal/EndUser/Bills", "receipt"),
+            ("Payment history", "/Portal/EndUser/Payments", "receipt"),
             ("Meter Data", "/Portal/EndUser/MeterData", "speedometer2"),
+            ("Live Meter Readings", "/Portal/LiveMeters", "activity"),
             ("Alerts", "/Portal/EndUser/Alerts", "bell")
         })
     };
@@ -43,7 +58,7 @@
 <aside class="sidebar" id="portal-sidebar">
     <div class="sidebar-role" data-ui-text="@title">@title</div>
     <nav class="sidebar-nav" aria-label="Main navigation">
-        @foreach (var item in items)
+        @foreach (var item in items.Where(entry => entry.Page != "/Portal/Commands" || canOpenCommands))
         {
             <a asp-page="@item.Page" class="sidebar-link @(activePage == item.Page ? "active" : "")"
                aria-current="@(activePage == item.Page ? "page" : null)" title="@item.Label" aria-label="@item.Label">
