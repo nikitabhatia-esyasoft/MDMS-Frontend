@@ -16,6 +16,15 @@
     </div>
     @if (Model.ZoneMap?.Zones is { Length: > 0 } zones)
     {
+        <div class="zone-map-controls mb-2">
+            <label for="zone-map-search">Find a zone on the map</label>
+            <div class="input-group">
+                <input id="zone-map-search" type="search" class="form-control" placeholder="Zone name or location" disabled />
+                <button id="zone-map-search-button" type="button" class="btn btn-outline-primary" disabled>Search</button>
+            </div>
+            <div id="zone-map-search-results" class="list-group mt-2" aria-label="Matching zones" hidden></div>
+            <p id="zone-map-search-status" class="small text-muted mb-0" role="status"></p>
+        </div>
         <div id="zone-map" class="zone-map-canvas" aria-label="Map of service zones"
              data-zones="@JsonSerializer.Serialize(zones, new JsonSerializerOptions(JsonSerializerDefaults.Web))"></div>
         <div class="table-responsive mt-3">

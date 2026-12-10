@@ -1,7 +1,10 @@
 @page "/zone/meters"
 @model MDMS.Web.Pages.Portal.Meter.IndexModel
 
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Permissions
 @{
+    var grants = await Permissions.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted);
+    var canChangeStatus = grants.Contains("meters.deactivate");
     ViewData["Title"] = "Meter Management";
     Layout = "/Views/Shared/_ZoneLayout.cshtml";
 }
@@ -13,18 +16,26 @@
             <h1>Meter Management</h1>
             <p class="meter-page-subtitle">Manage and monitor meters assigned to your zone.</p>
         </div>
-        <a asp-page="/Portal/Manage" asp-route-kind="meter" class="btn btn-primary meter-add-button">
+        @if (grants.Contains("meters.create")) {
+<a asp-page="/Portal/Manage" asp-route-kind="meter" class="btn btn-primary meter-add-button">
             <i class="bi bi-plus-lg me-2"></i>Add Meter
         </a>
+}
     </div>
 
     <div class="meter-table-card">
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status">Export CSV</a>
-            <a class="btn btn-outline-primary" asp-page="/Portal/Import" asp-route-kind="meters">Import CSV</a>
-            <form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
+            @if (grants.Contains("meters.export")) {
+<a class="btn btn-outline-primary" data-file-download asp-page="/Portal/Download" asp-route-kind="meters" asp-route-search="@Model.Data.Search" asp-route-status="@Model.Data.Status">Export CSV</a>
+}
+            @if (grants.Contains("imports.manage") && grants.Contains("meters.create")) {
+<a class="btn btn-outline-primary" asp-page="/Portal/Import" asp-route-kind="meters">Import CSV</a>
+}
+            @if (canChangeStatus) {
+<form id="bulk-meters" method="post" asp-page="/Portal/BulkMeters" onsubmit="return confirm('Deactivate the selected meters?');">
                 <button type="submit" class="btn btn-outline-danger">Deactivate selected</button>
             </form>
+}
         </div>
 
         <form asp-page="/Portal/Meter/Index" method="get" class="meter-filter-bar">
@@ -54,7 +65,10 @@
         <div class="table-responsive">
             <table class="table meter-table align-middle mb-0">
                 <thead>
-                    <tr><th scope="col">Select</th>
+                    <tr>
+@if (canChangeStatus) {
+<th scope="col">Select</th>
+}
                         <th scope="col">Meter ID</th>
                         <th scope="col">Owner</th>
                         <th scope="col">Status</th>
@@ -66,14 +80,17 @@
                     @if (Model.Data.Meters.Count == 0)
                     {
                         <tr>
-                            <td colspan="8"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or status filter." })" /></td>
+                            <td colspan="@(canChangeStatus ? 6 : 5)"><partial name="/Views/Shared/_EmptyState.cshtml" model="@(new MDMS.Web.ViewModels.Utility.EmptyStateViewModel { Icon = "bi-speedometer2", Title = "No meters found", Description = "Try changing your search or status filter." })" /></td>
                         </tr>
                     }
                     else
                     {
                         @foreach (var meter in Model.Data.Meters)
                         {
-                            <tr><td><input type="checkbox" form="bulk-meters" name="meterIds" value="@meter.Id" aria-label="Select meter @meter.Id" /></td>
+                            <tr>
+@if (canChangeStatus) {
+<td><input type="checkbox" form="bulk-meters" name="meterIds" value="@meter.Id" aria-label="Select meter @meter.Id" /></td>
+}
                                 <td>
                                     <a asp-page="/Portal/Meter/Details" asp-route-id="@meter.Id" class="meter-id-link">@meter.SerialNumber</a>
                                     <small class="meter-subline">Installed @meter.InstallationDate.ToString("dd MMM yyyy")</small>
@@ -102,8 +119,11 @@
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end meter-action-menu">
                                             <li><a class="dropdown-item" asp-page="/Portal/Meter/Details" asp-route-id="@meter.Id"><i class="bi bi-eye me-2"></i>View Details</a></li>
-                                            <li><a class="dropdown-item" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id"><i class="bi bi-pencil me-2"></i>Edit</a></li>
-                                            <li><hr class="dropdown-divider" /></li>
+                                            @if (grants.Contains("meters.update")) {
+<li><a class="dropdown-item" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+}
+                                            @if (canChangeStatus) {
+<li><hr class="dropdown-divider" /></li>
                                             @if (meter.IsActive)
                                             {
                                                 <li><a class="dropdown-item text-warning-emphasis" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id" asp-route-operation="status"><i class="bi bi-pause-circle me-2"></i>Deactivate</a></li>
@@ -111,6 +131,7 @@
                                             else
                                             {
                                                 <li><a class="dropdown-item text-success" asp-page="/Portal/Manage" asp-route-kind="meter" asp-route-id="@meter.Id" asp-route-operation="status"><i class="bi bi-play-circle me-2"></i>Activate</a></li>
+                                            }
                                             }
                                         </ul>
                                     </div>

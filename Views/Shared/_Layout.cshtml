@@ -75,6 +75,15 @@
     <script src="~/js/portal-layout.js" asp-append-version="true"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <form asp-page="/Portal/Session" id="portal-session-form" method="post" hidden></form>
+    <dialog id="portal-session-expired" class="border-0 rounded-3 p-0 w-100" style="max-width: 28rem" aria-labelledby="portal-session-expired-title" aria-describedby="portal-session-expired-message">
+        <div class="modal-content p-4">
+            <h2 class="fs-5 mb-3" id="portal-session-expired-title">Session expired</h2>
+            <p id="portal-session-expired-message">Sign in again to continue using MDMS.</p>
+            <div class="d-flex justify-content-end">
+                <a asp-page="/Auth/Login" class="btn btn-primary" autofocus>Back to login</a>
+            </div>
+        </div>
+    </dialog>
     <script src="~/js/portal-session.js" asp-append-version="true"></script>
     @if (preferences.Language == "hi")
     {

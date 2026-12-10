@@ -38,12 +38,16 @@
                 headers: { "X-MDMS-Background": "1" }
             });
             if (stopped) return;
-            if (response.redirected) {
+            if (response.redirected || response.status === 401) {
                 stopMonitoring();
-                window.location.assign(response.url);
+                const destination = new URL(response.url, window.location.href);
+                if (response.status === 401 || ["/login", "/session-expired"].includes(destination.pathname))
+                    window.dispatchEvent(new Event("mdms:session-expired"));
+                else
+                    window.location.assign(response.url);
                 return;
             }
-            if ([401, 403, 404].includes(response.status)) {
+            if ([403, 404].includes(response.status)) {
                 revoke();
                 return;
             }

@@ -1,4 +1,4 @@
-﻿using MDMS.Web.Services.ApiClients;
+using MDMS.Web.Services.ApiClients;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -19,6 +19,9 @@ public sealed class CheckoutModel(PhaseTwoApiClient api, PortalReadClient readAp
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
+        if (!(await api.GetPermissionsAsync(ct)).Contains("payments.create"))
+            return Forbid();
+
         if (!await LoadBillAsync(ct))
             return NotFound();
 
@@ -27,6 +30,9 @@ public sealed class CheckoutModel(PhaseTwoApiClient api, PortalReadClient readAp
 
     public async Task<IActionResult> OnPostStartAsync(CancellationToken ct)
     {
+        if (!(await api.GetPermissionsAsync(ct)).Contains("payments.create"))
+            return Forbid();
+
         if (!await LoadBillAsync(ct))
             return NotFound();
         if (string.Equals(Bill!.Status, "Paid", StringComparison.OrdinalIgnoreCase))

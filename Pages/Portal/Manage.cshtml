@@ -52,11 +52,12 @@
                 <details class="full-field" open data-zone-location-picker data-geocoder-url="@geocoderUrl">
                     <summary>Choose location on map</summary>
                     <div class="mt-2">
-                        <label for="zoneAddressSearch">Search for an address</label>
+                        <label for="zoneAddressSearch">Search for a place or address</label>
                         <div class="input-group my-2">
-                            <input id="zoneAddressSearch" type="search" class="form-control" data-location-search disabled />
+                            <input id="zoneAddressSearch" type="search" class="form-control" placeholder="City, landmark, street, or pincode" maxlength="200" autocomplete="off" data-location-search disabled />
                             <button type="button" class="btn btn-outline-primary" data-search-location disabled>Search</button>
                         </div>
+                        <div class="list-group mb-2" data-location-results aria-label="Matching places" hidden></div>
                         <div data-location-map aria-label="Map for selecting a zone location" style="height: clamp(220px, 40dvh, 360px); z-index: 0"></div>
                         <p class="small text-muted mt-2 mb-0" data-location-status role="status"></p>
                     </div>

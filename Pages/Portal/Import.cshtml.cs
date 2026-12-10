@@ -23,12 +23,10 @@ public sealed class ImportModel(PhaseTwoApiClient api) : PortalPageModel(api)
     {
         if (!IsSupported(kind))
             return NotFound();
-        if (kind == "customers")
-        {
-            var permissions = await WriteApi.GetPermissionsAsync(ct);
-            if (!permissions.Contains("imports.manage") || !permissions.Contains("customers.create"))
-                return Forbid();
-        }
+        var permissions = await WriteApi.GetPermissionsAsync(ct);
+        var createPermission = kind == "customers" ? "customers.create" : "meters.create";
+        if (!permissions.Contains("imports.manage") || !permissions.Contains(createPermission))
+            return Forbid();
         Kind = kind;
         return Page();
     }
