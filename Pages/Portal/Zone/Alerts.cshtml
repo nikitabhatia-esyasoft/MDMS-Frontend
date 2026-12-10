@@ -49,7 +49,7 @@
                 <label class="visually-hidden" for="alertStatus">Filter by status</label>
                 <select id="alertStatus" name="status" class="form-select">
                     <option value="">All statuses</option>
-                    @foreach (var status in new[] { "Open", "In Review", "Resolved" })
+                    @foreach (var status in new[] { "Open", "Acknowledged", "Resolved" })
                     {
                         <option value="@status" selected="@(Model.Data.Status == status)">@status</option>
                     }
@@ -100,11 +100,24 @@
                                 <td><span class="alert-status-badge status-@statusClass">@alert.Status</span></td>
                                 <td class="alert-time-cell"><strong>@alert.CreatedAt.ToString("dd MMM yyyy")</strong><small>@alert.CreatedAt.ToString("hh:mm tt")</small></td>
                                 <td>
-                                    @if (alert.Status != "Resolved")
+                                    @if (alert.Status == "Open")
                                     {
-                                        <form method="post" asp-page="/Portal/ResolveAlert" onsubmit="return confirm('Resolve this alert?');">
+                                        <form method="post" asp-page="/Portal/AcknowledgeAlert" class="alert-action-form">
                                             <input type="hidden" name="id" value="@alert.AlertId" />
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">Resolve</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>Acknowledge
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (alert.Status == "Acknowledged")
+                                    {
+                                        <form method="post" asp-page="/Portal/ResolveAlert" class="alert-action-form alert-resolution-form">
+                                            <input type="hidden" name="id" value="@alert.AlertId" />
+                                            <label class="visually-hidden" for="resolution-note-@alert.AlertId">Resolution note for @alert.Title</label>
+                                            <textarea id="resolution-note-@alert.AlertId" name="note" class="form-control" rows="2" maxlength="2000" required placeholder="Resolution note (required)"></textarea>
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Resolve
+                                            </button>
                                         </form>
                                     }
                                 </td>

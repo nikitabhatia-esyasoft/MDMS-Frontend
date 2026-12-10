@@ -1189,9 +1189,28 @@ body.mdms-portal { min-width: 0; min-height: 0; }
     background: var(--color-warning-bg);
     color: var(--color-warning);
 }
-.mdms-portal .main-content :is(.alert-severity-marker.severity-low, .alert-severity-badge.severity-low, .alert-status-badge.status-in-review) {
+.mdms-portal .main-content :is(.alert-severity-marker.severity-low, .alert-severity-badge.severity-low, .alert-status-badge.status-in-review, .alert-status-badge.status-acknowledged) {
     background: var(--color-info-bg);
     color: var(--color-info);
+}
+.mdms-portal .main-content .zone-alert-table :is(th:last-child, td:last-child) {
+    min-width: 220px;
+}
+.mdms-portal .main-content .alert-action-form {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    min-width: 200px;
+    margin: 0;
+}
+.mdms-portal .main-content .alert-resolution-form .form-control {
+    min-height: 58px;
+    font-size: .82rem;
+    line-height: 1.4;
+    resize: vertical;
+}
+.mdms-portal .main-content .alert-action-form .btn {
+    white-space: nowrap;
 }
 .mdms-portal .main-content .alert-status-badge.status-resolved {
     background: var(--color-success-bg);
@@ -2481,4 +2500,120 @@ body.mdms-portal { min-width: 0; min-height: 0; }
     .mdms-portal .main-content .payment-filter-actions {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.mdms-portal .main-content .enterprise-audit-page {
+    color: var(--color-text);
+}
+.mdms-portal .main-content .enterprise-audit-heading h1,
+.mdms-portal .main-content .enterprise-audit-card-heading h2 {
+    color: var(--color-text);
+}
+.mdms-portal .main-content .enterprise-audit-readonly {
+    border-color: var(--color-success);
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+.mdms-portal .main-content .enterprise-audit-summary-card,
+.mdms-portal .main-content .enterprise-audit-card {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+.mdms-portal .main-content .enterprise-audit-summary-card small {
+    color: var(--color-text-secondary);
+    font-size: .8rem;
+}
+.mdms-portal .main-content .enterprise-audit-summary-card strong {
+    color: var(--color-text);
+}
+.mdms-portal .main-content .enterprise-audit-summary-card > div > span {
+    color: var(--color-text-muted);
+    font-size: .75rem;
+}
+.mdms-portal .main-content .enterprise-audit-summary-icon.is-blue {
+    background: var(--color-info-bg);
+    color: var(--color-info);
+}
+.mdms-portal .main-content .enterprise-audit-summary-icon.is-green {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+.mdms-portal .main-content .enterprise-audit-summary-icon.is-red {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+.mdms-portal .main-content .enterprise-audit-card-heading p {
+    color: var(--color-text-secondary);
+}
+.mdms-portal .main-content .enterprise-audit-filter-form {
+    border-color: var(--color-border);
+}
+.mdms-portal .main-content .enterprise-audit-filter-field label {
+    color: var(--color-text-secondary);
+    font-size: .78rem;
+}
+.mdms-portal .main-content .enterprise-audit-filter-field :is(.form-control, .form-select) {
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+.mdms-portal .main-content .enterprise-audit-clear {
+    color: var(--color-text-secondary);
+}
+.mdms-portal .main-content .enterprise-audit-meta {
+    color: var(--color-text-muted);
+    font-size: .8rem;
+}
+.mdms-portal .main-content .enterprise-audit-meta strong {
+    color: var(--color-text);
+}
+.mdms-portal .main-content .enterprise-audit-table thead th {
+    border-color: var(--color-border);
+    background: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+    font-size: .74rem;
+}
+.mdms-portal .main-content .enterprise-audit-table tbody td {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: .84rem;
+}
+.mdms-portal .main-content .enterprise-audit-id {
+    color: var(--color-primary);
+    font-size: .78rem;
+}
+.mdms-portal .main-content .enterprise-audit-time strong,
+.mdms-portal .main-content .enterprise-audit-user strong {
+    color: var(--color-text);
+    font-size: .82rem;
+}
+.mdms-portal .main-content .enterprise-audit-time small,
+.mdms-portal .main-content .enterprise-audit-user small {
+    color: var(--color-text-muted);
+    font-size: .76rem;
+}
+.mdms-portal .main-content .enterprise-audit-action,
+.mdms-portal .main-content .enterprise-audit-resource {
+    color: var(--color-text-secondary);
+    font-size: .82rem;
+}
+.mdms-portal .main-content .enterprise-audit-resource i {
+    color: var(--color-text-muted);
+}
+.mdms-portal .main-content .enterprise-audit-status {
+    font-size: .76rem;
+}
+.mdms-portal .main-content .enterprise-audit-status.is-success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+.mdms-portal .main-content .enterprise-audit-status.is-failed {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+.mdms-portal .main-content .enterprise-audit-pagination {
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: .8rem;
 }
