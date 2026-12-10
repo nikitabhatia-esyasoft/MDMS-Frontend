@@ -35,7 +35,7 @@ builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", options =>
     options.SlidingExpiration = false;
     options.Events.OnRedirectToLogin = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/hubs"))
+        if (context.Request.Path.StartsWithSegments("/hubs") || context.Request.Path == "/portal-session")
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         else
             context.Response.Redirect(context.RedirectUri);
@@ -82,7 +82,9 @@ else
     app.UseExceptionHandler("/utility/server-error");
 }
 
-app.UseWhen(context => context.GetEndpoint() is null && !context.Request.Path.StartsWithSegments("/hubs"), branch =>
+app.UseWhen(context => context.GetEndpoint() is null
+    && !context.Request.Path.StartsWithSegments("/hubs")
+    && context.Request.Path != "/portal-session", branch =>
     branch.UseStatusCodePagesWithReExecute("/utility/not-found"));
 
 if (app.Configuration.GetValue("Portal:RedirectToHttps", true))

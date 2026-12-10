@@ -51,13 +51,18 @@ public sealed class ManageModel(PhaseTwoApiClient api, PortalReadClient readApi)
         if (resource is null)
             return NotFound();
 
-        if (kind == "customer")
+        var permission = (kind, operation, id is null) switch
         {
-            var permission = id is null ? "customers.create"
-                : operation == "status" ? "customers.status" : "customers.update";
-            if (!(await WriteApi.GetPermissionsAsync(ct)).Contains(permission))
-                return Forbid();
-        }
+            ("customer", _, true) => "customers.create",
+            ("customer", "status", false) => "customers.status",
+            ("customer", _, false) => "customers.update",
+            ("meter", _, true) => "meters.create",
+            ("meter", "status", false) => "meters.deactivate",
+            ("meter", _, false) => "meters.update",
+            _ => null
+        };
+        if (permission is not null && !(await WriteApi.GetPermissionsAsync(ct)).Contains(permission))
+            return Forbid();
 
         SetPage(kind, id, operation);
         if (id is not null)

@@ -1,7 +1,10 @@
 @page "/zone/settings"
 @model MDMS.Web.Pages.Portal.Zone.SettingsModel
 
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Permissions
 @{
+    var grants = await Permissions.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted);
+    var canEdit = grants.Contains("zone.settings.update");
     ViewData["Title"] = "Zone Settings";
     Layout = "/Views/Shared/_ZoneLayout.cshtml";
 }
@@ -20,6 +23,7 @@
         @Html.AntiForgeryToken()
         <div asp-validation-summary="ModelOnly" class="alert alert-danger settings-validation-summary"></div>
 
+        <fieldset disabled="@(!canEdit)">
         <section class="settings-section-card" aria-labelledby="thresholds-heading">
             <div class="settings-section-heading">
                 <span class="settings-section-icon icon-amber"><i class="bi bi-speedometer2"></i></span>
@@ -97,9 +101,10 @@
 </div>
         </section>
 
+        </fieldset>
         <div class="settings-form-footer">
             <a asp-page="/Portal/Zone/Settings" class="btn btn-light">Reset</a>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-2"></i>Save settings</button>
+            <button type="submit" class="btn btn-primary" disabled="@(!canEdit)"><i class="bi bi-check2 me-2"></i>Save settings</button>
         </div>
     </form>
 </section>

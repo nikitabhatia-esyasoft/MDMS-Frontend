@@ -1,6 +1,9 @@
 @page "/zone/dashboard"
 @model MDMS.Web.Pages.Portal.Zone.DashboardModel
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Permissions
 @{
+    var grants = await Permissions.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted);
+
     ViewData["Title"] = "Zone Dashboard";
     Layout = "/Views/Shared/_ZoneLayout.cshtml";
     var change = Model.PreviousAverage is > 0 ? (Model.Average - Model.PreviousAverage) / Model.PreviousAverage * 100 : null;
@@ -55,8 +58,12 @@
     <section class="zone-chart-card mt-3">
         <h2>Quick actions</h2>
         <div class="d-flex gap-2">
-            <a asp-page="/Portal/Manage" asp-route-kind="meter" class="btn btn-primary">Add meter</a>
-            <a asp-page="./Reports" class="btn btn-outline-primary">Generate report</a>
+            @if (grants.Contains("meters.create")) {
+<a asp-page="/Portal/Manage" asp-route-kind="meter" class="btn btn-primary">Add meter</a>
+}
+            @if (grants.Contains("reports.generate")) {
+<a asp-page="./Reports" class="btn btn-outline-primary">Generate report</a>
+}
         </div>
     </section>
 </section>

@@ -1,7 +1,9 @@
 @page "/zone/alerts"
 @model MDMS.Web.Pages.Portal.Zone.AlertsModel
 
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Permissions
 @{
+    var canManage = (await Permissions.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted)).Contains("alerts.manage");
     ViewData["Title"] = "Alerts";
     Layout = "/Views/Shared/_ZoneLayout.cshtml";
 }
@@ -100,7 +102,7 @@
                                 <td><span class="alert-status-badge status-@statusClass">@alert.Status</span></td>
                                 <td class="alert-time-cell"><strong>@alert.CreatedAt.ToString("dd MMM yyyy")</strong><small>@alert.CreatedAt.ToString("hh:mm tt")</small></td>
                                 <td>
-                                    @if (alert.Status == "Open")
+                                    @if (canManage && alert.Status == "Open")
                                     {
                                         <form method="post" asp-page="/Portal/AcknowledgeAlert" class="alert-action-form">
                                             <input type="hidden" name="id" value="@alert.AlertId" />
@@ -109,7 +111,7 @@
                                             </button>
                                         </form>
                                     }
-                                    else if (alert.Status == "Acknowledged")
+                                    else if (canManage && alert.Status == "Acknowledged")
                                     {
                                         <form method="post" asp-page="/Portal/ResolveAlert" class="alert-action-form alert-resolution-form">
                                             <input type="hidden" name="id" value="@alert.AlertId" />

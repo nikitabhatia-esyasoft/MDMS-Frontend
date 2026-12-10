@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace MDMS.Web.Pages.Portal.Zone;
 
 [Authorize(Roles = "zone")]
-public sealed class ReportsModel(PortalReadClient api) : ZonePageModel(api)
+public sealed class ReportsModel(PortalReadClient api, PhaseTwoApiClient writeApi) : ZonePageModel(api)
 {
     public MDMS.Web.ViewModels.Zone.ZoneReportViewModel Data { get; private set; } = default!;
 
@@ -43,6 +43,38 @@ public sealed class ReportsModel(PortalReadClient api) : ZonePageModel(api)
             Summary = rows
         });
     }
+
+    public async Task<IActionResult> OnPostGenerateAsync(DateOnly from, DateOnly to, string[] meterIds, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        using var response = await writeApi.SendAsync(HttpMethod.Post, "reports/consumption", new { from, to, meterIds }, ct);
+        if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            return Forbid();
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            return Challenge();
+
+        if (response.IsSuccessStatusCode)
+        {
+            var report = await response.Content.ReadFromJsonAsync<GeneratedReport>(ct);
+            TempData["PortalStatus"] = report is null
+                ? "Report generated."
+                : $"Report generated for {report.MeterCount} meters. Total consumption: {report.TotalConsumption:N2} kWh.";
+        }
+        else
+            TempData["PortalError"] = await PhaseTwoApiClient.ReadErrorAsync(response, ct);
+
+        var query = new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+        {
+            ["startDate"] = from.ToString("yyyy-MM-dd"),
+            ["endDate"] = to.ToString("yyyy-MM-dd"),
+            ["meterIds"] = meterIds
+        };
+        return LocalRedirect(Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString("/zone/reports", query));
+    }
+
+    private sealed record GeneratedReport(int MeterCount, decimal TotalConsumption);
 
     private IActionResult Render(MDMS.Web.ViewModels.Zone.ZoneReportViewModel model)
     {

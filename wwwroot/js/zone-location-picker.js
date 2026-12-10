@@ -10,6 +10,7 @@
     const search = picker.querySelector("[data-location-search]");
     const searchButton = picker.querySelector("[data-search-location]");
     const status = picker.querySelector("[data-location-status]");
+    const results = picker.querySelector("[data-location-results]");
     const mapElement = picker.querySelector("[data-location-map]");
 
     if (!window.L) {
@@ -39,41 +40,89 @@
         longitude.value = lng.toFixed(6);
     }
 
+    function applyAddress(properties) {
+        const postcode = properties.postcode ?? "";
+        location.value = formatAddress(properties).slice(0, location.maxLength);
+        pincode.value = /^[0-9]{6}$/.test(postcode) ? postcode : "";
+        status.textContent = pincode.value ? "Location selected." : "Location selected. Enter the six-digit pincode.";
+    }
+
+    function formatAddress({ name, housenumber, street, district, city, county, state, postcode, country }) {
+        const streetAddress = [housenumber, street].filter(Boolean).join(" ");
+        return [...new Set([name, streetAddress, district, city || county, state, postcode, country].filter(Boolean))].join(", ");
+    }
+
+    function clearResults() {
+        results.replaceChildren();
+        results.hidden = true;
+    }
+
+    function showMatches(features) {
+        const matches = document.createDocumentFragment();
+
+        for (const feature of features) {
+            const [lng, lat] = feature.geometry?.coordinates ?? [];
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
+            const properties = feature.properties ?? {};
+            const address = formatAddress(properties);
+            if (!address) continue;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "list-group-item list-group-item-action";
+            button.textContent = address;
+            button.addEventListener("click", () => {
+                placePin(lat, lng);
+                map.setView([lat, lng], 16);
+                search.value = address;
+                applyAddress(properties);
+                clearResults();
+                search.focus();
+            });
+            matches.append(button);
+        }
+
+        if (!matches.childElementCount) {
+            status.textContent = "No matching places. Try a city, landmark, street, or pincode.";
+            return;
+        }
+
+        results.replaceChildren(matches);
+        results.hidden = false;
+        status.textContent = "Choose a result to place the pin.";
+    }
+
     async function findAddress(path, params, fromPin) {
         activeLookup?.abort();
+        clearResults();
         const lookup = new AbortController();
         activeLookup = lookup;
-        status.textContent = fromPin ? "Looking up the address…" : "Searching for the address…";
+        status.textContent = fromPin ? "Looking up the address…" : "Searching for places…";
 
         try {
             const url = new URL(path, geocoder);
             Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, value));
-            url.searchParams.set("limit", "1");
-            const response = await fetch(url, { signal: lookup.signal });
+            url.searchParams.set("limit", fromPin ? "1" : "5");
+            const response = await fetch(url, {
+                signal: AbortSignal.any([lookup.signal, AbortSignal.timeout(8000)])
+            });
             if (!response.ok) throw new Error("Address lookup failed.");
+
             const { features } = await response.json();
             if (lookup.signal.aborted) return;
-            const feature = features?.[0];
-            if (!feature) throw new Error("No address found.");
-
+            const matches = Array.isArray(features) ? features : [];
             if (!fromPin) {
-                const [lng, lat] = feature.geometry.coordinates;
-                placePin(lat, lng);
-                map.setView([lat, lng], 16);
+                showMatches(matches);
+            } else if (matches[0]?.properties) {
+                applyAddress(matches[0].properties);
+            } else {
+                status.textContent = "Coordinates selected. Enter the location and pincode manually.";
             }
-
-            const { name, housenumber, street, district, city, county, state, postcode, country } = feature.properties;
-            const streetAddress = [housenumber, street].filter(Boolean).join(" ");
-            const address = [name, streetAddress, district, city || county, state, postcode, country]
-                .filter(Boolean);
-            location.value = [...new Set(address)].join(", ").slice(0, location.maxLength);
-            pincode.value = /^[0-9]{6}$/.test(postcode ?? "") ? postcode : "";
-            status.textContent = pincode.value ? "Location selected." : "Location selected. Enter the six-digit pincode.";
         } catch {
             if (lookup.signal.aborted) return;
             status.textContent = fromPin
                 ? "Coordinates selected. Enter the location and pincode manually."
-                : "Address not found. Try a more specific address or click the map.";
+                : "Place search is temporarily unavailable. Try again or click the map.";
         } finally {
             if (activeLookup === lookup) activeLookup = undefined;
         }
@@ -88,12 +137,20 @@
 
     function searchAddress() {
         const query = search.value.trim();
-        if (!query) return;
+        if (!query) {
+            status.textContent = "Enter a place or address.";
+            return;
+        }
         const { lat, lng } = map.getCenter();
         void findAddress("api", { q: query, lat, lon: lng }, false);
     }
 
     searchButton.addEventListener("click", searchAddress);
+    search.addEventListener("input", () => {
+        activeLookup?.abort();
+        clearResults();
+        status.textContent = "";
+    });
     search.addEventListener("keydown", event => {
         if (event.key === "Enter" && !event.isComposing) {
             event.preventDefault();
@@ -103,6 +160,7 @@
     [latitude, longitude, location, pincode].forEach(field => {
         field.addEventListener("input", () => {
             activeLookup?.abort();
+            clearResults();
             status.textContent = "";
         });
     });

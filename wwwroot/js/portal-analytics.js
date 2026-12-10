@@ -14,6 +14,7 @@
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
         const bounds = [];
+        const markers = [];
         for (const zone of points) {
             const position = [zone.latitude, zone.longitude];
             const popup = document.createElement("div");
@@ -26,10 +27,61 @@
             const usage = zone.monthlyConsumption == null ? "No readings" : `${zone.monthlyConsumption.toLocaleString()} kWh`;
             consumption.textContent = `${usage} · ${zone.criticalAlerts} critical alerts`;
             popup.append(details, consumption);
-            L.marker(position).addTo(map).bindPopup(popup);
+            const marker = L.marker(position).addTo(map).bindPopup(popup);
+            markers.push({ zone, marker });
             bounds.push(position);
         }
         if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
+        const search = document.getElementById("zone-map-search");
+        const searchButton = document.getElementById("zone-map-search-button");
+        const results = document.getElementById("zone-map-search-results");
+        const status = document.getElementById("zone-map-search-status");
+        if (search && searchButton && results && status) {
+            const clearResults = () => {
+                results.replaceChildren();
+                results.hidden = true;
+            };
+            const findZone = () => {
+                clearResults();
+                const query = search.value.trim().toLocaleLowerCase();
+                if (!query) {
+                    status.textContent = "Enter a zone name or location.";
+                    return;
+                }
+
+                const matches = markers.filter(({ zone }) =>
+                    [zone.zoneName, zone.location, zone.zoneId].some(value => value?.toLocaleLowerCase().includes(query)));
+                for (const { zone, marker } of matches) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "list-group-item list-group-item-action";
+                    button.textContent = [zone.zoneName, zone.location].filter(Boolean).join(" — ");
+                    button.addEventListener("click", () => {
+                        map.setView(marker.getLatLng(), Math.max(map.getZoom(), 13));
+                        marker.openPopup();
+                        search.value = zone.zoneName;
+                        clearResults();
+                        status.textContent = "Showing " + zone.zoneName + ".";
+                        search.focus();
+                    });
+                    results.append(button);
+                }
+                results.hidden = matches.length === 0;
+                status.textContent = matches.length ? "Choose a zone to show it on the map." : "No matching zones on this map.";
+            };
+
+            searchButton.addEventListener("click", findZone);
+            search.addEventListener("input", () => {
+                clearResults();
+                status.textContent = "";
+            });
+            search.addEventListener("keydown", event => {
+                if (event.key !== "Enter" || event.isComposing) return;
+                event.preventDefault();
+                findZone();
+            });
+            search.disabled = searchButton.disabled = false;
+        }
     }
 
     if (!window.Chart) return;

@@ -2,7 +2,11 @@
 @model MDMS.Web.Pages.Portal.Zone.ReportsModel
 @using System.Text.Json
 
+@inject MDMS.Web.Services.ApiClients.PhaseTwoApiClient Permissions
 @{
+    var grants = await Permissions.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted);
+    var canGenerate = grants.Contains("reports.generate");
+    var canExport = canGenerate && grants.Contains("reports.export");
     ViewData["Title"] = "Reports & Analytics";
     Layout = "/Views/Shared/_ZoneLayout.cshtml";
 }
@@ -14,9 +18,11 @@
             <h1>Reports &amp; Analytics</h1>
             <p class="reports-subtitle">Explore energy usage trends across @Model.Data.ZoneName.</p>
         </div>
-        <button class="btn btn-primary reports-generate-button" type="button" data-bs-toggle="modal" data-bs-target="#reportFlowModal">
+        @if (canGenerate) {
+<button class="btn btn-primary reports-generate-button" type="button" data-bs-toggle="modal" data-bs-target="#reportFlowModal">
             <i class="bi bi-file-earmark-bar-graph me-2"></i>Generate Report
         </button>
+}
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.Data.FilterMessage))
     {
@@ -164,13 +170,24 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                    <form method="post" data-file-download asp-page="/Portal/Download" asp-route-kind="consumption" class="d-flex gap-2">
+                    @if (canGenerate)
+                    {
+                        <form method="post" asp-page-handler="Generate">
+                            <input name="from" type="hidden" value="@Model.Data.StartDate.ToString("yyyy-MM-dd")" />
+                            <input name="to" type="hidden" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" />
+                            @foreach (var meterId in Model.Data.MeterIds) { <input name="meterIds" type="hidden" value="@meterId" /> }
+                            <button class="btn btn-outline-primary" type="submit">Generate</button>
+                        </form>
+                    }
+                    @if (canExport) {
+<form method="post" data-file-download asp-page="/Portal/Download" asp-route-kind="consumption" class="d-flex gap-2">
                         <input name="from" type="hidden" value="@Model.Data.StartDate.ToString("yyyy-MM-dd")" />
                         <input name="to" type="hidden" value="@Model.Data.EndDate.ToString("yyyy-MM-dd")" />
                         @foreach (var meterId in Model.Data.MeterIds) { <input name="meterIds" type="hidden" value="@meterId" /> }
                         <button class="btn btn-outline-primary" name="format" value="csv">Download CSV</button>
                         <button class="btn btn-primary" name="format" value="pdf">Download PDF</button>
                     </form>
+}
                 </div>
             </div>
         </div>

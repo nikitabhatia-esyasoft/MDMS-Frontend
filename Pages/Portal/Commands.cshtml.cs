@@ -34,7 +34,7 @@ public sealed class CommandsModel(PhaseTwoApiClient api) : PageModel
         var grants = (await response.Content.ReadFromJsonAsync<Grants>(ct))?.Permissions ?? [];
         CanCreate = grants.Contains("bulk-commands.create");
         CanView = grants.Contains("bulk-commands.view");
-        CanRetry = CanCreate && CanView && grants.Contains("commands.retry")
+        CanRetry = CanView && grants.Contains("commands.retry")
             && grants.Contains("commands.view") && grants.Contains("commands.create");
         CanExport = CanView && grants.Contains("commands.export") && grants.Contains("commands.view");
         if (!CanCreate && !CanView) return Forbid();
