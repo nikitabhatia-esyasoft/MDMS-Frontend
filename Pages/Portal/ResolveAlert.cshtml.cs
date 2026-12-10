@@ -9,13 +9,19 @@ public sealed class ResolveAlertModel(PhaseTwoApiClient api) : PortalPageModel(a
 {
     public IActionResult OnGet() => NotFound();
 
-    public Task<IActionResult> OnPostAsync(string id, CancellationToken ct)
+    public Task<IActionResult> OnPostAsync(string id, string? note, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(id))
             return Task.FromResult<IActionResult>(BadRequest());
 
         var back = User.IsInRole("enterprise") ? "/enterprise/alerts" : "/zone/alerts";
-        return SubmitAsync(HttpMethod.Patch, "alerts/" + Uri.EscapeDataString(id) + "/resolve", null,
+        if (string.IsNullOrWhiteSpace(note) || note.Trim().Length > 2000)
+        {
+            TempData["PortalError"] = "Enter a resolution note of 1 to 2000 characters.";
+            return Task.FromResult<IActionResult>(LocalRedirect(back));
+        }
+
+        return SubmitAsync(HttpMethod.Patch, "alerts/" + Uri.EscapeDataString(id) + "/resolve", new { Note = note.Trim() },
             "Alert resolved.", back, ct);
     }
 }
