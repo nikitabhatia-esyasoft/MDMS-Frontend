@@ -4,40 +4,72 @@
     Layout = User.IsInRole("enterprise") ? "_EnterpriseLayout" : "_ZoneLayout";
     ViewData["Title"] = "Billing";
 }
-<section class="consumer-panel">
-    <h1>Billing</h1>
-    @if (TempData["BillingMessage"] is string message) { <p role="status">@message</p> }
-    @if (Model.Error is string error) { <p role="alert">@error</p> }
+<section class="consumer-panel billing-page">
+    <header class="billing-page-heading">
+        <div>
+            <p class="billing-eyebrow">BILLING OVERVIEW</p>
+            <h1>Billing</h1>
+            <p>Review payment totals, outstanding balances, and monthly billing trends.</p>
+        </div>
+    </header>
+    @if (TempData["BillingMessage"] is string message) { <p class="billing-feedback" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i>@message</p> }
+    @if (Model.Error is string error) { <p class="billing-feedback is-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error</p> }
     @if (Model.Data is { } data)
     {
-        <dl>
-            <dt>Total bills</dt><dd>@data.TotalBills</dd>
-            <dt>Paid</dt><dd>@data.PaidBills</dd>
-            <dt>Pending</dt><dd>@data.PendingBills</dd>
-            <dt>Overdue</dt><dd>@data.OverdueBills</dd>
-            <dt>Total billed</dt><dd>@data.TotalBilled.ToString("N2")</dd>
-            <dt>Outstanding</dt><dd>@data.Outstanding.ToString("N2")</dd>
+        <dl class="billing-summary-grid">
+            <div class="billing-summary-card">
+                <dt>Total bills</dt><dd>@data.TotalBills</dd>
+            </div>
+            <div class="billing-summary-card">
+                <dt>Paid</dt><dd>@data.PaidBills</dd>
+            </div>
+            <div class="billing-summary-card">
+                <dt>Pending</dt><dd>@data.PendingBills</dd>
+            </div>
+            <div class="billing-summary-card">
+                <dt>Overdue</dt><dd>@data.OverdueBills</dd>
+            </div>
+            <div class="billing-summary-card">
+                <dt>Total billed</dt><dd>@data.TotalBilled.ToString("N2")</dd>
+            </div>
+            <div class="billing-summary-card is-outstanding">
+                <dt>Outstanding</dt><dd>@data.Outstanding.ToString("N2")</dd>
+            </div>
         </dl>
     }
     @if (User.IsInRole("enterprise"))
     {
-        <form method="post" asp-page-handler="Generate">
-            <label asp-for="Year"></label><input asp-for="Year" class="form-control" type="number" min="2000" max="2100" required />
-            <label asp-for="Month"></label><input asp-for="Month" class="form-control" type="number" min="1" max="12" required />
-            <button class="btn btn-primary" type="submit">Generate bills</button>
-        </form>
-        <form method="post" asp-page-handler="Automation">
-            <button class="btn btn-outline-secondary" type="submit">Run billing automation</button>
-        </form>
+        <section class="billing-actions" aria-label="Billing operations">
+            <form method="post" asp-page-handler="Generate" class="billing-generate-form">
+                <div>
+                    <label asp-for="Year" class="form-label"></label><input asp-for="Year" class="form-control" type="number" min="2000" max="2100" required />
+                </div>
+                <div>
+                    <label asp-for="Month" class="form-label"></label><input asp-for="Month" class="form-control" type="number" min="1" max="12" required />
+                </div>
+                <button class="btn btn-primary" type="submit">Generate bills</button>
+            </form>
+            <form method="post" asp-page-handler="Automation">
+                <button class="btn btn-outline-secondary" type="submit">Run billing automation</button>
+            </form>
+        </section>
     }
     @if (User.IsInRole("enterprise"))
     {
-        <form method="post" asp-page-handler="Overdue"><button class="btn btn-outline-secondary" type="submit">Process overdue bills</button></form>
-        <form method="post" asp-page-handler="Reminders"><button class="btn btn-outline-secondary" type="submit">Create due reminders</button></form>
+        <div class="billing-utility-actions">
+            <form method="post" asp-page-handler="Overdue"><button class="btn btn-outline-secondary" type="submit">Process overdue bills</button></form>
+            <form method="post" asp-page-handler="Reminders"><button class="btn btn-outline-secondary" type="submit">Create due reminders</button></form>
+        </div>
     }
-    <h2>Billing trend</h2>
+    <section class="billing-trend-section" aria-labelledby="billing-trend-heading">
+        <div class="billing-trend-heading">
+            <div>
+                <h2 id="billing-trend-heading">Billing trend</h2>
+                <p>Monthly billed, paid, and outstanding amounts.</p>
+            </div>
+        </div>
     <div class="table-responsive">
-        <table class="table">
+        <table class="table billing-trend-table">
             <thead><tr><th>Month</th><th>Billed</th><th>Paid</th><th>Outstanding</th></tr></thead>
             <tbody>
             @foreach (var row in Model.History)
@@ -47,4 +79,5 @@
             </tbody>
         </table>
     </div>
+    </section>
 </section>

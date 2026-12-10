@@ -4,29 +4,42 @@
     Layout = User.IsInRole("enterprise") ? "_EnterpriseLayout" : "_ZoneLayout";
     ViewData["Title"] = "Bulk Meter Commands";
 }
-<section class="consumer-panel">
-    <h1>Bulk Meter Commands</h1>
-    @if (TempData["CommandMessage"] is string message) { <p role="status">@message</p> }
-    @if (Model.Error is string error) { <p role="alert">@error</p> }
+<section class="consumer-panel command-page">
+    <header class="command-page-heading">
+        <div>
+            <p class="command-eyebrow">ZONE OPERATIONS</p>
+            <h1>Bulk Meter Commands</h1>
+            <p>Send supported requests to selected meters and track their results.</p>
+        </div>
+    </header>
+    @if (TempData["CommandMessage"] is string message) { <p class="command-feedback" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i>@message</p> }
+    @if (Model.Error is string error) { <p class="command-feedback is-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error</p> }
     @if (Model.RequestDetails is { } request)
     {
         var completed = request.Summary.SuccessfulCommands + request.Summary.FailedCommands;
-        <a asp-page="/Portal/Commands">Back to command history</a>
-        <div data-command-request="@request.Summary.RequestId" data-command-monitor="@((completed < request.Summary.TotalCommands).ToString().ToLowerInvariant())">
+        <a asp-page="/Portal/Commands" class="command-back-link"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to command history</a>
+        <div class="command-request-card" data-command-request="@request.Summary.RequestId" data-command-monitor="@((completed < request.Summary.TotalCommands).ToString().ToLowerInvariant())">
         <p data-command-refresh-error role="status"></p>
-        <h2>@request.Summary.CommandType</h2>
-        <p>@request.Summary.Status • @completed of @request.Summary.TotalCommands finished</p>
-        <progress value="@completed" max="@Math.Max(1, request.Summary.TotalCommands)" aria-label="Command progress"></progress>
-        <p>@request.Summary.SuccessfulCommands succeeded • @request.Summary.FailedCommands failed</p>
+        <div class="command-request-heading">
+            <div>
+                <h2>@request.Summary.CommandType</h2>
+                <p>@request.Summary.Status · @completed of @request.Summary.TotalCommands finished</p>
+            </div>
+            <progress value="@completed" max="@Math.Max(1, request.Summary.TotalCommands)" aria-label="Command progress"></progress>
+        </div>
+        <p class="command-request-outcome">@request.Summary.SuccessfulCommands succeeded · @request.Summary.FailedCommands failed</p>
         @if (Model.ExecutionAnalytics is { } stats)
         {
-            <p>@stats.Pending pending • @stats.Queued queued • @stats.Processing processing</p>
-            <p>@stats.TotalAttempts attempts • @stats.RetriedCommands retried • @stats.SuccessRate.ToString("N1")% success</p>
-            <p>Average execution time: @stats.AverageExecutionMilliseconds.ToString("N1") ms</p>
+            <div class="command-analytics">
+                <p>@stats.Pending pending · @stats.Queued queued · @stats.Processing processing</p>
+                <p>@stats.TotalAttempts attempts · @stats.RetriedCommands retried · @stats.SuccessRate.ToString("N1")% success</p>
+                <p>Average execution time: @stats.AverageExecutionMilliseconds.ToString("N1") ms</p>
+            </div>
         }
-        <a asp-page="/Portal/Commands" asp-route-requestId="@request.Summary.RequestId">Refresh results</a>
+        <div class="command-request-actions">
+        <a asp-page="/Portal/Commands" asp-route-requestId="@request.Summary.RequestId" class="btn btn-outline-secondary">Refresh results</a>
         @if (Model.CanExport) {
-            <a asp-page="/Portal/Commands" asp-page-handler="Export" asp-route-requestId="@request.Summary.RequestId">Export CSV</a>
+            <a asp-page="/Portal/Commands" asp-page-handler="Export" asp-route-requestId="@request.Summary.RequestId" class="btn btn-outline-primary">Export CSV</a>
         }
         @if (Model.CanRetry && request.Summary.FailedCommands > 0 && completed == request.Summary.TotalCommands)
         {
@@ -36,8 +49,9 @@
                 <button class="btn btn-primary" type="submit">Retry failed commands</button>
             </form>
         }
+        </div>
         <div class="table-responsive">
-            <table class="table">
+            <table class="table command-table">
                 <thead><tr><th>Meter</th><th>Status</th><th>Attempts</th><th>Started</th><th>Completed</th><th>Result</th></tr></thead>
                 <tbody>
                 @foreach (var command in request.Commands)
@@ -60,39 +74,61 @@
     {
         @if (Model.CanCreate)
         {
-            <h2>Submit a command</h2>
-            <form method="get">
-                <label asp-for="Search">Meter number</label>
-                <input asp-for="Search" class="form-control" />
-                <button class="btn btn-outline-secondary" type="submit">Search</button>
+            <section class="command-submit-card" aria-labelledby="command-submit-heading">
+            <div class="command-section-heading">
+                <div>
+                    <h2 id="command-submit-heading">Submit a command</h2>
+                    <p>Search for meters, choose a request, and select the meters to receive it.</p>
+                </div>
+            </div>
+            <form method="get" class="command-search-form">
+                <div>
+                    <label asp-for="Search" class="form-label">Meter number</label>
+                    <div class="command-search-controls">
+                        <input asp-for="Search" class="form-control" />
+                        <button class="btn btn-outline-secondary" type="submit">Search</button>
+                    </div>
+                </div>
             </form>
-            <form method="post">
+            <form method="post" class="command-submit-form">
                 <input asp-for="IdempotencyKey" type="hidden" />
                 <input asp-for="Search" type="hidden" />
-                <label asp-for="CommandType">Command</label>
+                <div>
+                <label asp-for="CommandType" class="form-label">Command</label>
                 <select asp-for="CommandType" class="form-select">
                     <option value="PingMeter">Ping Meter</option>
                     <option value="RequestLatestReading">Request Latest Reading</option>
                 </select>
-                <fieldset>
+                </div>
+                <fieldset class="command-meter-picker">
                     <legend>Select meters</legend>
+                    <div class="command-meter-grid">
                     @foreach (var meter in Model.Meters)
                     {
-                        <div class="form-check">
-                            <label><input class="form-check-input" type="checkbox" name="MeterIds" value="@meter.Id" checked="@Model.MeterIds.Contains(meter.Id)" /> @meter.MeterNumber</label>
+                        <div class="form-check command-meter-option">
+                            <label><input class="form-check-input" type="checkbox" name="MeterIds" value="@meter.Id" checked="@Model.MeterIds.Contains(meter.Id)" /> <span>@meter.MeterNumber</span></label>
                         </div>
                     }
+                    </div>
                 </fieldset>
-                <button type="submit" class="btn btn-primary">Submit command</button>
+                <div class="command-submit-actions">
+                    <button type="submit" class="btn btn-primary">Submit command</button>
+                </div>
             </form>
+            </section>
         }
         @if (Model.CanView)
         {
-            <div data-command-monitor="true" data-command-history>
+            <section class="command-history-card" aria-labelledby="command-history-heading" data-command-monitor="true" data-command-history>
             <p data-command-refresh-error role="status"></p>
-            <h2>Command history</h2>
+            <div class="command-section-heading">
+                <div>
+                    <h2 id="command-history-heading">Command history</h2>
+                    <p>Recent requests and their execution status.</p>
+                </div>
+            </div>
             <div class="table-responsive">
-                <table class="table">
+                <table class="table command-table">
                     <thead><tr><th>Request</th><th>Command</th><th>Status</th><th>Meters</th><th>Created</th></tr></thead>
                     <tbody>
                     @foreach (var item in Model.HistoryPage.Data)
@@ -106,12 +142,12 @@
                 </table>
             </div>
             @if (Model.HistoryPage.Page > 1) {
-                <a asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page - 1)">Previous</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page - 1)">Previous</a>
             }
             @if (Model.HistoryPage.Page < Model.HistoryPage.Pages) {
-                <a asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page + 1)">Next</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-page="/Portal/Commands" asp-route-search="@Model.Search" asp-route-pageNumber="@(Model.HistoryPage.Page + 1)">Next</a>
             }
-            </div>
+            </section>
         }
     }
 </section>

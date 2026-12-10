@@ -132,6 +132,28 @@
   align-items: end;
 }
 
+.live-meter-search-form {
+  display: grid;
+  gap: 8px;
+  width: min(760px, 100%);
+  margin-bottom: 24px;
+}
+
+.live-meter-search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-meter-search-controls .form-control {
+  min-width: 0;
+}
+
+.live-meter-search-controls .btn {
+  min-width: 104px;
+}
+
 .table-actions {
   display: flex;
   align-items: center;
@@ -246,6 +268,14 @@
 @media (max-width: 640px) {
   .consumer-page {
     gap: 16px;
+  }
+
+  .live-meter-search-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live-meter-search-controls .btn {
+    width: 100%;
   }
 
   .consumer-panel,

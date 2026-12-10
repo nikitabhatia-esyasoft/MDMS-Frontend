@@ -4,47 +4,169 @@
     Layout = "_Layout";
     ViewData["Title"] = "Payment history";
 }
-<section class="consumer-panel">
-    <h1>Payment history</h1>
-    @if (Model.Error is string error) { <p role="alert">@error</p> }
+<section class="consumer-panel payment-history-page">
     @if (Model.Selected is { } payment)
     {
-        <a asp-page="/Portal/EndUser/Payments">Back to payment history</a>
-        <dl>
-            <dt>Bill</dt><dd><a asp-page="/Portal/EndUser/BillDetails" asp-route-id="@payment.BillId">@payment.BillNumber</a></dd>
-            <dt>Status</dt><dd>@payment.Status</dd>
-            <dt>Amount</dt><dd>@payment.Currency @payment.Amount.ToString("N2")</dd>
-            <dt>Method</dt><dd>@payment.Method</dd>
-            <dt>Created</dt><dd>@payment.CreatedAt.ToString("u")</dd>
-            @if (payment.IsTestMode) { <dt>Mode</dt><dd>Test</dd> }
-        </dl>
-        @if (payment.ReceiptAvailable)
+        <header class="payment-history-heading">
+            <div>
+                <p class="payment-history-eyebrow">TRANSACTIONS</p>
+                <h1>Payment details</h1>
+                <p>Review the status and details for this transaction.</p>
+            </div>
+            <a class="btn btn-outline-secondary" asp-page="/Portal/EndUser/Payments">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to history
+            </a>
+        </header>
+        @if (Model.Error is string paymentError)
         {
-            <a asp-page-handler="Receipt" asp-route-paymentId="@payment.Id">Download receipt</a>
+            <p class="payment-history-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>@paymentError</p>
         }
+        <section class="payment-detail-card" aria-label="Payment information">
+            <div class="payment-detail-heading">
+                <div>
+                    <span class="payment-history-eyebrow">BILL</span>
+                    <h2>@payment.BillNumber</h2>
+                </div>
+                <span class="payment-status">@payment.Status</span>
+            </div>
+            <dl class="payment-detail-grid">
+                <div><dt>Amount</dt><dd>@payment.Currency @payment.Amount.ToString("N2")</dd></div>
+                <div><dt>Payment method</dt><dd>@payment.Method</dd></div>
+                <div><dt>Created</dt><dd><time datetime="@payment.CreatedAt.ToString("O")">@payment.CreatedAt.ToString("dd MMM yyyy, HH:mm 'UTC'")</time></dd></div>
+                @if (payment.ReceiptNumber is { Length: > 0 } receiptNumber)
+                {
+                    <div><dt>Receipt number</dt><dd>@receiptNumber</dd></div>
+                }
+                @if (payment.IsTestMode)
+                {
+                    <div><dt>Mode</dt><dd>Test</dd></div>
+                }
+            </dl>
+            <div class="payment-detail-actions">
+                <a class="btn btn-outline-secondary" asp-page="/Portal/EndUser/BillDetails" asp-route-id="@payment.BillId">
+                    <i class="bi bi-receipt me-2" aria-hidden="true"></i>View bill
+                </a>
+                @if (payment.ReceiptAvailable)
+                {
+                    <a class="btn btn-primary" asp-page-handler="Receipt" asp-route-paymentId="@payment.Id">
+                        <i class="bi bi-download me-2" aria-hidden="true"></i>Download receipt
+                    </a>
+                }
+            </div>
+        </section>
     }
     else
     {
-        <form method="get">
-            <label asp-for="Status">Status</label><input asp-for="Status" class="form-control" />
-            <label asp-for="Method">Method</label><input asp-for="Method" class="form-control" />
-            <label asp-for="From">From</label><input asp-for="From" type="date" class="form-control" />
-            <label asp-for="To">To</label><input asp-for="To" type="date" class="form-control" />
-            <button class="btn btn-outline-secondary" type="submit">Filter</button>
+        <header class="payment-history-heading">
+            <div>
+                <p class="payment-history-eyebrow">ACCOUNT</p>
+                <h1>Payment history</h1>
+                <p>Review your transactions, check payment status, and download available receipts.</p>
+            </div>
+            <span class="payment-history-count">@Model.History.Items transaction(s)</span>
+        </header>
+        @if (Model.Error is string error)
+        {
+            <p class="payment-history-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error</p>
+        }
+        <form method="get" class="payment-history-filters" aria-label="Filter payment history">
+            <div class="payment-filter-field">
+                <label asp-for="Status" class="form-label">Status</label>
+                <input asp-for="Status" class="form-control" placeholder="Any status" autocomplete="off" />
+            </div>
+            <div class="payment-filter-field">
+                <label asp-for="Method" class="form-label">Method</label>
+                <input asp-for="Method" class="form-control" placeholder="Any method" autocomplete="off" />
+            </div>
+            <div class="payment-filter-field">
+                <label asp-for="From" class="form-label">From date</label>
+                <input asp-for="From" type="date" class="form-control" />
+            </div>
+            <div class="payment-filter-field">
+                <label asp-for="To" class="form-label">To date</label>
+                <input asp-for="To" type="date" class="form-control" />
+            </div>
+            <div class="payment-filter-actions">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Apply filters</button>
+                <a class="btn btn-outline-secondary" asp-page="/Portal/EndUser/Payments">Clear</a>
+            </div>
         </form>
-        <div class="table-responsive">
-            <table class="table">
-                <thead><tr><th>Bill</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
-                <tbody>
-                @foreach (var item in Model.History.Data)
-                {
-                    <tr><td><a asp-page="/Portal/EndUser/Payments" asp-route-paymentId="@item.Id">@item.BillNumber</a></td>
-                        <td>@item.Currency @item.Amount.ToString("N2")</td><td>@item.Status</td><td>@item.CreatedAt.ToString("u")</td></tr>
-                }
-                </tbody>
-            </table>
-        </div>
-        @if (Model.History.Page > 1) { <a asp-route-pageNumber="@(Model.History.Page - 1)" asp-route-status="@Model.Status" asp-route-method="@Model.Method" asp-route-from="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To?.ToString("yyyy-MM-dd"))">Previous</a> }
-        @if (Model.History.Page < Model.History.Pages) { <a asp-route-pageNumber="@(Model.History.Page + 1)" asp-route-status="@Model.Status" asp-route-method="@Model.Method" asp-route-from="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To?.ToString("yyyy-MM-dd"))">Next</a> }
+
+        <section class="payment-history-table-card" aria-labelledby="payment-history-table-heading">
+            <div class="payment-history-table-heading">
+                <div>
+                    <h2 id="payment-history-table-heading">Transactions</h2>
+                    <p>Most recent payments first</p>
+                </div>
+                <span class="payment-history-page-count">Page @Model.History.Page of @Math.Max(1, Model.History.Pages)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table data-table align-middle mb-0 payment-history-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Bill</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Method</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Date (UTC)</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.History.Data)
+                    {
+                        <tr>
+                            <td data-label="Bill">
+                                <a class="payment-bill-link" asp-page="/Portal/EndUser/BillDetails" asp-route-id="@item.BillId">@item.BillNumber</a>
+                                <small class="payment-table-subtext">Payment reference: @item.Id</small>
+                            </td>
+                            <td class="payment-amount" data-label="Amount">@item.Currency @item.Amount.ToString("N2")</td>
+                            <td data-label="Method">@item.Method</td>
+                            <td data-label="Status"><span class="payment-status">@item.Status</span></td>
+                            <td data-label="Date"><time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToString("dd MMM yyyy, HH:mm 'UTC'")</time></td>
+                            <td class="payment-row-actions" data-label="Actions">
+                                <a class="payment-view-link" asp-page="/Portal/EndUser/Payments" asp-route-paymentId="@item.Id">Details</a>
+                                @if (item.ReceiptAvailable)
+                                {
+                                    <a class="payment-view-link" asp-page-handler="Receipt" asp-route-paymentId="@item.Id">Receipt</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.History.Data.Length == 0)
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="payment-history-empty">
+                                    <span><i class="bi bi-receipt" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h3>No payments found</h3>
+                                        <p>Try changing your filters or clear them to see your full payment history.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <nav class="payment-history-pagination" aria-label="Payment history pages">
+                <span>Page <strong>@Model.History.Page</strong> of <strong>@Math.Max(1, Model.History.Pages)</strong></span>
+                <div>
+                    @if (Model.History.Page > 1)
+                    {
+                        <a class="btn btn-outline-secondary" asp-page="/Portal/EndUser/Payments" asp-route-pageNumber="@(Model.History.Page - 1)" asp-route-status="@Model.Status" asp-route-method="@Model.Method" asp-route-from="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To?.ToString("yyyy-MM-dd"))">
+                            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous
+                        </a>
+                    }
+                    @if (Model.History.Page < Model.History.Pages)
+                    {
+                        <a class="btn btn-outline-secondary" asp-page="/Portal/EndUser/Payments" asp-route-pageNumber="@(Model.History.Page + 1)" asp-route-status="@Model.Status" asp-route-method="@Model.Method" asp-route-from="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To?.ToString("yyyy-MM-dd"))">
+                            Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                        </a>
+                    }
+                </div>
+            </nav>
+        </section>
     }
 </section>

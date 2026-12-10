@@ -4,39 +4,60 @@
     Layout = "_Layout";
     ViewData["Title"] = "Live meter readings";
 }
-<section class="consumer-panel">
-    <h1>Live meter readings</h1>
-    @if (Model.Error is string error) { <p role="alert">@error</p> }
-    <form method="get">
-        <label asp-for="Search">Search meter number</label>
-        <input asp-for="Search" class="form-control" />
-        <button class="btn btn-outline-secondary" type="submit">Search</button>
-    </form>
-    <label for="live-meter">Meter</label>
-    <select id="live-meter" class="form-select" data-readings-url="@Url.Page("/Portal/LiveMeters", "Readings")">
-        <option value="">Choose a meter</option>
-        @foreach (var meter in Model.Meters)
-        {
-            <option value="@meter.Id" selected="@(meter.Id == Model.MeterId)">@meter.MeterNumber @(meter.IsActive ? "" : "(inactive)")</option>
-        }
-    </select>
-    <p id="live-meter-status" role="status"></p>
-    <div class="mt-3">
-        <p>Latest power demand <strong id="live-meter-power">Waiting for live power readings</strong></p>
-        <label for="live-meter-metric">Chart reading</label>
-        <select id="live-meter-metric" class="form-select">
-            <option value="consumptionKwh">Consumption (kWh)</option>
-            <option value="powerKw">Power demand (kW)</option>
-        </select>
+<section class="consumer-panel live-meters-page">
+    <header class="live-meters-heading">
+        <div>
+            <p class="live-meters-eyebrow">ZONE MONITORING</p>
+            <h1>Live meter readings</h1>
+            <p>Inspect recent consumption and power-demand readings as they arrive.</p>
+        </div>
+    </header>
+    @if (Model.Error is string error) { <p class="live-meter-feedback" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error</p> }
+    <section class="live-meter-controls-card" aria-label="Meter selection">
+        <form method="get" class="live-meter-search-form">
+            <label asp-for="Search" class="form-label">Search meter number</label>
+            <div class="live-meter-search-controls">
+                <input asp-for="Search" class="form-control" />
+                <button class="btn btn-outline-secondary" type="submit">Search</button>
+            </div>
+        </form>
+        <div class="live-meter-picker">
+            <label for="live-meter" class="form-label">Meter</label>
+            <select id="live-meter" class="form-select" data-readings-url="@Url.Page("/Portal/LiveMeters", "Readings")">
+                <option value="">Choose a meter</option>
+                @foreach (var meter in Model.Meters)
+                {
+                    <option value="@meter.Id" selected="@(meter.Id == Model.MeterId)">@meter.MeterNumber @(meter.IsActive ? "" : "(inactive)")</option>
+                }
+            </select>
+        </div>
+        <p id="live-meter-status" class="live-meter-status" role="status"></p>
+    </section>
+    <section class="live-meter-chart-card" aria-label="Live reading chart">
+        <div class="live-meter-chart-heading">
+            <div>
+                <span>Latest power demand</span>
+                <strong id="live-meter-power">Waiting for live power readings</strong>
+            </div>
+            <div class="live-meter-metric-picker">
+                <label for="live-meter-metric" class="form-label">Chart reading</label>
+                <select id="live-meter-metric" class="form-select">
+                    <option value="consumptionKwh">Consumption (kWh)</option>
+                    <option value="powerKw">Power demand (kW)</option>
+                </select>
+            </div>
+        </div>
         <canvas id="live-meter-chart" style="display: block; width: 100%; height: 260px" role="img" aria-label="Live consumption in kilowatt-hours"></canvas>
-        <p id="live-meter-chart-status"></p>
-    </div>
+        <p id="live-meter-chart-status" class="live-meter-chart-status"></p>
+    </section>
+    <section class="live-meter-readings-card" aria-label="Recent live readings">
     <div class="table-responsive">
-        <table class="table">
+        <table class="table live-meter-readings-table">
             <thead><tr><th>Timestamp</th><th>Consumption (kWh)</th><th>Power demand (kW)</th><th>Cumulative reading (kWh)</th></tr></thead>
             <tbody id="live-meter-rows"></tbody>
         </table>
     </div>
+    </section>
 </section>
 @section Scripts {
     <script src="~/vendor/signalr/signalr.min.js" defer asp-append-version="true"></script>

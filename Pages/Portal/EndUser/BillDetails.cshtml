@@ -11,6 +11,21 @@
         <div><h2>@Model.Data.Bill.BillingPeriod bill</h2><p>Statement #@Model.Data.Bill.Id · Issued @Model.Data.Bill.IssueDate.ToString("dd MMM yyyy")</p></div>
         <div class="d-flex gap-2"><button class="btn btn-outline-primary" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print</button><a class="btn btn-outline-secondary" data-file-download asp-page="/Portal/Download" asp-route-kind="bill" asp-route-id="@Model.Data.Bill.Id"><i class="bi bi-download"></i> Download PDF</a></div>
     </div>
+    @if (Model.Data.Bill.Status != "Paid" && (await Api.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted)).Contains("payments.create"))
+    {
+        <aside class="bill-payment-callout" aria-label="Pay this bill">
+            <div class="bill-payment-callout-copy">
+                <span class="bill-payment-callout-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+                <div>
+                    <strong>Ready to pay this bill?</strong>
+                    <span>Continue to secure online payment. Your bill updates after payment is verified.</span>
+                </div>
+            </div>
+            <a class="btn btn-primary" asp-page="/Portal/EndUser/Checkout" asp-route-billId="@Model.Data.Bill.Id">
+                Pay bill <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </aside>
+    }
     <div class="summary-grid bill-summary-grid">
         <article class="summary-card"><div class="summary-top"><span>Total</span><i class="bi bi-cash-coin"></i></div><div class="summary-value">Rs. @Model.Data.Bill.Amount.ToString("N2")</div><div class="summary-foot">Due @Model.Data.Bill.DueDate.ToString("dd MMM yyyy") <span class="status-pill @(Model.Data.Bill.Status == "Paid" ? "status-paid" : "status-due")">@Model.Data.Bill.Status</span></div></article>
         <article class="summary-card"><div class="summary-top"><span>Consumption</span><i class="bi bi-lightning-charge"></i></div><div class="summary-value">@Model.Data.Consumption.ToString("N1") <small>kWh</small></div><div class="summary-foot">Billing period: @Model.Data.Bill.BillingPeriod</div></article>
@@ -23,9 +38,5 @@
             <thead><tr><th>Date</th><th>Meter reading</th><th>Consumption</th><th>Estimated cost</th></tr></thead>
             <tbody>@foreach (var row in Model.Data.DailyReadings) { <tr><td>@row.Date.ToString("dd MMM yyyy")</td><td>@row.Reading.ToString("N1") kWh</td><td>@row.Consumption.ToString("N1") kWh</td><td class="amount">Rs. @row.Cost.ToString("N2")</td></tr> }</tbody>
         </table></div>
-        @if (Model.Data.Bill.Status != "Paid" && (await Api.GetPermissionsAsync(ViewContext.HttpContext.RequestAborted)).Contains("payments.create"))
-        {
-            <a class="btn btn-primary" asp-page="/Portal/EndUser/Checkout" asp-route-billId="@Model.Data.Bill.Id">Pay bill</a>
-        }
     </section>
 </section>
