@@ -1,42 +1,113 @@
-﻿@page "/user/bills/{billId}/checkout"
+@page "/user/bills/{billId}/checkout"
 @model MDMS.Web.Pages.Portal.EndUser.CheckoutModel
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Pay bill";
 }
-<section class="consumer-panel">
-    <h1>Pay bill</h1>
-    <a asp-page="/Portal/EndUser/BillDetails" asp-route-id="@Model.BillId">Back to bill</a>
-    @if (Model.Error is string error) { <p role="alert">@error</p> }
-    <p id="checkout-status" role="status"></p>
-    @if (Model.PaymentOrder is { } order)
+<section class="consumer-panel payment-checkout-page">
+    <header class="checkout-page-heading">
+        <div>
+            <p class="checkout-eyebrow">SECURE CHECKOUT</p>
+            <h1>Review and pay</h1>
+            <p>Confirm the bill details, then continue to secure payment.</p>
+        </div>
+    </header>
+    <a class="checkout-back-link" asp-page="/Portal/EndUser/BillDetails" asp-route-id="@Model.BillId">
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to bill details
+    </a>
+    @if (Model.Error is string error)
     {
-        <form id="checkout-verify" method="post" asp-page-handler="Verify">
-            <input asp-for="BillId" type="hidden" />
-            <input asp-for="PaymentOrderId" type="hidden" />
-            <input asp-for="RazorpayOrderId" type="hidden" />
-            <input asp-for="RazorpayPaymentId" type="hidden" />
-            <input asp-for="RazorpaySignature" type="hidden" />
-            <button id="checkout-open" class="btn btn-primary" type="button" data-key="@order.KeyId"
-                    data-order="@order.RazorpayOrderId" data-amount="@order.AmountInPaise" data-currency="@order.Currency">
-                Open Razorpay checkout
-            </button>
-        </form>
+        <p class="checkout-feedback is-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error</p>
     }
-    else if (string.IsNullOrWhiteSpace(Model.PaymentOrderId))
+    <p id="checkout-status" class="checkout-feedback" role="status"></p>
+    @if (Model.Bill is { } bill)
     {
-        <form method="post" asp-page-handler="Start">
-            <input asp-for="BillId" type="hidden" />
-            <button class="btn btn-primary" type="submit">Prepare payment</button>
-        </form>
-    }
-    @if (!string.IsNullOrWhiteSpace(Model.PaymentOrderId))
-    {
-        <form method="post" asp-page-handler="Reconcile">
-            <input name="BillId" value="@Model.BillId" type="hidden" />
-            <input name="PaymentOrderId" value="@Model.PaymentOrderId" type="hidden" />
-            <button class="btn btn-outline-secondary" type="submit">Check payment status</button>
-        </form>
+        <div class="checkout-layout">
+            <section class="checkout-bill-card" aria-labelledby="checkout-bill-heading">
+                <div class="checkout-card-heading">
+                    <div>
+                        <p class="checkout-eyebrow">BILL SUMMARY</p>
+                        <h2 id="checkout-bill-heading">@bill.Month bill</h2>
+                    </div>
+                    <span class="status-pill @(bill.Status == "Paid" ? "status-paid" : "status-due")">@bill.Status</span>
+                </div>
+                <dl class="checkout-bill-details">
+                    <div class="checkout-amount-due">
+                        <dt>Amount due</dt>
+                        <dd>Rs. @bill.Amount.ToString("N2")</dd>
+                    </div>
+                    <div>
+                        <dt>Due date</dt>
+                        <dd>@bill.DueDate.ToString("dd MMM yyyy")</dd>
+                    </div>
+                    <div>
+                        <dt>Consumption</dt>
+                        <dd>@bill.Consumption.ToString("N1") kWh</dd>
+                    </div>
+                    <div>
+                        <dt>Bill reference</dt>
+                        <dd>@bill.Id</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="checkout-payment-card" aria-labelledby="checkout-payment-heading">
+                <div class="checkout-card-heading">
+                    <div>
+                        <p class="checkout-eyebrow">PAYMENT</p>
+                        <h2 id="checkout-payment-heading">Complete your payment</h2>
+                    </div>
+                </div>
+                <ol class="checkout-steps">
+                    <li class="is-complete"><span>1</span><strong>Review bill</strong></li>
+                    <li class="@(Model.PaymentOrder is null ? "is-current" : "is-complete")">
+                        <span>2</span><strong>@(Model.PaymentOrder is null ? "Prepare payment" : "Pay securely")</strong>
+                    </li>
+                </ol>
+                @if (string.Equals(bill.Status, "Paid", StringComparison.OrdinalIgnoreCase))
+                {
+                    <p class="checkout-paid-message"><i class="bi bi-check-circle" aria-hidden="true"></i>This bill has already been paid.</p>
+                }
+                else if (Model.PaymentOrder is { } order)
+                {
+                    <p class="checkout-payment-description">Your payment is ready. Continue to Razorpay to choose a payment method and complete the transaction.</p>
+                    <form id="checkout-verify" method="post" asp-page-handler="Verify" class="checkout-action-form">
+                        <input asp-for="BillId" type="hidden" />
+                        <input asp-for="PaymentOrderId" type="hidden" />
+                        <input asp-for="RazorpayOrderId" type="hidden" />
+                        <input asp-for="RazorpayPaymentId" type="hidden" />
+                        <input asp-for="RazorpaySignature" type="hidden" />
+                        <button id="checkout-open" class="btn btn-primary" type="button" data-key="@order.KeyId"
+                                data-order="@order.RazorpayOrderId" data-amount="@order.AmountInPaise" data-currency="@order.Currency">
+                            <i class="bi bi-lock-fill me-2" aria-hidden="true"></i>Pay securely with Razorpay
+                        </button>
+                    </form>
+                }
+                else if (!string.IsNullOrWhiteSpace(Model.PaymentOrderId))
+                {
+                    <p class="checkout-payment-description">Your payment is awaiting confirmation. Check its status before trying again.</p>
+                }
+                else
+                {
+                    <p class="checkout-payment-description">Your bill will only be marked as paid after the payment provider confirms the transaction.</p>
+                    <form method="post" asp-page-handler="Start" class="checkout-action-form">
+                        <input asp-for="BillId" type="hidden" />
+                        <button class="btn btn-primary" type="submit">
+                            Continue to secure payment <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.PaymentOrderId) && !string.Equals(bill.Status, "Paid", StringComparison.OrdinalIgnoreCase))
+                {
+                    <form method="post" asp-page-handler="Reconcile" class="checkout-reconcile-form">
+                        <input name="BillId" value="@Model.BillId" type="hidden" />
+                        <input name="PaymentOrderId" value="@Model.PaymentOrderId" type="hidden" />
+                        <button class="btn btn-outline-secondary" type="submit">Check payment status</button>
+                    </form>
+                }
+                <p class="checkout-security-note"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Payment details are handled securely by Razorpay.</p>
+            </section>
+        </div>
     }
 </section>
 @section Scripts {
